@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Pac-Man project ---
+# Runtime data written by the game
+highscores.json
+# Claude Code personal settings (shared settings live in .claude/settings.json)
+.claude/settings.local.json
+CLAUDE.local.md
