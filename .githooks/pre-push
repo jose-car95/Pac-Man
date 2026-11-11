@@ -1,0 +1,15 @@
+#!/bin/sh
+# Block direct pushes to main. Work goes through branches and pull requests.
+# Emergency bypass (avoid it): git push --no-verify
+
+protected="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "$protected" ]; then
+        echo "pre-push: direct push to 'main' is blocked."
+        echo "          Create a branch and open a pull request instead."
+        exit 1
+    fi
+done
+
+exit 0
