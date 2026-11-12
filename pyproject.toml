@@ -7,8 +7,12 @@ requires-python = ">=3.10"
 license = { file = "LICENSE" }
 dependencies = [
     "mazegenerator",
-    "mlx",
+    "pygame>=2.6",
 ]
+
+[project.optional-dependencies]
+# Alternative rendering backend (see decision D-009): uv sync --extra mlx
+mlx = ["mlx"]
 
 [dependency-groups]
 dev = [

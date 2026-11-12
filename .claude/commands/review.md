@@ -10,7 +10,9 @@ the decision is the developer's.
    CI status with `gh pr checks $ARGUMENTS`.
 2. Check it against the team rules in `CLAUDE.md`:
    - Dependency rule respected (`game/` does not import `ui/`; only the
-     adapters import `mlx` / `mazegenerator`; no global `random`).
+     adapters import `pygame` / `mazegenerator`; no global `random`).
+   - pygame used only through functions listed in the README table
+     *Graphics Library and MLX Equivalence*.
    - No path can end in a traceback (errors handled, clear messages).
    - Type hints, Google-style docstrings, no lambdas, context managers.
    - Tests for new logic; `make lint` and `make test` green.

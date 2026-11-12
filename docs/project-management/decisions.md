@@ -8,7 +8,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-001 — Graphics library: MLX
 
-- **Status:** Accepted (2026-11-11)
+- **Status:** Superseded by D-009 (2026-11-12)
 - **Context:** The subject allows MLX "or similar", where every function
   used must have an MLX equivalent.
 - **Options:** MLX (official 42 Python binding) / pygame limited to
@@ -32,7 +32,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   generator (`MazeProvider`). Full hexagonal was discarded as
   over-engineering for this size.
 - **Consequences:** `game/` never imports `ui/`; only the adapters import
-  `mlx` and `mazegenerator`.
+  the graphics library and `mazegenerator`.
 
 ## D-003 — Level time limit reached
 
@@ -79,8 +79,9 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 - **Status:** Accepted (2026-11-11)
 - **Decision:** `uv` manages the virtual environment and the lock file.
-  `mazegenerator` and `mlx` are vendored as wheels in `vendor/` and
-  installed by `make install`. The MLX wheel was renamed to its declared
+  `mazegenerator` and `mlx` are vendored as wheels in `vendor/`.
+  `make install` installs `mazegenerator` and pygame; `mlx` is an optional
+  extra since D-009. The MLX wheel was renamed to its declared
   tag (`py3-none-any`) because 42's file name is not a valid wheel name
   (see `vendor/README.md`).
 
@@ -91,3 +92,30 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   (disabled in `.claude/settings.json`, rejected by the `commit-msg` hook).
   How AI was used is documented once, in the README *Resources* section,
   as the subject requires.
+
+## D-009 — Graphics library: pygame within MLX limits
+
+- **Status:** Accepted (2026-11-12). Replaces D-001.
+- **Context:** The team prefers pygame: easier to learn and debug, installs
+  with pip/uv, and is well supported by PyInstaller for the itch.io build.
+  The subject only allows functions with an MLX equivalent.
+- **Decision:** Use pygame, restricted to the functions listed in the README
+  section *Graphics Library and MLX Equivalence*, which also lists what is
+  forbidden (sound, `pygame.draw`, `pygame.transform`, `pygame.time`, TTF
+  fonts...). Only `pacman/ui/backend/` imports pygame.
+- **How to switch back:** all drawing goes through the `Renderer` port.
+  Writing `mlx_backend.py` with the same methods and running
+  `uv sync --extra mlx` is enough; the MLX wheel stays in `vendor/`.
+- **Consequences:** Less risk on packaging (R-01), more risk of using a
+  forbidden function (R-04), covered by the table, the review checklist and
+  automated tests.
+
+## D-010 — Documentation format
+
+- **Status:** Accepted (2026-11-12)
+- **Context:** Evaluators read the repository on GitHub; we would like to
+  browse the docs in Obsidian too, without configuring it.
+- **Decision:** Plain Markdown only: normal links `[text](file.md)`, Mermaid
+  code blocks for diagrams, images with relative links. No Obsidian-only
+  syntax (`[[wikilinks]]`, callouts, highlights). The `.obsidian/` folder
+  is ignored by git.

@@ -69,7 +69,7 @@ create_milestone "M1 Config and maze" \
 create_milestone "M2 Game logic" \
     "Playable rules without graphics, fully tested"
 create_milestone "M3 Rendering and scenes" \
-    "MLX backend, game loop, menus, HUD, pause"
+    "pygame backend, game loop, menus, HUD, pause"
 create_milestone "M4 Ghosts, highscores, cheats" \
     "Ghost AI, persistent top 10, cheat mode"
 create_milestone "M5 Packaging and docs" \
