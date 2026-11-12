@@ -1,0 +1,50 @@
+"""Small types shared by every layer.
+
+This module imports nothing from the rest of the project, so any layer
+can use it without breaking the dependency rule.
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Direction(Enum):
+    """A movement direction on the maze grid.
+
+    The value of each member is the ``(row_delta, col_delta)`` that a
+    step in that direction adds to a position. Rows grow downwards, like
+    on the screen.
+    """
+
+    UP = (-1, 0)
+    DOWN = (1, 0)
+    LEFT = (0, -1)
+    RIGHT = (0, 1)
+
+
+@dataclass(frozen=True)
+class Position:
+    """A cell of the maze grid.
+
+    Attributes:
+        row: Row index, starting at 0 on the top row.
+        col: Column index, starting at 0 on the left column.
+    """
+
+    row: int
+    col: int
+
+    def moved(self, direction: Direction) -> "Position":
+        """Return the neighbouring cell in the given direction.
+
+        This does not check walls or grid limits; that is the job of
+        the board.
+
+        Args:
+            direction: The direction of the step.
+
+        Returns:
+            A new position one cell away from this one.
+        """
+        row_delta, col_delta = direction.value
+        return Position(self.row + row_delta, self.col + col_delta)
