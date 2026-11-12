@@ -1,7 +1,9 @@
 # CLAUDE.md — Reglas de trabajo con el agente
 
 Proyecto **Pac-Man** de 42 (Python 3.10+, MLX). Equipo de 2 personas, las dos
-trabajando con Claude Code. Este archivo es compartido: cualquier cambio de
+trabajando con Claude Code: **José** (GitHub `jose-car95`) y **Abel**
+(GitHub `AbelM98`). El dueño sugerido de cada issue va en la label
+`owner:jose` / `owner:abel`. Este archivo es compartido: cualquier cambio de
 reglas se hace por PR y lo aprueban los dos.
 
 ## Idioma

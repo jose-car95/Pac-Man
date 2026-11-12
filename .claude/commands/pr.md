@@ -15,8 +15,9 @@ Open a pull request for the current branch.
    - Title: Conventional Commit format (it becomes the squash commit).
    - Body: fill `.github/pull_request_template.md` in English, including
      `Closes #<issue>` taken from the branch name.
-   - Reviewer: if the other developer is a collaborator, add them with
-     `--reviewer <login>` (ask for the login the first time).
+   - Reviewer: the other developer (GitHub `jose-car95` ↔ `AbelM98`;
+     check who you are with `gh api user --jq .login`), added with
+     `--reviewer <login>`.
    - No AI attribution in the title or body.
 6. Give the developer the PR URL and remind them: merge only with CI green
    (and the other developer's approval when there are two of us), using

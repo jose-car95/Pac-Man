@@ -41,7 +41,7 @@ Wall bits per cell: `1` = North, `2` = East, `4` = South, `8` = West
 | It calls `random.seed(...)` on the **global** `random` module | Our code never uses global `random`; always own `random.Random` instances |
 | It prints warnings with `print` | Capture with `contextlib.redirect_stdout` and send to our logger |
 | Tiny sizes break it: `(0, 5)` raises `IndexError`, `(1, 1)` returns 2x2 | Clamp sizes in the config and wrap the call in `try/except` |
-| Below 14x10 there is no "42" pattern (it prints a warning) | Recommended level size is at least 14x10 |
+| Below 14x10 there is no "42" pattern (it prints a warning) | Minimum level size is 14x10, smaller values are clamped (D-004) |
 | No type information (`py.typed` missing): values are `Any` for mypy | The adapter validates the shape and converts to our own types |
 | With `seed=0` we cannot know which seed was used | For random levels we draw our own seed (>= 1) and pass it, so it can be logged and reproduced |
 

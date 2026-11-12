@@ -1,9 +1,12 @@
 # Team organisation
 
-| Login | Role (initial suggestion) |
-|---|---|
-| jose-car | Dev A — tooling, config, maze adapter and Board, game logic, ghost AI |
-| `<login2>` | Dev B — MLX backend, game loop and scenes, HUD, input, highscores, packaging |
+| Name | Login | Role (initial suggestion) |
+|---|---|---|
+| José | jose-car | Tooling, config, maze adapter and Board, game logic, ghost AI, assets |
+| Abel | `<login2>` | MLX backend, game loop and scenes, HUD, input, highscores, packaging |
+
+Each issue carries the label `owner:jose` or `owner:abel` with its
+suggested owner (both labels for shared work).
 
 ## How work is split
 
