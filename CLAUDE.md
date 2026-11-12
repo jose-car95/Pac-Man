@@ -43,12 +43,15 @@ pacman/
   maze/               adaptador del generador externo + modelo Board
   config/             carga JSON con comentarios, validación, defaults
   highscore/          top 10 persistente
+  shared/             tipos comunes (Position, Direction) y PacmanError
 tests/                pytest
 assets/               sprites y fuentes propios o con licencia libre
 docs/project-management/
 ```
 
-**Regla de dependencias:** `ui → game → maze, config, highscore`.
+**Regla de dependencias:** `ui → game → maze, config, highscore → shared`.
+Todas las capas pueden importar `shared/`; `shared/` no importa nada del
+resto del proyecto (D-011).
 - `game/` nunca importa nada de `ui/`. Debe poder testearse sin ventana.
 - Solo `pacman/ui/backend/` importa `pygame` (o `mlx`).
 - Solo `pacman/maze/` importa `mazegenerator`.
