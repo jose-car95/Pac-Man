@@ -126,3 +126,36 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   code blocks for diagrams, images with relative links. No Obsidian-only
   syntax (`[[wikilinks]]`, callouts, highlights). The `.obsidian/` folder
   is ignored by git.
+
+## D-011 — Shared layer for common types and base errors
+
+- **Status:** Accepted (2026-11-12)
+- **Context:** `Position`, `Direction` and the base exception are needed by
+  every layer, but a layer may not import the ones above it (D-002).
+- **Options:** Put them in `maze/` (the lowest layer) / a single
+  `pacman/types.py` file / a `pacman/shared/` package.
+- **Decision:** A `pacman/shared/` package with `types.py` (`Position`,
+  `Direction`) and `errors.py` (`PacmanError`, the base of `ConfigError`,
+  `MazeProviderError` and `HighscoreError`). Every layer may import it;
+  it imports nothing from the rest of the project.
+- **Consequences:** The dependency rule becomes
+  `ui → game → maze, config, highscore → shared`. The package leaves room
+  for more common code without making `maze/` own types used everywhere.
+
+## D-012 — Contracts between layers as Protocols
+
+- **Status:** Accepted (2026-11-12)
+- **Context:** Layers must be testable with fakes and the graphics library
+  must be replaceable (D-009).
+- **Decision:** The contracts are `typing.Protocol` classes:
+  `Board` and `MazeProvider` (`pacman/maze/contracts.py`), `GameSession`
+  (`pacman/game/contracts.py`) and `Renderer`
+  (`pacman/ui/backend/renderer.py`). Events are frozen dataclasses grouped
+  in the `GameEvent` union (`pacman/game/events.py`). Grid cells are
+  `Position(row, col)`; `Board` uses `rows` and `cols`. `Renderer` names are
+  neutral, not copied from pygame or MLX, and use the top-left corner for
+  `(x, y)`. The game uses its own `Key` enum, never library constants.
+- **Consequences:** The real `Board` of the maze layer needs another name
+  (it is not called `Board`). `Renderer` does not import pygame; only the
+  adapters do. The `(x, y)` meaning of `draw_text` must be checked against
+  MLX if we ever write that adapter.
