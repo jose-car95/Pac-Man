@@ -13,8 +13,11 @@ reglas se hace por PR y lo aprueban los dos.
 
 ## Restricciones del subject (no negociables)
 
-- Solo se pueden usar funciones gráficas con **equivalente en MLX**. Nada de
-  audio, rotar/escalar imágenes ni primitivas de dibujo que MLX no tenga.
+- Librería gráfica: **pygame**, pero solo con funciones que tengan
+  **equivalente en MLX**. La lista exacta de lo permitido y lo prohibido está
+  en el README (*Graphics Library and MLX Equivalence*): nada de audio,
+  `pygame.draw`, `pygame.transform`, `pygame.time`, fuentes TTF... Si se
+  necesita algo que no está en la tabla, se discute antes de usarlo.
 - **No escribimos generador de laberintos.** Usamos `vendor/mazegenerator-*`
   tal cual, sin modificarlo. Se adapta nuestro código a su interfaz.
 - **Nunca un traceback.** Errores de config, archivos, generador o
@@ -33,7 +36,7 @@ Arquitectura en capas con puertos y adaptadores solo en los bordes.
 pac-man.py            entrypoint: argv, try/except global, exit codes
 pacman/
   ui/                 render, input, HUD, escenas (máquina de estados)
-    backend/          puerto Renderer + adaptador MLX
+    backend/          puerto Renderer + adaptador pygame (MLX opcional)
     scenes/           menu, playing, pause, game over, victory, name entry
   game/               reglas: entidades, movimiento, scoring, niveles, cheats
     ai/               estrategias de los fantasmas
@@ -47,12 +50,14 @@ docs/project-management/
 
 **Regla de dependencias:** `ui → game → maze, config, highscore`.
 - `game/` nunca importa nada de `ui/`. Debe poder testearse sin ventana.
-- Solo `pacman/ui/backend/` importa `mlx`.
+- Solo `pacman/ui/backend/` importa `pygame` (o `mlx`).
 - Solo `pacman/maze/` importa `mazegenerator`.
 - Nunca usar el módulo global `random`: el generador lo resiembra. Usar
   siempre instancias propias de `random.Random`.
 
 Antes de tocar el generador, leer `docs/maze-generator-notes.md`.
+Para cambiar de librería gráfica solo se escribe otro adaptador en
+`pacman/ui/backend/` con los mismos métodos de `Renderer` (ver D-009).
 Las decisiones de diseño se registran en
 `docs/project-management/decisions.md`.
 
@@ -66,6 +71,15 @@ Las decisiones de diseño se registran en
 - Tests de pytest para toda lógica nueva de `game/`, `maze/`, `config/` y
   `highscore/`.
 - Cambios pequeños y fáciles de revisar.
+
+## Documentación
+
+- Todo en Markdown estándar que se vea bien en GitHub **y** se pueda abrir
+  en Obsidian sin configurar nada (D-010).
+- Enlaces normales `[texto](ruta/archivo.md)`. Nunca `[[wikilinks]]` ni
+  sintaxis propia de Obsidian (callouts `> [!note]`, `==resaltado==`).
+- Diagramas con bloques ```` ```mermaid ````, que GitHub y Obsidian dibujan.
+- Imágenes en `docs/` con enlace relativo `![texto](img/archivo.png)`.
 
 ## Comandos
 

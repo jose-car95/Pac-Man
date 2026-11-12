@@ -6,7 +6,7 @@ These wheels are installed by `make install` (see `[tool.uv.sources]` in
 | File | What it is |
 |---|---|
 | `mazegenerator-2.1.0-py3-none-any.whl` | A-Maze-ing package assigned to us by another group. Used **as-is**, as required by the subject. Only `pacman/maze/` may import it. |
-| `mlx-2.2-py3-none-any.whl` | Official 42 MiniLibX Python binding, **Ubuntu build** (ships `libmlx.so`, needs X11/xcb). Only `pacman/ui/backend/` may import it. |
+| `mlx-2.2-py3-none-any.whl` | Official 42 MiniLibX Python binding, **Ubuntu build** (ships `libmlx.so`, needs X11/xcb). **Optional**: not installed by default since we use pygame (D-009). Kept to be able to switch back: `uv sync --extra mlx`. |
 
 ## Note about the MLX file name
 
