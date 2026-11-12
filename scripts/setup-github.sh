@@ -53,8 +53,10 @@ create_label "priority:low"    "0e8a16" "Nice to have"
 
 step "Milestones"
 create_milestone() {
-    if gh api "repos/$REPO/milestones?state=all&per_page=100" \
-        --jq '.[].title' | grep -qxF "$1"; then
+    local existing
+    existing=$(gh api "repos/$REPO/milestones?state=all&per_page=100" \
+        --jq '.[].title')
+    if grep -qxF "$1" <<<"$existing"; then
         echo "  $1 (exists)"
     else
         gh api "repos/$REPO/milestones" -f title="$1" \
