@@ -95,6 +95,15 @@ fi
 gh project link "$PROJECT_NUMBER" --owner "$OWNER" --repo "$REPO" \
     >/dev/null 2>&1 || true
 
+step "Adding open issues to the Project"
+gh issue list --repo "$REPO" --state open --limit 200 \
+    --json url --jq '.[].url' |
+while read -r url; do
+    gh project item-add "$PROJECT_NUMBER" --owner "$OWNER" --url "$url" \
+        >/dev/null
+    echo "  $url"
+done
+
 cat <<EOF
 
 Done. Finish these steps in the browser (GitHub CLI cannot do them):
