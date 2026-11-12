@@ -44,14 +44,21 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-004 — Integration of the assigned maze generator
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-12)
 - **Context:** See [maze-generator-notes.md](../maze-generator-notes.md).
+  The generator breaks below 2 cells and does not draw the "42" pattern
+  below 14x10.
+- **Options (size):** minimum 10x10 (some levels without "42" and a console
+  warning) / minimum 14x10.
+- **Options (seed of random levels):** pass `seed=0` and let the generator
+  pick one (unknown seed) / draw the seed ourselves and pass it.
 - **Decision:**
-  - Minimum accepted level size 10x10 (smaller values are clamped);
-    recommended at least 14x10 so the "42" pattern is drawn.
+  - Minimum level size **14x10**: smaller values are clamped to it and a
+    warning is logged. The "42" is always drawn. The maximum size is
+    decided in M3, once the cell size in pixels is known.
   - Player starts on the open cell nearest to the centre.
-  - Level 1 uses the configured seed; next levels use a seed drawn by us
-    (>= 1) so any maze can be reproduced.
+  - Level 1 uses the configured seed; next levels use a seed **drawn by
+    us** (>= 1), shown in the log, so any maze can be reproduced.
   - Our code never uses the global `random` module.
   - After generating, validate the maze; retry with another seed a few
     times, then fail with a clean message.
