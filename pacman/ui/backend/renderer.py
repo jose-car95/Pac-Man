@@ -1,0 +1,114 @@
+"""Contract of the graphics backend.
+
+Everything the game draws or reads from the keyboard goes through the
+Renderer. This module must not import pygame or mlx: only the adapters
+(for example ``pygame_backend.py``) do. To change library, write another
+adapter with the same methods.
+"""
+
+from enum import Enum
+from pathlib import Path
+from typing import Callable, NewType, Protocol
+
+Color = tuple[int, int, int]
+"""A color as (red, green, blue), each value from 0 to 255."""
+
+Image = NewType("Image", object)
+"""An image loaded by the backend. Only the backend knows what is inside."""
+
+
+class Key(Enum):
+    """A keyboard key the game cares about."""
+
+    UP = "up"
+    DOWN = "down"
+    LEFT = "left"
+    RIGHT = "right"
+    ENTER = "enter"
+    ESCAPE = "escape"
+    BACKSPACE = "backspace"
+
+
+class Renderer(Protocol):
+    """Everything the game needs from a graphics library."""
+
+    def open_window(self, width: int, height: int, title: str) -> None:
+        """Start the library and open the window.
+
+        Args:
+            width: Window width in pixels.
+            height: Window height in pixels.
+            title: Text shown in the title bar.
+        """
+        ...
+
+    def close_window(self) -> None:
+        """Close the window and release the library."""
+        ...
+
+    def clear(self) -> None:
+        """Paint the whole window black."""
+        ...
+
+    def load_image(self, path: Path) -> Image:
+        """Load a PNG file.
+
+        Args:
+            path: Location of the PNG file.
+
+        Returns:
+            The loaded image.
+
+        Raises:
+            FileNotFoundError: If the file does not exist.
+        """
+        ...
+
+    def draw_image(self, image: Image, x: int, y: int) -> None:
+        """Draw an image in the window.
+
+        Args:
+            image: Image returned by ``load_image``.
+            x: Pixels from the left edge to the left side of the image.
+            y: Pixels from the top edge to the top side of the image.
+        """
+        ...
+
+    def draw_text(self, text: str, x: int, y: int, color: Color) -> None:
+        """Draw a line of text with the default font and size.
+
+        Args:
+            text: The text to draw.
+            x: Pixels from the left edge to the left side of the text.
+            y: Pixels from the top edge to the top side of the text.
+            color: Color of the text.
+        """
+        ...
+
+    def present(self) -> None:
+        """Show on the screen everything drawn since the last call."""
+        ...
+
+    def on_key_down(self, callback: Callable[[Key], None]) -> None:
+        """Call ``callback`` with the key every time a key is pressed."""
+        ...
+
+    def on_key_up(self, callback: Callable[[Key], None]) -> None:
+        """Call ``callback`` with the key every time a key is released."""
+        ...
+
+    def on_quit(self, callback: Callable[[], None]) -> None:
+        """Call ``callback`` when the player closes the window."""
+        ...
+
+    def on_frame(self, callback: Callable[[], None]) -> None:
+        """Call ``callback`` once per frame while the loop runs."""
+        ...
+
+    def run(self) -> None:
+        """Run the loop until ``stop`` is called."""
+        ...
+
+    def stop(self) -> None:
+        """Make ``run`` return."""
+        ...
