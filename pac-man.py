@@ -5,6 +5,10 @@ Usage:
 """
 
 import sys
+from pathlib import Path
+
+from pacman.config.loader import load_config
+from pacman.shared.errors import PacmanError
 
 USAGE = "Usage: python3 pac-man.py <config.json>"
 
@@ -21,6 +25,14 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(USAGE, file=sys.stderr)
         return 1
+
+    try:
+        # The values are used from the validation issue on.
+        load_config(Path(argv[0]))
+    except PacmanError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
     print("Pac-Man is not implemented yet.")
     return 0
 

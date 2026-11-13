@@ -39,3 +39,29 @@ def test_too_many_arguments_fails_cleanly() -> None:
     result = run_game("config.json", "extra")
     assert result.returncode == 1
     assert "Traceback" not in result.stderr
+
+
+def test_missing_config_file_fails_cleanly() -> None:
+    """A config file that does not exist shows an error, no traceback."""
+    result = run_game("does-not-exist.json")
+    assert result.returncode == 1
+    assert "Error:" in result.stderr
+    assert "not found" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_invalid_json_fails_cleanly(tmp_path: Path) -> None:
+    """A config file with invalid JSON shows an error, no traceback."""
+    config = tmp_path / "config.json"
+    config.write_text("{ not json", encoding="utf-8")
+    result = run_game(str(config))
+    assert result.returncode == 1
+    assert "Invalid JSON" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_default_config_file_is_accepted() -> None:
+    """The config.json of the repository loads without errors."""
+    result = run_game("config.json")
+    assert result.returncode == 0
+    assert "Traceback" not in result.stderr
