@@ -1,14 +1,13 @@
 name: CI
 
-# Only manual runs for now ("Actions" tab -> CI -> "Run workflow").
-# To run it automatically on every pull request and on main, uncomment
-# the two blocks below.
+# Runs on every pull request to main and on every push to main. It can also
+# be run by hand ("Actions" tab -> CI -> "Run workflow").
 on:
   workflow_dispatch:
-  # pull_request:
-  #   branches: [main]
-  # push:
-  #   branches: [main]
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
