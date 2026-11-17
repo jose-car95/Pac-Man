@@ -1,5 +1,6 @@
 """The maze grid of the game, built from the wall bits of the generator."""
 
+from collections import deque
 from collections.abc import Sequence
 from enum import IntFlag
 
@@ -108,7 +109,9 @@ class GridBoard:
                     f"The corner at row {corner.row}, column {corner.col} "
                     "is not an open cell"
                 )
+        self._check_walls_agree()
         self._start_cell = self._find_start_cell()
+        self._check_all_cells_connected()
 
     @property
     def rows(self) -> int:
@@ -164,6 +167,34 @@ class GridBoard:
             Position(last_row, last_col)
         )
 
+    def _check_walls_agree(self) -> None:
+        """Check that two neighbouring cells agree about the wall between them.
+
+        Raises:
+            MazeProviderError: If a cell has a wall on one side and its
+                neighbour has no wall on the opposite side, or the other way
+                round.
+        """
+        for row in range(self._rows):
+            for col in range(self._cols):
+                walls = self._walls[row][col]
+                if col + 1 < self._cols:
+                    east = bool(walls & Wall.EAST)
+                    west = bool(self._walls[row][col + 1] & Wall.WEST)
+                    if east != west:
+                        raise MazeProviderError(
+                            f"Cells ({row}, {col}) and ({row}, {col + 1}) "
+                            "disagree about the wall between them"
+                        )
+                if row + 1 < self._rows:
+                    south = bool(walls & Wall.SOUTH)
+                    north = bool(self._walls[row + 1][col] & Wall.NORTH)
+                    if south != north:
+                        raise MazeProviderError(
+                            f"Cells ({row}, {col}) and ({row + 1}, {col}) "
+                            "disagree about the wall between them"
+                        )
+
     def _find_start_cell(self) -> Position:
         """Find the walkable cell that is nearest to the centre.
 
@@ -186,3 +217,28 @@ class GridBoard:
             return (squared, cell.row, cell.col)
 
         return min(self._walkable, key=distance_to_centre)
+
+    def _check_all_cells_connected(self) -> None:
+        """Check that every walkable cell can be reached from the start cell.
+
+        It walks the maze with a breadth-first search (BFS): first the cells
+        next to the start cell, then the ones next to those, and so on.
+
+        Raises:
+            MazeProviderError: If some walkable cell cannot be reached.
+        """
+        start = self._start_cell
+        reached = {start}
+        pending = deque([start])
+        while pending:
+            cell = pending.popleft()
+            for direction in Direction:
+                neighbour = cell.moved(direction)
+                if neighbour not in reached and self.can_move(cell, direction):
+                    reached.add(neighbour)
+                    pending.append(neighbour)
+        missing = self._walkable - reached
+        if missing:
+            raise MazeProviderError(
+                f"{len(missing)} cells of the maze cannot be reached"
+            )

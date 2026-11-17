@@ -237,3 +237,45 @@ def test_grid_board_follows_the_board_contract() -> None:
     """A GridBoard can be used wherever a Board is expected."""
     board: Board = GridBoard(OPEN_3X3)
     assert board.rows == 3
+
+
+def test_walls_that_agree_are_accepted() -> None:
+    """The closed cell of the "42" has walls on its neighbours too."""
+    assert GridBoard(CLOSED_CENTRE).rows == 3
+
+
+@pytest.mark.parametrize(
+    ("grid", "cells"),
+    [
+        # (0, 0) has an east wall, but (0, 1) has no west wall.
+        ([[11, 1, 3], [8, 0, 2], [12, 4, 6]], r"\(0, 0\) and \(0, 1\)"),
+        # (0, 0) has a south wall, but (1, 0) has no north wall.
+        ([[13, 1, 3], [8, 0, 2], [12, 4, 6]], r"\(0, 0\) and \(1, 0\)"),
+        # (1, 1) has no east wall, but (1, 2) has a west wall.
+        ([[9, 1, 3], [8, 0, 10], [12, 4, 6]], r"\(1, 1\) and \(1, 2\)"),
+        # (1, 1) has no south wall, but (2, 1) has a north wall.
+        ([[9, 1, 3], [8, 0, 2], [12, 5, 6]], r"\(1, 1\) and \(2, 1\)"),
+    ],
+)
+def test_walls_that_disagree_raise_maze_provider_error(
+    grid: list[list[int]], cells: str
+) -> None:
+    """Two neighbours must agree about the wall between them."""
+    with pytest.raises(MazeProviderError, match=f"{cells} disagree"):
+        GridBoard(grid)
+
+
+def test_separated_areas_raise_maze_provider_error() -> None:
+    """A wall that cuts the maze in two leaves cells that cannot be reached."""
+    grid = [
+        [9, 3, 9, 3],
+        [8, 2, 8, 2],
+        [12, 6, 12, 6],
+    ]
+    with pytest.raises(MazeProviderError, match="cannot be reached"):
+        GridBoard(grid)
+
+
+def test_closed_cells_are_not_counted_as_unreachable() -> None:
+    """The cells of the "42" are not walkable: nobody needs to reach them."""
+    assert len(GridBoard(CLOSED_CENTRE).walkable_cells()) == 8
