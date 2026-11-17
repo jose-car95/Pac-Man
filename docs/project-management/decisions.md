@@ -159,3 +159,89 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   (it is not called `Board`). `Renderer` does not import pygame; only the
   adapters do. The `(x, y)` meaning of `draw_text` must be checked against
   MLX if we ever write that adapter.
+
+## D-013 — Config file format: JSON with `#` comment lines
+
+- **Status:** Accepted (2026-11-17)
+- **Context:** The subject asks for JSON "with comments": lines starting with
+  `#` must be ignored and other styles (C, C++) are optional. Standard JSON
+  has no comments, so the file cannot be read directly with `json.load`.
+- **Options:** Only `#` lines / also `//` and `/* */`.
+- **Decision:** A comment is a line whose first non-space character is `#`.
+  Before parsing, each comment line is replaced by an empty line, so the line
+  numbers of the JSON errors match the file. Comments after a value on the
+  same line are not supported. If the file is missing, unreadable, not UTF-8,
+  not valid JSON or not a JSON object, the game cannot guess what the player
+  wants: it prints one clear message and exits with code 1. Problems with
+  single values are handled by D-014.
+- **Consequences:** Simple and predictable. `//` is not supported because it
+  can also appear inside a text (a URL) and telling both cases apart needs a
+  real tokenizer. VS Code marks `config.json` as invalid JSON, so
+  `.vscode/settings.json` turns the JSON validator off.
+
+## D-014 — Config validation: defaults, clamping and ranges
+
+- **Status:** Accepted (2026-11-17)
+- **Context:** The subject says that on missing or invalid values the game
+  must clamp to safe defaults, log a clear message and continue, and that
+  unknown keys are ignored. The configuration will be changed during the
+  defense.
+- **Options (out of range):** move the value to the nearest limit / replace
+  it by the default.
+- **Decision:**
+  - Missing key or wrong type: the default. A boolean is not an integer.
+  - Out of range: the nearest limit, except `seed`, which goes back to its
+    default (the generator treats 0 as "random", so a seed below 1 cannot be
+    moved to a limit without surprising the player).
+  - Ranges: `lives`, `points_per_*` 1 to 1000; `level_max_time` 10 to 1000
+    seconds; `seed` 1 to 1000000; level `width` 14 to 40 and `height` 10 to 22
+    (minimum from D-004).
+  - Levels: the file levels come first and the default levels fill the
+    missing positions up to 10. At most 100 are used. A bad level, or a bad
+    `width` or `height`, is replaced by the value of the default level in the
+    same position.
+  - `highscore_filename` must be a plain file name (no `/`, `\`, `.` or
+    `..`), so the game cannot write outside its folder.
+  - The file uses `width` and `height`, as the subject does; the maze layer
+    converts them to rows and columns (D-012).
+- **Consequences:** Round limits keep the rules short. Python integers do
+  not overflow, so the 1000 limits are for sensible values and for the HUD,
+  not for safety. The maximum size 40x22 is provisional: it fits cells of 32
+  pixels on a 1366x768 screen with room for a HUD, and it is revisited in M3
+  when the cell size is known (D-004). The defaults are written only once, in
+  `GameConfig`.
+
+## D-015 — Logging for config warnings
+
+- **Status:** Accepted (2026-11-17)
+- **Context:** The subject says "log a clear message" but not with which
+  tool.
+- **Options:** `print` to standard error / return a list of warnings from the
+  validation / the standard `logging` module.
+- **Decision:** Use `logging`. Each module that reports something has its own
+  `logger = logging.getLogger(__name__)`; `pac-man.py` configures it once, at
+  `WARNING` level, printing `LEVEL: message` on standard error. A message
+  names the key, the received value (shortened) and the value used instead.
+- **Consequences:** Where and how messages are shown is decided in one place,
+  and the tests read them with `caplog`. Every missing key logs one warning,
+  so an almost empty file prints several lines; the missing keys can be
+  moved to `INFO` if that is too noisy. The maze and highscore layers use the
+  same logger.
+
+## D-016 — `pacgum` as an optional config key
+
+- **Status:** Accepted (2026-11-17), open to revision after the defense
+  feedback.
+- **Context:** The subject lists `pacgum : 42` among the suggested keys (the
+  names are indicative), but sections VI.1 and VI.4 only say that pacgums go
+  "in most corridors", without a quantity. What the key should mean is not
+  clear, and the configuration can change during the defense.
+- **Options:** Ignore it as an unknown key / support it as an optional key.
+- **Decision:** `pacgum` is optional and means how many pacgums to place in
+  each maze (1 to 1000). When it is not set, there is one pacgum in every
+  corridor. A value of the wrong type is dropped with a warning; a value out
+  of range is clamped. The validation reads it; the placement of the pacgums
+  (issue #11) uses it.
+- **Consequences:** This is our reading of the subject, not something it
+  states. If it turns out to be wrong, only the placement rule changes. The
+  default `config.json` does not set it.
