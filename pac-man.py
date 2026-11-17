@@ -4,10 +4,12 @@ Usage:
     python3 pac-man.py config.json
 """
 
+import logging
 import sys
 from pathlib import Path
 
 from pacman.config.loader import load_config
+from pacman.config.validator import build_config
 from pacman.shared.errors import PacmanError
 
 USAGE = "Usage: python3 pac-man.py <config.json>"
@@ -22,13 +24,16 @@ def main(argv: list[str]) -> int:
     Returns:
         The process exit code: 0 on success, 1 on error.
     """
+    logging.basicConfig(
+        level=logging.WARNING, format="%(levelname)s: %(message)s"
+    )
     if len(argv) != 1:
         print(USAGE, file=sys.stderr)
         return 1
 
     try:
-        # The values are used from the validation issue on.
-        load_config(Path(argv[0]))
+        # The configuration is used from the game loop issues on.
+        build_config(load_config(Path(argv[0])))
     except PacmanError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

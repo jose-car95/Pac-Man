@@ -65,3 +65,13 @@ def test_default_config_file_is_accepted() -> None:
     result = run_game("config.json")
     assert result.returncode == 0
     assert "Traceback" not in result.stderr
+
+
+def test_invalid_value_logs_a_warning_and_continues(tmp_path: Path) -> None:
+    """A wrong value is replaced, reported on stderr and the game starts."""
+    config = tmp_path / "config.json"
+    config.write_text('{"lives": "three"}', encoding="utf-8")
+    result = run_game(str(config))
+    assert result.returncode == 0
+    assert "WARNING: lives must be an integer" in result.stderr
+    assert "Traceback" not in result.stderr
