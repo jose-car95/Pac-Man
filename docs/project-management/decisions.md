@@ -245,3 +245,26 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** This is our reading of the subject, not something it
   states. If it turns out to be wrong, only the placement rule changes. The
   default `config.json` does not set it.
+
+## D-017 — `GridBoard`: our own model, validated on construction
+
+- **Status:** Accepted (2026-11-17)
+- **Context:** The game needs a maze it can query (`Board`) without
+  depending on the shape of the external generator, which must stay
+  untouched in `vendor/` and can be reinstalled at the peer review.
+- **Options:** Use the generator's object directly / wrap it in a thin
+  adapter / build our own `GridBoard` from its wall bits.
+- **Decision:** `GridBoard` (`pacman/maze/board.py`) is built from a grid of
+  wall bits (N=1, E=2, S=4, W=8; 15 is a closed cell, which is not
+  walkable). It keeps an immutable copy of the grid and checks it when it
+  is built, raising `MazeProviderError`: valid shape and values, open
+  corners, neighbouring cells that agree about the wall between them, and
+  every walkable cell reachable from the start cell (BFS). The start cell
+  is the walkable cell nearest to the centre (squared distance); ties are
+  broken by the lowest row and then the lowest column, so the same maze
+  always gives the same cell.
+- **Consequences:** The generator guarantees most of these checks today
+  (see `maze-generator-notes.md`), so they are a safety net against a
+  change of the generator, not part of the normal flow. The adapter of
+  issue #7 only translates generator errors and checks that the size is the
+  requested one; the model checks the shape of the maze itself.
