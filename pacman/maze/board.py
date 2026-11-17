@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from enum import IntFlag
 
 from pacman.maze.errors import MazeProviderError
-from pacman.shared.types import Position
+from pacman.shared.types import Direction, Position
 
 
 class Wall(IntFlag):
@@ -23,6 +23,15 @@ class Wall(IntFlag):
 
 CLOSED = Wall.NORTH | Wall.EAST | Wall.SOUTH | Wall.WEST
 """A cell with a wall on every side. It cannot be walked on."""
+
+
+WALL_OF_DIRECTION = {
+    Direction.UP: Wall.NORTH,
+    Direction.DOWN: Wall.SOUTH,
+    Direction.LEFT: Wall.WEST,
+    Direction.RIGHT: Wall.EAST
+}
+"""The wall that blocks a step in each direction."""
 
 
 def _copy_walls(
@@ -119,6 +128,25 @@ class GridBoard:
     def walkable_cells(self) -> frozenset[Position]:
         """Return every cell that can be walked on."""
         return self._walkable
+
+    def can_move(self, position: Position, direction: Direction) -> bool:
+        """Tell whether a step from a cell is allowed.
+
+        Args:
+            position: The cell the step starts from.
+            direction: The direction of the step.
+
+        Returns:
+            True if the step starts and ends on walkable cells and there
+            is no wall on that side of the starting cell. False otherwise,
+            also when a cell is outside the grid.
+        """
+        if position not in self._walkable:
+            return False
+        if position.moved(direction) not in self._walkable:
+            return False
+        walls = self._walls[position.row][position.col]
+        return not walls & WALL_OF_DIRECTION[direction]
 
     def corners(self) -> tuple[Position, Position, Position, Position]:
         """Return the four corners of the grid.
