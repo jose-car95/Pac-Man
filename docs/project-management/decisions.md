@@ -268,3 +268,28 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   change of the generator, not part of the normal flow. The adapter of
   issue #7 only translates generator errors and checks that the size is the
   requested one; the model checks the shape of the maze itself.
+
+## D-018 — Maze adapter: retry with the next seed, generator output to the log
+
+- **Status:** Accepted (2026-11-17)
+- **Context:** `mazegenerator` has no types, does not document what it
+  raises, prints warnings with `print` and can return a maze that is not
+  the size we asked for (a 1x1 request gives 2x2). Its result must never
+  reach the game without being checked.
+- **Options:** Fail at the first problem / retry with a random seed / retry
+  with the next seed.
+- **Decision:** `MazeGeneratorProvider` (`pacman/maze/provider.py`) is the
+  only module that imports `mazegenerator`. It calls it with
+  `size=(cols, rows)`, captures what it prints with `redirect_stdout` and
+  sends it to the logger as warnings. Any exception becomes
+  `MazeProviderError` (the original one is kept as the cause). The grid is
+  checked by `GridBoard` (D-017) and the adapter only checks that the size
+  is the requested one. On failure it retries with `seed + 1`, `seed + 2`,
+  up to 3 attempts (`attempts` argument), and then raises
+  `MazeProviderError`.
+- **Consequences:** The same first seed always gives the same final maze,
+  even after a retry, so a level is reproducible. The retries are not
+  expected with the current generator (it always gave valid mazes in our
+  tests); they protect us from a different version at the peer review. The
+  adapter catches the generic `Exception` on purpose, because the package
+  does not document its errors.
