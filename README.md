@@ -29,8 +29,54 @@ Controls: *TODO*
 
 ## Configuration
 
-*TODO* — structure of `config.json`, every key with its default value and
-valid range.
+The game is started with a JSON file: `python3 pac-man.py config.json`.
+
+**Comments.** A line whose first non-space character is `#` is a comment and
+is ignored. Comments at the end of a line of data are not supported.
+
+**Wrong values never stop the game.** A missing key, a value of the wrong
+type or a value out of range is replaced and a `WARNING` is printed on
+standard error. Keys the game does not know are ignored. If the file does
+not exist, cannot be read or is not valid JSON, the game prints an error
+and exits with code 1.
+
+### Keys
+
+| Key | Type | Default | Valid range | Out of range |
+|---|---|---|---|---|
+| `highscore_filename` | string | `highscores.json` | a file name, no folders | default |
+| `lives` | integer | 3 | 1 to 1000 | nearest limit |
+| `points_per_pacgum` | integer | 10 | 1 to 1000 | nearest limit |
+| `points_per_super_pacgum` | integer | 50 | 1 to 1000 | nearest limit |
+| `points_per_ghost` | integer | 200 | 1 to 1000 | nearest limit |
+| `seed` | integer | 42 | 1 to 1000000 | default |
+| `level_max_time` | integer (seconds) | 90 | 10 to 1000 | nearest limit |
+| `pacgum` | integer, optional | not set | 1 to 1000 | nearest limit |
+| `levels` | list of objects | 10 levels | see below | see below |
+
+`seed` is the seed of the maze of the first level; the next levels use a
+seed drawn by the game and shown in the log (decision D-004).
+`pacgum` is the number of pacgums to place in each maze. When it is not set,
+there is one pacgum in every corridor.
+
+### Levels
+
+Each item of `levels` has a `width` and a `height` (in cells).
+
+| Key | Valid range |
+|---|---|
+| `width` | 14 to 40 |
+| `height` | 10 to 22 |
+
+- The game always has at least 10 levels: if the file has fewer, the default
+  levels fill the missing positions. At most 100 levels are used.
+- A level that is not an object, or a wrong `width` or `height`, is replaced
+  by the value of the default level in the same position.
+- In the warnings, levels are numbered from 0, like their position in the
+  list: `levels[0]` is the first level.
+
+The default levels are 15x15, 17x15, 19x15, 19x17, 21x17, 21x19, 23x19,
+23x21, 25x21 and 27x21.
 
 ## Highscore
 

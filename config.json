@@ -1,7 +1,7 @@
 # Pac-Man default configuration.
 # Lines starting with '#' are comments and are ignored.
-# DRAFT: the final keys are defined in the config loader issue
-# and documented in the README "Configuration" section.
+# A missing or invalid value is replaced by its default and reported.
+# Every key is explained in the README, section "Configuration".
 {
     "highscore_filename": "highscores.json",
     "lives": 3,
