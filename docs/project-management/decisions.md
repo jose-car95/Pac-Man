@@ -310,3 +310,24 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   shows that it works. The real build and its upload are issues #25 and
   #26, and must be tested on a school computer. If the target changes, the
   build is repeated on the new system; the code does not change.
+
+## D-020 — `GridMover`: one cell-to-cell movement for every entity
+
+- **Status:** Accepted (2026-11-18)
+- **Context:** The player (#10) and the ghosts (#20) move through the
+  corridors in the same way, and the UI needs to know how far an entity is
+  between two cells to draw it smoothly.
+- **Options:** Free movement in pixels with collisions / a movement written
+  inside the player / a reusable mover that goes from cell to cell.
+- **Decision:** `GridMover` (`pacman/game/movement.py`) keeps the last cell,
+  the direction and a `progress` from 0 to below 1 towards the next cell. It
+  moves `speed` cells per second and asks the `Board` (`can_move`) before
+  every step, so it cannot cross a wall. The direction asked for is
+  remembered until it can be taken, and the opposite direction turns the
+  entity back at once, keeping its place (`progress` becomes `1 - progress`).
+  `update` returns the cells whose centre was crossed, in order.
+- **Consequences:** Eating pacgums (#11) and collisions (#12) work with the
+  cells that `update` returns. A long frame crosses several cells without
+  skipping any. `GameSnapshot` does not carry the direction and the progress
+  yet: it will be extended in #13, when the session builds it. The speed is
+  a parameter and its value is chosen by the session.
