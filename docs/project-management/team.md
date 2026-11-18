@@ -3,7 +3,7 @@
 | Name | Login | Role (initial suggestion) |
 |---|---|---|
 | José | jose-car | Tooling, config, maze adapter and Board, game logic, ghost AI, assets |
-| Abel | `<login2>` | pygame backend, game loop and scenes, HUD, input, highscores, packaging |
+| Abel | amolina | pygame backend, game loop and scenes, HUD, input, highscores, packaging |
 
 Each issue carries the label `owner:jose` or `owner:abel` with its
 suggested owner (both labels for shared work).

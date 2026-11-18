@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by jose-car, <login2>.*
+*This project has been created as part of the 42 curriculum by jose-car, amolina.*
 
 # Pac-Man
 
