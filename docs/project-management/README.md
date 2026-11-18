@@ -9,6 +9,7 @@ subject (chapter VIII).
 | [team.md](team.md) | Team organisation, task split, review and merge rules |
 | [decisions.md](decisions.md) | Design and process decisions (lightweight ADRs) |
 | [risks.md](risks.md) | Risk analysis and mitigations |
+| [packaging-spike.md](packaging-spike.md) | Result of the early packaging test for itch.io (R-01) |
 | [acceptance-tests.md](acceptance-tests.md) | Acceptance test plan, bugs found and fixed |
 
 Day-to-day tracking happens on the GitHub Project board "Pac-Man"
