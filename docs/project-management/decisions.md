@@ -293,3 +293,20 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   tests); they protect us from a different version at the peer review. The
   adapter catches the generic `Exception` on purpose, because the package
   does not document its errors.
+
+## D-019 — Packaging: one PyInstaller executable for Linux on itch.io
+
+- **Status:** Accepted (2026-11-18)
+- **Context:** The subject asks for a free, private build on a public
+  platform and for the packaging script in the repository. Development and
+  evaluation happen on Linux (the school computers).
+- **Options:** One PyInstaller executable per system / Linux only / a web
+  build with `pygbag`.
+- **Decision:** Linux only, with PyInstaller in `--onefile` mode, published
+  on itch.io as a zip that holds the executable and a `README.txt`. Windows
+  and a web version are left out: PyInstaller cannot build for another
+  system, and `pygbag` needs `pygame-ce` and changes the main loop.
+- **Consequences:** The spike ([packaging-spike.md](packaging-spike.md))
+  shows that it works. The real build and its upload are issues #25 and
+  #26, and must be tested on a school computer. If the target changes, the
+  build is repeated on the new system; the code does not change.
