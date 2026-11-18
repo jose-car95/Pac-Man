@@ -10,6 +10,7 @@
     "points_per_ghost": 200,
     "seed": 42,
     "level_max_time": 90,
+    "frightened_time": 8,
     "levels": [
         {"width": 15, "height": 15},
         {"width": 17, "height": 15},

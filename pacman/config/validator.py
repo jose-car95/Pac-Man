@@ -18,6 +18,8 @@ MIN_SEED = 1
 MAX_SEED = 1_000_000
 MIN_LEVEL_TIME = 10
 MAX_LEVEL_TIME = 1000
+MIN_FRIGHTENED_TIME = 1
+MAX_FRIGHTENED_TIME = 60
 MIN_LEVELS = 10
 MAX_LEVELS = 100
 MIN_WIDTH = 14
@@ -273,6 +275,13 @@ def build_config(raw: Mapping[str, Any]) -> GameConfig:
             defaults.level_max_time,
             MIN_LEVEL_TIME,
             MAX_LEVEL_TIME
+        ),
+        frightened_time=_read_int(
+            raw,
+            "frightened_time",
+            defaults.frightened_time,
+            MIN_FRIGHTENED_TIME,
+            MAX_FRIGHTENED_TIME
         ),
         pacgum=_read_pacgum(raw),
         levels=_read_levels(raw)

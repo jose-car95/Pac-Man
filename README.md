@@ -51,11 +51,14 @@ and exits with code 1.
 | `points_per_ghost` | integer | 200 | 1 to 1000 | nearest limit |
 | `seed` | integer | 42 | 1 to 1000000 | default |
 | `level_max_time` | integer (seconds) | 90 | 10 to 1000 | nearest limit |
+| `frightened_time` | integer (seconds) | 8 | 1 to 60 | nearest limit |
 | `pacgum` | integer, optional | not set | 1 to 1000 | nearest limit |
 | `levels` | list of objects | 10 levels | see below | see below |
 
 `seed` is the seed of the maze of the first level; the next levels use a
 seed drawn by the game and shown in the log (decision D-004).
+`frightened_time` is how long the ghosts stay edible after the player eats
+a super-pacgum.
 `pacgum` is the number of pacgums to place in each maze. When it is not set,
 there is one pacgum in every corridor.
 
