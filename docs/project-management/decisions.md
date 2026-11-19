@@ -331,3 +331,29 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   skipping any. `GameSnapshot` does not carry the direction and the progress
   yet: it will be extended in #13, when the session builds it. The speed is
   a parameter and its value is chosen by the session.
+
+## D-021 — Pacgums, score and frightened mode as separate pieces
+
+- **Status:** Accepted (2026-11-19)
+- **Context:** Issue #11 needs the dots of the maze, the score and the time
+  the ghosts stay edible. The subject says that a level is won when all the
+  pacgums are eaten, and that a super-pacgum makes the ghosts edible for "a
+  short time" without saying how long.
+- **Options:** One big class that does everything / small pieces that the
+  game session connects.
+- **Decision:** Three small pieces in `game/`. `PacgumField` places the
+  pacgums on every walkable cell except the four corners and the start cell
+  (or on `pacgum` of them, chosen with the `random.Random` it is given, in a
+  fixed order so a seed always gives the same cells), puts the
+  super-pacgums in the corners and returns the event of what `eat` finds.
+  The level is cleared when no pacgum is left; the super-pacgums are not
+  needed. `Score` adds the points of an event from the config and rejects
+  negative points, so the score cannot go down. `FrightenedTimer` counts
+  down `frightened_time`; eating another super-pacgum restarts it instead
+  of adding time. `frightened_time` is a new config key: 8 seconds by
+  default, from 1 to 60, clamped like the other values.
+- **Consequences:** The pieces are tested alone and do not know each other.
+  The session (#13) connects them: the cells reached by `GridMover` go to
+  `eat`, the events go to `Score`, and a `SuperPacgumEaten` starts the
+  timer. The ghosts (#20) only read `active`. The range of
+  `frightened_time` is provisional and can change after playing the game.
