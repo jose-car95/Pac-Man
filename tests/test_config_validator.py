@@ -19,6 +19,7 @@ def valid_raw() -> dict[str, Any]:
         "points_per_ghost": 201,
         "seed": 7,
         "level_max_time": 60,
+        "frightened_time": 12,
         "pacgum": 42,
         "levels": [{"width": 16, "height": 12}] * 10,
     }
@@ -41,6 +42,7 @@ def test_valid_settings_are_kept_without_warnings(
     assert config.points_per_ghost == 201
     assert config.seed == 7
     assert config.level_max_time == 60
+    assert config.frightened_time == 12
     assert config.pacgum == 42
     assert config.levels == (LevelConfig(16, 12),) * 10
     assert caplog.messages == []
@@ -109,6 +111,27 @@ def test_level_max_time_is_clamped(caplog: pytest.LogCaptureFixture) -> None:
     raw["level_max_time"] = 3
     assert build_config(raw).level_max_time == 10
     assert mentions(caplog, "level_max_time")
+
+
+@pytest.mark.parametrize(("value", "expected"), [(0, 1), (500, 60)])
+def test_frightened_time_is_clamped(
+    value: int, expected: int, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The time the ghosts stay edible is moved to the nearest limit."""
+    raw = valid_raw()
+    raw["frightened_time"] = value
+    assert build_config(raw).frightened_time == expected
+    assert mentions(caplog, "frightened_time must be between 1 and 60")
+
+
+def test_frightened_time_of_the_wrong_type_uses_the_default(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A value that is not an integer gives the default of 8 seconds."""
+    raw = valid_raw()
+    raw["frightened_time"] = "long"
+    assert build_config(raw).frightened_time == 8
+    assert mentions(caplog, "frightened_time must be an integer")
 
 
 @pytest.mark.parametrize("value", [0, -5, 2_000_000])
