@@ -1,11 +1,35 @@
-"""Contracts of the game layer: how the UI talks to the game rules."""
+"""Contracts of the game layer.
+
+They say what the UI sees of the game and what the game needs from its
+pieces.
+"""
 
 from dataclasses import dataclass
 from typing import Protocol
 
 from pacman.game.events import GameEvent
+from pacman.game.movement import Point
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
+
+
+class GhostBody(Protocol):
+    """What the game needs to know about a ghost."""
+
+    @property
+    def point(self) -> Point:
+        """Exact place of the ghost."""
+        ...
+
+    @property
+    def cell(self) -> Position:
+        """Cell the ghost stands on or is leaving."""
+        ...
+
+    @property
+    def edible(self) -> bool:
+        """Whether the player can eat the ghost now."""
+        ...
 
 
 @dataclass(frozen=True)

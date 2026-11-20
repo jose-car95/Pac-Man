@@ -3,33 +3,13 @@
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
 
+from pacman.game.contracts import GhostBody
 from pacman.game.events import GhostEaten
 from pacman.game.movement import Point
-from pacman.shared.types import Position
 
 COLLISION_RADIUS = 0.5
 """Distance, in cells, under which two entities are touching."""
-
-
-class GhostBody(Protocol):
-    """What the collisions need to know about a ghost."""
-
-    @property
-    def point(self) -> Point:
-        """Exact place of the ghost."""
-        ...
-
-    @property
-    def cell(self) -> Position:
-        """Cell the ghost stands on or is leaving."""
-        ...
-
-    @property
-    def edible(self) -> bool:
-        """Whether the player can eat the ghost now."""
-        ...
 
 
 @dataclass(frozen=True)
