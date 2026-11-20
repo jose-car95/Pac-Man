@@ -6,7 +6,7 @@ fractions (0.5, 0.25...), so the progress is exact.
 
 import pytest
 
-from pacman.game.movement import GridMover
+from pacman.game.movement import GridMover, Point
 from pacman.maze.board import GridBoard
 from pacman.shared.types import Direction, Position
 
@@ -195,3 +195,53 @@ def test_start_must_be_a_walkable_cell(start: Position) -> None:
     """A closed cell or a cell outside the maze cannot be a start."""
     with pytest.raises(ValueError, match="not a walkable cell"):
         GridMover(CLOSED_CENTRE, start, 1.0)
+
+
+def test_point_of_a_stopped_mover_is_the_centre_of_its_cell() -> None:
+    """With no direction the exact place is the cell itself."""
+    mover = GridMover(OPEN_3X3, Position(1, 0), 1.0)
+    assert mover.point == Point(1.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("start", "direction", "expected"),
+    [
+        (Position(1, 0), Direction.RIGHT, Point(1.0, 0.5)),
+        (Position(1, 2), Direction.LEFT, Point(1.0, 1.5)),
+        (Position(0, 1), Direction.DOWN, Point(0.5, 1.0)),
+        (Position(2, 1), Direction.UP, Point(1.5, 1.0)),
+    ],
+)
+def test_point_is_between_two_cells_while_moving(
+    start: Position, direction: Direction, expected: Point
+) -> None:
+    """Half way, the place is half a cell from where it left."""
+    mover = GridMover(OPEN_3X3, start, 1.0)
+    mover.update(0.5, direction)
+    assert mover.point == expected
+
+
+def test_place_puts_the_mover_still_on_a_cell() -> None:
+    """After placing it, the mover is stopped on that cell."""
+    mover = GridMover(OPEN_3X3, Position(1, 0), 1.0)
+    mover.update(0.5, Direction.RIGHT)
+    mover.place(Position(2, 2))
+    assert state(mover) == (Position(2, 2), None, 0.0)
+    assert mover.point == Point(2.0, 2.0)
+
+
+def test_place_forgets_the_direction_that_was_asked() -> None:
+    """The mover does not move on its own after being placed."""
+    mover = GridMover(OPEN_3X3, Position(1, 0), 1.0)
+    mover.update(0.5, Direction.RIGHT)
+    mover.place(Position(1, 0))
+    assert mover.update(1.0, None) == []
+    assert state(mover) == (Position(1, 0), None, 0.0)
+
+
+@pytest.mark.parametrize("cell", [Position(1, 1), Position(5, 5)])
+def test_place_needs_a_walkable_cell(cell: Position) -> None:
+    """A closed cell or a cell outside the maze is rejected."""
+    mover = GridMover(CLOSED_CENTRE, Position(0, 0), 1.0)
+    with pytest.raises(ValueError, match="not a walkable cell"):
+        mover.place(cell)

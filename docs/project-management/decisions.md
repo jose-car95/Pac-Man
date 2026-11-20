@@ -357,3 +357,31 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   `eat`, the events go to `Score`, and a `SuperPacgumEaten` starts the
   timer. The ghosts (#20) only read `active`. The range of
   `frightened_time` is provisional and can change after playing the game.
+
+## D-022 — Collisions by exact position, ghosts seen through a protocol
+
+- **Status:** Accepted (2026-11-20)
+- **Context:** Issue #12 needs to know when the player and a ghost meet,
+  what happens to each, and when the game is over. Comparing cells is not
+  enough: the player and a ghost that walk towards each other in a corridor
+  can swap cells between two frames without ever sharing one. The ghosts
+  (#20) do not exist yet.
+- **Options:** Same cell only / same cell or swapped cells / distance
+  between the exact positions.
+- **Decision:** `GridMover.point` gives the exact place (`Point`, with
+  decimals) and `GridMover.place` puts the entity on a cell, stopped and
+  with no direction asked. `check_collisions` (`game/collisions.py`) says
+  two entities touch when their distance is below `COLLISION_RADIUS`
+  (0.5 cells, a parameter). It reads the ghosts through the `GhostBody`
+  protocol (`point`, `cell`, `edible`), so it is tested with a fake ghost
+  and #20 only has to follow the protocol. The ghosts are checked in
+  order: an edible ghost gives a `GhostEaten`, and the check stops at the
+  first ghost that is not edible, because the player starts again anyway.
+  `Lives` returns `LifeLost` and, with no lives left, `GameOver` after it.
+  Losing a life with none left raises `ValueError`.
+- **Consequences:** The session (#13) calls `check_collisions` after every
+  move, uses `place` to send the player to the start cell and `Score` for
+  the points of `GhostEaten`. A very long frame could move an entity
+  through another without a check in between, so the session must limit
+  `dt`. Ghosts that must go back to their start cell after being eaten are
+  handled by #20.

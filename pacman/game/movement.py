@@ -1,5 +1,7 @@
 """Movement of an entity from cell to cell along the corridors of a maze."""
 
+from dataclasses import dataclass
+
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
 
@@ -10,6 +12,19 @@ OPPOSITE = {
     Direction.RIGHT: Direction.LEFT
 }
 """The direction that goes back the way an entity came."""
+
+
+@dataclass(frozen=True)
+class Point:
+    """An exact place in the maze, with decimals between two cells.
+
+    Attributes:
+        row: Row, where a whole number is the centre of a cell.
+        col: Column, where a whole number is the centre of a cell.
+    """
+
+    row: float
+    col: float
 
 
 class GridMover:
@@ -64,6 +79,34 @@ class GridMover:
     def progress(self) -> float:
         """How far it is from ``cell`` to the next one, from 0 to below 1."""
         return self._progress
+
+    @property
+    def point(self) -> Point:
+        """Exact place of the entity, between ``cell`` and the next one."""
+        if self._direction is None:
+            return Point(self._cell.row, self._cell.col)
+        row_delta, col_delta = self._direction.value
+        return Point(
+            self._cell.row + row_delta * self._progress,
+            self._cell.col + col_delta * self._progress
+        )
+
+    def place(self, cell: Position) -> None:
+        """Put the entity on a cell, stopped and with no direction asked.
+
+        Args:
+            cell: The cell to stand on, for example the start cell after
+                losing a life.
+
+        Raises:
+            ValueError: If ``cell`` is not a cell that can be walked on.
+        """
+        if cell not in self._board.walkable_cells():
+            raise ValueError(f"{cell} is not a walkable cell")
+        self._cell = cell
+        self._direction = None
+        self._progress = 0.0
+        self._queued = None
 
     def update(self, dt: float, requested: Direction | None) -> list[Position]:
         """Move the entity for a period of time.
