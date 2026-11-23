@@ -36,6 +36,7 @@ class FakeGhost:
     point: Point
     cell: Position
     edible: bool = False
+    in_play: bool = True
 
 
 class FixedProvider:

@@ -31,6 +31,11 @@ class GhostBody(Protocol):
         """Whether the player can eat the ghost now."""
         ...
 
+    @property
+    def in_play(self) -> bool:
+        """Whether the ghost is in the maze and can touch the player."""
+        ...
+
 
 @dataclass(frozen=True)
 class GameSnapshot:
