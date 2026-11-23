@@ -1,0 +1,185 @@
+"""A running game: the pieces of the rules working together."""
+
+import random
+from collections.abc import Sequence
+
+from pacman.config.models import GameConfig
+from pacman.game.collisions import check_collisions
+from pacman.game.contracts import GameSnapshot, GhostBody
+from pacman.game.events import GameEvent, LevelWon, SuperPacgumEaten, Victory
+from pacman.game.frightened import FrightenedTimer
+from pacman.game.lives import Lives
+from pacman.game.movement import GridMover
+from pacman.game.pacgums import PacgumField
+from pacman.game.scoring import Score
+from pacman.maze.contracts import MazeProvider
+from pacman.shared.types import Direction
+
+PLAYER_SPEED = 6.0
+"""Cells that the player crosses in one second."""
+
+MAX_DT = 0.05
+"""Longest period, in seconds, that one update moves the game forward."""
+
+MAX_SEED = 2**31
+"""Seeds drawn for the mazes are below this number."""
+
+
+class Session:
+    """A game from the first level to its end.
+
+    It builds each level, moves the player, and connects the pieces of the
+    rules: the pacgums, the score, the frightened mode, the collisions and
+    the lives. The game ends with ``GameOver`` when the lives run out, or
+    with ``Victory`` when the last level is cleared. After that, ``update``
+    does nothing.
+    """
+
+    def __init__(
+        self,
+        config: GameConfig,
+        provider: MazeProvider,
+        ghosts: Sequence[GhostBody] = ()
+    ) -> None:
+        """Start a game on its first level.
+
+        Args:
+            config: The settings of the game.
+            provider: Where the mazes come from.
+            ghosts: The ghosts of the game. They are only read here: they
+                do not move yet.
+        """
+        self._config = config
+        self._provider = provider
+        self._ghosts = tuple(ghosts)
+        self._rng = random.Random(config.seed)
+        self._score = Score(config)
+        self._lives = Lives(config.lives)
+        self.frightened = FrightenedTimer(config.frightened_time)
+        self._index = 0
+        self._paused = False
+        self._finished = False
+        self._load_level(config.seed)
+
+    def update(self, dt: float, action: Direction | None) -> list[GameEvent]:
+        """Advance the game and report what happened.
+
+        Args:
+            dt: Delta time, the seconds elapsed since the previous update.
+                A long one is cut to ``MAX_DT``, so that nobody goes
+                through another one between two checks.
+            action: Direction the player asks for, or None if the player
+                is not pressing any direction.
+
+        Returns:
+            The events that happened during this update, in order. It is
+            empty while the game is paused or after it has ended.
+
+        Raises:
+            ValueError: If ``dt`` is negative.
+        """
+        if dt < 0:
+            raise ValueError("dt cannot be negative")
+        if self._paused or self._finished:
+            return []
+        dt = min(dt, MAX_DT)
+        events: list[GameEvent] = []
+        for cell in self._player.update(dt, action):
+            eaten = self._pacgums.eat(cell)
+            if eaten is not None:
+                events.append(eaten)
+                if isinstance(eaten, SuperPacgumEaten):
+                    self.frightened.start()
+        self.frightened.update(dt)
+        result = check_collisions(self._player.point, self._ghosts)
+        events.extend(result.eaten)
+        if result.player_hit:
+            events.extend(self._lose_life(restart_level=False))
+        elif self._pacgums.cleared:
+            events.extend(self._finish_level())
+        else:
+            self._time_left -= dt
+            if self._time_left <= 0:
+                events.extend(self._lose_life(restart_level=True))
+        for event in events:
+            self._score.apply(event)
+        return events
+
+    def pause(self) -> None:
+        """Stop the game and the level timer until ``resume`` is called."""
+        self._paused = True
+
+    def resume(self) -> None:
+        """Continue a paused game."""
+        self._paused = False
+
+    def snapshot(self) -> GameSnapshot:
+        """Return the current state of the game, for drawing."""
+        return GameSnapshot(
+            board=self._board,
+            player=self._player.cell,
+            player_direction=self._player.direction,
+            player_progress=self._player.progress,
+            ghosts=tuple(ghost.cell for ghost in self._ghosts),
+            pacgums=self._pacgums.pacgums,
+            super_pacgums=self._pacgums.super_pacgums,
+            score=self._score.value,
+            lives=self._lives.remaining,
+            level=self._index + 1,
+            time_left=self._time_left,
+            paused=self._paused
+        )
+
+    def _load_level(self, seed: int) -> None:
+        """Build the maze, the pacgums and the player of the current level.
+
+        Args:
+            seed: Seed of the maze.
+        """
+        level = self._config.levels[self._index]
+        self._seed = seed
+        self._board = self._provider.generate(level.height, level.width, seed)
+        self._pacgums = PacgumField(
+            self._board, self._config.pacgum, self._rng
+        )
+        self._player = GridMover(
+            self._board, self._board.start_cell, PLAYER_SPEED
+        )
+        self.frightened.stop()
+        self._time_left = float(self._config.level_max_time)
+
+    def _lose_life(self, restart_level: bool) -> list[GameEvent]:
+        """Take a life from the player and start again.
+
+        Args:
+            restart_level: True to build the level again (when the time ran
+                out), False to only send the player to the start cell (when
+                a ghost hit the player).
+
+        Returns:
+            ``LifeLost``, followed by ``GameOver`` if no lives are left.
+        """
+        events = self._lives.lose()
+        if self._lives.remaining == 0:
+            self._finished = True
+        elif restart_level:
+            self._load_level(self._seed)
+        else:
+            self._player.place(self._board.start_cell)
+            self.frightened.stop()
+        return events
+
+    def _finish_level(self) -> list[GameEvent]:
+        """Go on to the next level, or win the game after the last one.
+
+        Returns:
+            ``LevelWon``, followed by ``Victory`` after the last level.
+        """
+        events: list[GameEvent] = [LevelWon(self._index + 1)]
+        if self._index + 1 == len(self._config.levels):
+            events.append(Victory())
+            self._finished = True
+        else:
+            self._index += 1
+            self._load_level(self._rng.randrange(1, MAX_SEED))
+        return events
