@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from pacman.game.events import GameEvent
+from pacman.game.ghosts import GhostState
 from pacman.game.movement import Point
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
@@ -38,6 +39,19 @@ class GhostBody(Protocol):
 
 
 @dataclass(frozen=True)
+class GhostView:
+    """What the UI draws of one ghost.
+
+    Attributes:
+        point: Exact place of the ghost, with decimals between two cells.
+        state: What the ghost is doing: chasing, edible or eaten.
+    """
+
+    point: Point
+    state: GhostState
+
+
+@dataclass(frozen=True)
 class GameSnapshot:
     """Read-only photo of the game at one moment, used to draw a frame.
 
@@ -49,7 +63,7 @@ class GameSnapshot:
             between two cells the player is.
         player_progress: How far the player is from ``player`` to the next
             cell, from 0 to below 1.
-        ghosts: Cells of the ghosts.
+        ghosts: The ghosts, with their exact place and state.
         pacgums: Cells that still have a pacgum.
         super_pacgums: Cells that still have a super-pacgum.
         score: Points of the player.
@@ -63,7 +77,7 @@ class GameSnapshot:
     player: Position
     player_direction: Direction | None
     player_progress: float
-    ghosts: tuple[Position, ...]
+    ghosts: tuple[GhostView, ...]
     pacgums: frozenset[Position]
     super_pacgums: frozenset[Position]
     score: int
