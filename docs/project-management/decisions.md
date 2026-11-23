@@ -412,7 +412,12 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
     reproduced.
   - `update` cuts `dt` to `MAX_DT` (0.05 s). With the player at 6 cells per
     second, two entities walking towards each other get at most 0.6 cells
-    closer per update, less than the 1.0 cell wide area of a collision.
+    closer per update, less than the 1.0 cell wide area of a collision, so
+    one check always lands inside it. In general, the two speeds added
+    times `MAX_DT` must stay below twice the collision radius; the ghosts
+    (#20) must respect that. This is exact for entities that meet head on
+    in a corridor. At a right-angle crossing, a pass at almost the radius
+    could fall between two checks, which is not noticeable on the screen.
   - The contract grows: `GameSnapshot` has `player_direction`,
     `player_progress` and `paused`, and `GameSession` has `pause` and
     `resume` (two calls, so pausing twice does not resume).
