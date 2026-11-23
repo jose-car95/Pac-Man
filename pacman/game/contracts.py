@@ -73,6 +73,40 @@ class GameSnapshot:
     paused: bool
 
 
+@dataclass(frozen=True)
+class ChaseContext:
+    """What a ghost can know about the game to choose where to go.
+
+    Attributes:
+        board: The maze of the current level.
+        player: Cell of the player.
+        player_direction: Direction the player is moving in, or None if it
+            is stopped.
+        ghosts: Cells of all the ghosts.
+    """
+
+    board: Board
+    player: Position
+    player_direction: Direction | None
+    ghosts: tuple[Position, ...]
+
+
+class ChaseStrategy(Protocol):
+    """The way of chasing of a ghost: it only says where to go."""
+
+    def target(self, ghost: Position, context: ChaseContext) -> Position:
+        """Choose the cell that the ghost goes towards while it chases.
+
+        Args:
+            ghost: Cell of the ghost that is choosing.
+            context: What the ghost can know about the game.
+
+        Returns:
+            The target cell. The ghost finds the way there by itself.
+        """
+        ...
+
+
 class GameSession(Protocol):
     """A running game: the rules, seen from the UI."""
 
