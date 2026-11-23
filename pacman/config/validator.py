@@ -20,6 +20,8 @@ MIN_LEVEL_TIME = 10
 MAX_LEVEL_TIME = 1000
 MIN_FRIGHTENED_TIME = 1
 MAX_FRIGHTENED_TIME = 60
+MIN_GHOST_RESPAWN_TIME = 1
+MAX_GHOST_RESPAWN_TIME = 60
 MIN_LEVELS = 10
 MAX_LEVELS = 100
 MIN_WIDTH = 14
@@ -282,6 +284,13 @@ def build_config(raw: Mapping[str, Any]) -> GameConfig:
             defaults.frightened_time,
             MIN_FRIGHTENED_TIME,
             MAX_FRIGHTENED_TIME
+        ),
+        ghost_respawn_time=_read_int(
+            raw,
+            "ghost_respawn_time",
+            defaults.ghost_respawn_time,
+            MIN_GHOST_RESPAWN_TIME,
+            MAX_GHOST_RESPAWN_TIME
         ),
         pacgum=_read_pacgum(raw),
         levels=_read_levels(raw)

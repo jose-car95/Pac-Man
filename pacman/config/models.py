@@ -47,6 +47,8 @@ class GameConfig:
         level_max_time: Seconds the player has to clear a level.
         frightened_time: Seconds the ghosts stay edible after the player
             eats a super-pacgum.
+        ghost_respawn_time: Seconds an eaten ghost waits before it comes
+            back in its corner.
         pacgum: How many pacgums to place in each maze, or None to place
             one in every corridor.
         levels: The levels of the game, in order.
@@ -60,5 +62,6 @@ class GameConfig:
     seed: int = 42
     level_max_time: int = 90
     frightened_time: int = 8
+    ghost_respawn_time: int = 5
     pacgum: int | None = None
     levels: tuple[LevelConfig, ...] = DEFAULT_LEVELS
