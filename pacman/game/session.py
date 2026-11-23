@@ -3,7 +3,10 @@
 import random
 
 from pacman.config.models import GameConfig
+from pacman.game.ai.ambush import AmbushChase
 from pacman.game.ai.direct import DirectChase
+from pacman.game.ai.shy import ShyChase
+from pacman.game.ai.unpredictable import UnpredictableChase
 from pacman.game.collisions import check_collisions
 from pacman.game.contracts import (
     ChaseContext,
@@ -50,7 +53,12 @@ class Session:
         """
         self._config = config
         self._provider = provider
-        self._chase: ChaseStrategy = DirectChase()
+        self._chasers: tuple[ChaseStrategy, ...] = (
+            DirectChase(),
+            AmbushChase(),
+            ShyChase(),
+            UnpredictableChase()
+        )
         self._ghosts: list[Ghost] = []
         self._rng = random.Random(config.seed)
         self._score = Score(config)
@@ -174,8 +182,8 @@ class Session:
             player_direction=self._player.direction,
             ghosts=tuple(ghost.cell for ghost in self._ghosts)
         )
-        for ghost in self._ghosts:
-            target = self._chase.target(ghost.cell, context)
+        for ghost, chaser in zip(self._ghosts, self._chasers):
+            target = chaser.target(ghost.cell, context)
             ghost.update(dt, target, self._player.cell, self.frightened.active)
 
     def _eat_ghost_at(self, cell: Position) -> None:
