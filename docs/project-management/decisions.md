@@ -430,3 +430,47 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   snapshot still gives the ghosts as cells only: #17 and #20 will need
   their exact place and whether they are edible. `PLAYER_SPEED` (6 cells
   per second) is a starting value to adjust when the game can be played.
+
+## D-024 — Ghosts: states, movement and the chase strategy
+
+- **Status:** Accepted (2026-11-23)
+- **Context:** Issue #20 needs the ghosts that the subject describes: they
+  move through the corridors, chase the player, run away when they can be
+  eaten, and come back to their corner after an eaten. The session (#13)
+  already reads them through `GhostBody`, and the personalities of the four
+  ghosts come in #21.
+- **Options:** Ghosts that move in pixels / ghosts that move with
+  `GridMover`, as the player does. For the target: each ghost decides by
+  itself / a strategy that only says where to go.
+- **Decision:**
+  - `Ghost` (`game/ghosts.py`) moves with a `GridMover`, like the player.
+    Its states are `GhostState`: `CHASING`, `EDIBLE` and `EATEN`. Its
+    `edible` and `in_play` are read from the state, so it follows
+    `GhostBody`.
+  - A ghost decides its way one cell ahead and keeps the decision until it
+    gets there. It never goes back, except in a dead end. Among the best
+    ways, a tie is decided with its own `random.Random`, never the global
+    module. Chasing minimises the squared distance to the target, and
+    running away maximises the distance to the player.
+  - The mode changes when the frightened mode starts or ends. A ghost that
+    comes back from being eaten is not edible until the next super-pacgum.
+  - `eat()` sends the ghost to its corner at once, out of play, for
+    `ghost_respawn_time` seconds (config key, 5 seconds by default). `reset()` puts every ghost back in its corner after a life is
+    lost.
+  - The target comes from a `ChaseStrategy` (`game/contracts.py`). The
+    first one, `DirectChase` (`game/ai/direct.py`), goes to the player. #21
+    adds one strategy per ghost, without changing `Ghost`.
+  - `check_collisions` skips the ghosts that are not in play, so a ghost
+    that waits in its corner cannot take a life.
+  - The session creates four ghosts per level, one in each corner of the
+    maze, and moves them in `update` after the player. The snapshot gives
+    each ghost as `GhostView`: exact place and state.
+  - Speeds: 5 cells per second chasing and 3 cells per second edible, as
+    starting values. Together with the player's 6 cells per second, the
+    rule of D-023 still holds: `(6 + 5) × MAX_DT = 0.55 < 1.0`.
+- **Consequences:** The ghosts are tested alone and on a real 15×15 maze
+  (no wall crossed, turns only in dead ends). The session tests use a
+  fake board with sealed corners where the ghosts stay put, and a corridor
+  where they reach the player. The chase is the simplest possible: the
+  ghosts can all end up on the same path. #21 is where that is improved.
+  The speeds are not tested in a real game yet.
