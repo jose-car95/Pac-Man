@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from pacman.config.models import GameConfig, LevelConfig
-from pacman.game.contracts import GameSession
+from pacman.game.contracts import ChaseContext, GameSession
 from pacman.game.events import (
     GameEvent,
     GameOver,
@@ -329,3 +329,32 @@ def test_the_same_seed_gives_the_same_game() -> None:
         play(session, Direction.RIGHT, 0.4)
         runs.append((provider.calls, session.snapshot().ghosts))
     assert runs[0] == runs[1]
+
+
+class RecordingChaser:
+    """A strategy that always aims at one cell and records who asked."""
+
+    def __init__(self, aim: Position) -> None:
+        """Remember the cell to aim at.
+
+        Args:
+            aim: The cell this strategy always returns.
+        """
+        self.aim = aim
+        self.asked: list[Position] = []
+
+    def target(self, ghost: Position, context: ChaseContext) -> Position:
+        """Record the ghost that asked, and return the aim."""
+        self.asked.append(ghost)
+        return self.aim
+
+
+def test_each_ghost_uses_the_strategy_of_its_corner() -> None:
+    """Top-left, top-right, bottom-left and bottom-right, in that order."""
+    session = make_session()[0]
+    recorders = [RecordingChaser(Position(1, 2)) for _ in range(4)]
+    session._chasers = tuple(recorders)
+    session.update(STEP, None)
+    corners = SealedBoard().corners()
+    for recorder, corner in zip(recorders, corners):
+        assert recorder.asked == [corner]

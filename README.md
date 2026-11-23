@@ -27,6 +27,25 @@ Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 
 Controls: *TODO*
 
+## Ghosts
+
+Four ghosts start in the four corners of the maze. Each one has its own way
+of chasing the player.
+
+| Ghost | Corner | Strategy |
+|---|---|---|
+| Blinky | top-left | Chases the player directly |
+| Pinky | top-right | Ambushes: aims four cells ahead of the player |
+| Clyde | bottom-left | Shy: chases from afar, goes to its corner when closer than 8 cells |
+| Inky | bottom-right | Unpredictable: reflects Blinky's position across a point two cells ahead of the player |
+
+A target outside the maze is moved to the nearest cell of the edge.
+
+When a super-pacgum is eaten, the ghosts become edible for `frightened_time`
+seconds. They run away from the player, more slowly. An eaten ghost goes back
+to its corner and waits `ghost_respawn_time` seconds before it chases again.
+Ghosts never cross walls, and they turn back only in dead ends.
+
 ## Configuration
 
 The game is started with a JSON file: `python3 pac-man.py config.json`.

@@ -474,3 +474,39 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   where they reach the player. The chase is the simplest possible: the
   ghosts can all end up on the same path. #21 is where that is improved.
   The speeds are not tested in a real game yet.
+
+## D-025 — One chase strategy per ghost
+
+- **Status:** Accepted (2026-11-24)
+- **Context:** Issue #21 gives each ghost its own way of chasing the player,
+  as the arcade game did (Blinky, Pinky, Inky and Clyde). The subject leaves
+  the behaviour open ("distance-based, random, etc."), and only asks for
+  interchangeable strategies. A target can be outside the maze, and one
+  strategy (Inky) needs the position of another ghost.
+- **Options:** One strategy for all the ghosts / one strategy per ghost, all
+  behind the same contract. For Inky: a random target / a deterministic
+  target from Blinky's position. For targets outside the maze: leave them /
+  move them to the edge.
+- **Decision:**
+  - `ChaseStrategy` (`game/contracts.py`) only answers "where do I want to
+    go?". `Ghost` still finds the way. The strategies are in `game/ai/`:
+    - Blinky, top-left: `DirectChase`, the cell of the player.
+    - Pinky, top-right: `AmbushChase`, four cells ahead of the player in its
+      direction (the player's cell if it is stopped).
+    - Clyde, bottom-left: `ShyChase`, the player while it is more than 8
+      cells away, and its own corner when it is closer.
+    - Inky, bottom-right: `UnpredictableChase`, Blinky's cell reflected
+      across a point two cells ahead of the player. It is deterministic,
+      like the arcade game, so it is tested without a random seed.
+  - Strategies that aim outside the maze move the target to the nearest
+    cell of the edge. Inky reads Blinky at index 0 of the ghosts, which is
+    the top-left corner, so the order of the corners is part of the rule.
+  - The strategy only chooses the target. When a ghost is edible it runs
+    away from the player, as decided in D-024, so no strategy is used then.
+  - The arcade bug in Pinky's ambush (the target also shifted up and left)
+    is not copied: the subject does not ask for it.
+- **Consequences:** Each strategy is a small class with its own tests. The
+  session gives each ghost its strategy in corner order. Changing a
+  personality means changing one class, not `Ghost`. The four ghosts can
+  still end up together when the player stands still, and the speeds are
+  not yet tested in a real game.
