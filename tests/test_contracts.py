@@ -11,7 +11,9 @@ from typing import Callable
 
 import pytest
 
-from pacman.game.contracts import GameSession, GameSnapshot
+from pacman.game.contracts import GameSession, GameSnapshot, GhostView
+from pacman.game.ghosts import GhostState
+from pacman.game.movement import Point
 from pacman.game.events import (
     GameEvent,
     GameOver,
@@ -83,7 +85,7 @@ class FakeGameSession:
             player=Position(1, 1),
             player_direction=Direction.RIGHT,
             player_progress=0.25,
-            ghosts=(Position(0, 0),),
+            ghosts=(GhostView(Point(0.0, 0.0), GhostState.CHASING),),
             pacgums=frozenset({Position(0, 1)}),
             super_pacgums=frozenset(),
             score=0,

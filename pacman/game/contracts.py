@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from pacman.game.events import GameEvent
+from pacman.game.ghosts import GhostState
 from pacman.game.movement import Point
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
@@ -31,6 +32,24 @@ class GhostBody(Protocol):
         """Whether the player can eat the ghost now."""
         ...
 
+    @property
+    def in_play(self) -> bool:
+        """Whether the ghost is in the maze and can touch the player."""
+        ...
+
+
+@dataclass(frozen=True)
+class GhostView:
+    """What the UI draws of one ghost.
+
+    Attributes:
+        point: Exact place of the ghost, with decimals between two cells.
+        state: What the ghost is doing: chasing, edible or eaten.
+    """
+
+    point: Point
+    state: GhostState
+
 
 @dataclass(frozen=True)
 class GameSnapshot:
@@ -44,7 +63,7 @@ class GameSnapshot:
             between two cells the player is.
         player_progress: How far the player is from ``player`` to the next
             cell, from 0 to below 1.
-        ghosts: Cells of the ghosts.
+        ghosts: The ghosts, with their exact place and state.
         pacgums: Cells that still have a pacgum.
         super_pacgums: Cells that still have a super-pacgum.
         score: Points of the player.
@@ -58,7 +77,7 @@ class GameSnapshot:
     player: Position
     player_direction: Direction | None
     player_progress: float
-    ghosts: tuple[Position, ...]
+    ghosts: tuple[GhostView, ...]
     pacgums: frozenset[Position]
     super_pacgums: frozenset[Position]
     score: int
@@ -66,6 +85,40 @@ class GameSnapshot:
     level: int
     time_left: float
     paused: bool
+
+
+@dataclass(frozen=True)
+class ChaseContext:
+    """What a ghost can know about the game to choose where to go.
+
+    Attributes:
+        board: The maze of the current level.
+        player: Cell of the player.
+        player_direction: Direction the player is moving in, or None if it
+            is stopped.
+        ghosts: Cells of all the ghosts.
+    """
+
+    board: Board
+    player: Position
+    player_direction: Direction | None
+    ghosts: tuple[Position, ...]
+
+
+class ChaseStrategy(Protocol):
+    """The way of chasing of a ghost: it only says where to go."""
+
+    def target(self, ghost: Position, context: ChaseContext) -> Position:
+        """Choose the cell that the ghost goes towards while it chases.
+
+        Args:
+            ghost: Cell of the ghost that is choosing.
+            context: What the ghost can know about the game.
+
+        Returns:
+            The target cell. The ghost finds the way there by itself.
+        """
+        ...
 
 
 class GameSession(Protocol):

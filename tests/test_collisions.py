@@ -17,6 +17,7 @@ class FakeGhost:
     point: Point
     cell: Position
     edible: bool = False
+    in_play: bool = True
 
 
 def test_no_ghosts_means_no_meeting() -> None:
@@ -102,3 +103,22 @@ def test_a_normal_ghost_stops_the_check() -> None:
     assert check_collisions(PLAYER, [normal, edible]) == CollisionResult(
         (), True
     )
+
+
+def test_ghost_out_of_play_does_not_hit_the_player() -> None:
+    """A ghost that waits to come back cannot touch anybody."""
+    ghost = FakeGhost(PLAYER, Position(2, 2), in_play=False)
+    assert check_collisions(PLAYER, [ghost]) == CollisionResult((), False)
+
+
+def test_edible_ghost_out_of_play_is_not_eaten_again() -> None:
+    """The points of a ghost are given only once."""
+    ghost = FakeGhost(PLAYER, Position(2, 2), edible=True, in_play=False)
+    assert check_collisions(PLAYER, [ghost]) == CollisionResult((), False)
+
+
+def test_ghost_out_of_play_does_not_hide_the_ones_after_it() -> None:
+    """The check goes on with the next ghost."""
+    away = FakeGhost(PLAYER, Position(2, 2), in_play=False)
+    near = FakeGhost(PLAYER, Position(2, 2))
+    assert check_collisions(PLAYER, [away, near]) == CollisionResult((), True)

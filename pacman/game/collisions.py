@@ -32,8 +32,9 @@ def check_collisions(
 ) -> CollisionResult:
     """Find which ghosts the player touches.
 
-    The ghosts are checked in order. After the first one that hits the
-    player the check stops, because the player starts again anyway.
+    The ghosts are checked in order. The ones that are not in play are
+    skipped. After the first one that hits the player the check stops,
+    because the player starts again anyway.
 
     Args:
         player: Exact place of the player.
@@ -45,6 +46,8 @@ def check_collisions(
     """
     eaten: list[GhostEaten] = []
     for ghost in ghosts:
+        if not ghost.in_play:
+            continue
         place = ghost.point
         distance = math.hypot(player.row - place.row, player.col - place.col)
         if distance >= radius:

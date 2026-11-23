@@ -20,6 +20,7 @@ def valid_raw() -> dict[str, Any]:
         "seed": 7,
         "level_max_time": 60,
         "frightened_time": 12,
+        "ghost_respawn_time": 9,
         "pacgum": 42,
         "levels": [{"width": 16, "height": 12}] * 10,
     }
@@ -43,6 +44,7 @@ def test_valid_settings_are_kept_without_warnings(
     assert config.seed == 7
     assert config.level_max_time == 60
     assert config.frightened_time == 12
+    assert config.ghost_respawn_time == 9
     assert config.pacgum == 42
     assert config.levels == (LevelConfig(16, 12),) * 10
     assert caplog.messages == []
@@ -300,3 +302,24 @@ def test_warnings_use_the_warning_level(
     """The messages are logged as warnings."""
     build_config({})
     assert {record.levelno for record in caplog.records} == {logging.WARNING}
+
+
+@pytest.mark.parametrize(("value", "expected"), [(0, 1), (500, 60)])
+def test_ghost_respawn_time_is_clamped(
+    value: int, expected: int, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The wait of an eaten ghost is moved to the nearest limit."""
+    raw = valid_raw()
+    raw["ghost_respawn_time"] = value
+    assert build_config(raw).ghost_respawn_time == expected
+    assert mentions(caplog, "ghost_respawn_time must be between 1 and 60")
+
+
+def test_ghost_respawn_time_of_the_wrong_type_uses_the_default(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A value that is not an integer gives the default of 5 seconds."""
+    raw = valid_raw()
+    raw["ghost_respawn_time"] = "soon"
+    assert build_config(raw).ghost_respawn_time == 5
+    assert mentions(caplog, "ghost_respawn_time must be an integer")

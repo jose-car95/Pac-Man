@@ -1,19 +1,25 @@
 """A running game: the pieces of the rules working together."""
 
 import random
-from collections.abc import Sequence
 
 from pacman.config.models import GameConfig
+from pacman.game.ai.direct import DirectChase
 from pacman.game.collisions import check_collisions
-from pacman.game.contracts import GameSnapshot, GhostBody
+from pacman.game.contracts import (
+    ChaseContext,
+    ChaseStrategy,
+    GameSnapshot,
+    GhostView
+)
 from pacman.game.events import GameEvent, LevelWon, SuperPacgumEaten, Victory
 from pacman.game.frightened import FrightenedTimer
+from pacman.game.ghosts import Ghost
 from pacman.game.lives import Lives
 from pacman.game.movement import GridMover
 from pacman.game.pacgums import PacgumField
 from pacman.game.scoring import Score
 from pacman.maze.contracts import MazeProvider
-from pacman.shared.types import Direction
+from pacman.shared.types import Direction, Position
 
 PLAYER_SPEED = 6.0
 """Cells that the player crosses in one second."""
@@ -35,23 +41,17 @@ class Session:
     does nothing.
     """
 
-    def __init__(
-        self,
-        config: GameConfig,
-        provider: MazeProvider,
-        ghosts: Sequence[GhostBody] = ()
-    ) -> None:
+    def __init__(self, config: GameConfig, provider: MazeProvider) -> None:
         """Start a game on its first level.
 
         Args:
             config: The settings of the game.
             provider: Where the mazes come from.
-            ghosts: The ghosts of the game. They are only read here: they
-                do not move yet.
         """
         self._config = config
         self._provider = provider
-        self._ghosts = tuple(ghosts)
+        self._chase: ChaseStrategy = DirectChase()
+        self._ghosts: list[Ghost] = []
         self._rng = random.Random(config.seed)
         self._score = Score(config)
         self._lives = Lives(config.lives)
@@ -91,7 +91,10 @@ class Session:
                 if isinstance(eaten, SuperPacgumEaten):
                     self.frightened.start()
         self.frightened.update(dt)
+        self._move_ghosts(dt)
         result = check_collisions(self._player.point, self._ghosts)
+        for ghost_eaten in result.eaten:
+            self._eat_ghost_at(ghost_eaten.position)
         events.extend(result.eaten)
         if result.player_hit:
             events.extend(self._lose_life(restart_level=False))
@@ -120,7 +123,9 @@ class Session:
             player=self._player.cell,
             player_direction=self._player.direction,
             player_progress=self._player.progress,
-            ghosts=tuple(ghost.cell for ghost in self._ghosts),
+            ghosts=tuple(
+                GhostView(ghost.point, ghost.state) for ghost in self._ghosts
+            ),
             pacgums=self._pacgums.pacgums,
             super_pacgums=self._pacgums.super_pacgums,
             score=self._score.value,
@@ -147,6 +152,42 @@ class Session:
         )
         self.frightened.stop()
         self._time_left = float(self._config.level_max_time)
+        self._ghosts = [
+            Ghost(
+                self._board,
+                corner,
+                float(self._config.ghost_respawn_time),
+                random.Random(self._rng.randrange(1, MAX_SEED))
+            )
+            for corner in self._board.corners()
+        ]
+
+    def _move_ghosts(self, dt: float) -> None:
+        """Move every ghost towards its target, or away from the player.
+
+        Args:
+            dt: Delta time, the seconds elapsed since the previous update.
+        """
+        context = ChaseContext(
+            board=self._board,
+            player=self._player.cell,
+            player_direction=self._player.direction,
+            ghosts=tuple(ghost.cell for ghost in self._ghosts)
+        )
+        for ghost in self._ghosts:
+            target = self._chase.target(ghost.cell, context)
+            ghost.update(dt, target, self._player.cell, self.frightened.active)
+
+    def _eat_ghost_at(self, cell: Position) -> None:
+        """Send to its corner the first edible ghost standing on a cell.
+
+        Args:
+            cell: Cell where the eaten ghost was, from the collision event.
+        """
+        for ghost in self._ghosts:
+            if ghost.edible and ghost.cell == cell:
+                ghost.eat()
+                return
 
     def _lose_life(self, restart_level: bool) -> list[GameEvent]:
         """Take a life from the player and start again.
@@ -167,6 +208,8 @@ class Session:
         else:
             self._player.place(self._board.start_cell)
             self.frightened.stop()
+            for ghost in self._ghosts:
+                ghost.reset()
         return events
 
     def _finish_level(self) -> list[GameEvent]:
