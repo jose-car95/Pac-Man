@@ -1,11 +1,35 @@
-"""Contracts of the game layer: how the UI talks to the game rules."""
+"""Contracts of the game layer.
+
+They say what the UI sees of the game and what the game needs from its
+pieces.
+"""
 
 from dataclasses import dataclass
 from typing import Protocol
 
 from pacman.game.events import GameEvent
+from pacman.game.movement import Point
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
+
+
+class GhostBody(Protocol):
+    """What the game needs to know about a ghost."""
+
+    @property
+    def point(self) -> Point:
+        """Exact place of the ghost."""
+        ...
+
+    @property
+    def cell(self) -> Position:
+        """Cell the ghost stands on or is leaving."""
+        ...
+
+    @property
+    def edible(self) -> bool:
+        """Whether the player can eat the ghost now."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -15,6 +39,11 @@ class GameSnapshot:
     Attributes:
         board: The maze of the current level.
         player: Cell of the player.
+        player_direction: Direction the player is moving in, or None if it
+            is stopped. Together with ``player_progress`` it says where
+            between two cells the player is.
+        player_progress: How far the player is from ``player`` to the next
+            cell, from 0 to below 1.
         ghosts: Cells of the ghosts.
         pacgums: Cells that still have a pacgum.
         super_pacgums: Cells that still have a super-pacgum.
@@ -22,10 +51,13 @@ class GameSnapshot:
         lives: Lives the player has left.
         level: Number of the current level.
         time_left: Seconds left to clear the level.
+        paused: True while the game is paused.
     """
 
     board: Board
     player: Position
+    player_direction: Direction | None
+    player_progress: float
     ghosts: tuple[Position, ...]
     pacgums: frozenset[Position]
     super_pacgums: frozenset[Position]
@@ -33,6 +65,7 @@ class GameSnapshot:
     lives: int
     level: int
     time_left: float
+    paused: bool
 
 
 class GameSession(Protocol):
@@ -51,6 +84,14 @@ class GameSession(Protocol):
         Returns:
             The events that happened during this update, in order.
         """
+        ...
+
+    def pause(self) -> None:
+        """Stop the game and the level timer until ``resume`` is called."""
+        ...
+
+    def resume(self) -> None:
+        """Continue a paused game."""
         ...
 
     def snapshot(self) -> GameSnapshot:

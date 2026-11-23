@@ -70,11 +70,19 @@ class FakeGameSession:
         """Report that a life was lost."""
         return [LifeLost(lives_left=2)]
 
+    def pause(self) -> None:
+        """Do nothing."""
+
+    def resume(self) -> None:
+        """Do nothing."""
+
     def snapshot(self) -> GameSnapshot:
         """Return a snapshot of an almost empty game."""
         return GameSnapshot(
             board=FakeBoard(),
             player=Position(1, 1),
+            player_direction=Direction.RIGHT,
+            player_progress=0.25,
             ghosts=(Position(0, 0),),
             pacgums=frozenset({Position(0, 1)}),
             super_pacgums=frozenset(),
@@ -82,6 +90,7 @@ class FakeGameSession:
             lives=3,
             level=1,
             time_left=90.0,
+            paused=False,
         )
 
 
@@ -144,6 +153,17 @@ def test_fake_session_reports_events_and_a_snapshot() -> None:
     session: GameSession = FakeGameSession()
     assert session.update(0.016, Direction.LEFT) == [LifeLost(2)]
     assert session.snapshot().lives == 3
+
+
+def test_fake_session_can_be_paused_and_resumed() -> None:
+    """The contract has the calls the UI needs for the pause screen."""
+    session: GameSession = FakeGameSession()
+    session.pause()
+    session.resume()
+    snapshot = session.snapshot()
+    assert snapshot.player_direction is Direction.RIGHT
+    assert snapshot.player_progress == 0.25
+    assert not snapshot.paused
 
 
 def test_fake_renderer_satisfies_the_renderer_contract() -> None:

@@ -385,3 +385,48 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   through another without a check in between, so the session must limit
   `dt`. Ghosts that must go back to their start cell after being eaten are
   handled by #20.
+
+## D-023 — Game session and where the contracts live
+
+- **Status:** Accepted (2026-11-23)
+- **Context:** Issue #13 ties the pieces of the game together: movement,
+  pacgums, score, frightened mode, collisions, lives, level timer, pause and
+  the levels. The ghosts (#20) do not exist yet. Also, `GhostBody` was in
+  `collisions.py`, but the session needs it too.
+- **Options:** Wait for the ghosts before writing the session / write the
+  session now and read the ghosts through `GhostBody`. For the protocol:
+  leave it next to the collisions / move it to `game/contracts.py`.
+- **Decision:**
+  - `Session` (`game/session.py`) follows `GameSession`. Its `update` does,
+    in order: move the player and eat what it reaches, tick the frightened
+    timer, check the collisions, and then only one of these: a ghost hit
+    (lose a life, player back to the start cell), the level is cleared
+    (`LevelWon`, then the next level or `Victory`), or the level clock goes
+    down (at 0 the player loses a life and the level starts again with the
+    same seed). If a ghost hits the player in the same moment the last
+    pacgum is eaten, the hit wins.
+  - The score is applied to all the events of the update at the end.
+  - Level 1 uses the seed of the config. The next ones use a seed drawn
+    from a `random.Random(config.seed)` of the session, from 1 up (0 means
+    "choose one yourself" for the generator, D-004), so a game can be
+    reproduced.
+  - `update` cuts `dt` to `MAX_DT` (0.05 s). With the player at 6 cells per
+    second, two entities walking towards each other get at most 0.6 cells
+    closer per update, less than the 1.0 cell wide area of a collision, so
+    one check always lands inside it. In general, the two speeds added
+    times `MAX_DT` must stay below twice the collision radius; the ghosts
+    (#20) must respect that. This is exact for entities that meet head on
+    in a corridor. At a right-angle crossing, a pass at almost the radius
+    could fall between two checks, which is not noticeable on the screen.
+  - The contract grows: `GameSnapshot` has `player_direction`,
+    `player_progress` and `paused`, and `GameSession` has `pause` and
+    `resume` (two calls, so pausing twice does not resume).
+  - The protocols of a layer live in its `contracts.py`. A protocol can
+    start next to the only module that uses it; when a second module needs
+    it, it moves to `contracts.py`. `GhostBody` moved there.
+- **Consequences:** The session can be played and tested without ghosts and
+  without a window. #20 has to move the ghosts in `update` and decide how
+  they read `Session.frightened`, which is public for that reason. The
+  snapshot still gives the ghosts as cells only: #17 and #20 will need
+  their exact place and whether they are edible. `PLAYER_SPEED` (6 cells
+  per second) is a starting value to adjust when the game can be played.
