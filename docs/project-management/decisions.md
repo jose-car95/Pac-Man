@@ -510,3 +510,36 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   personality means changing one class, not `Ghost`. The four ghosts can
   still end up together when the player stands still, and the speeds are
   not yet tested in a real game.
+
+## D-026 — Keep the way to a browser version open, without building it
+
+- **Status:** Proposed (2026-11-24)
+- **Context:** A browser version of the game (with `pygbag`) is possible but
+  optional. It needs an async main loop, `pygame-ce`, and a different place
+  to keep the highscores. The subject asks for a complete game first, and the
+  project is presented on Linux (D-019). Windows builds are a late extra.
+- **Options:** Build the web version now / leave it out / leave it possible
+  and build it at the end. Switch to `pygame-ce` now / keep `pygame` until the
+  web work starts.
+- **Decision:**
+  - The web version is the last step, after the subject is complete. Windows
+    builds come after the web decision, and are made on a Windows machine.
+  - Until then, keep these cheap choices so the web version does not force a
+    rewrite:
+    - `game/` reads no real time and no files. Time only arrives as `dt`.
+    - The game loop lives in one place in `ui/`, so it can become async
+      later (one `await` per frame).
+    - Highscores go behind an interface, with a JSON file on desktop. Other
+      code does not write `highscores.json` directly.
+    - The config is loaded in one place, so a browser build can supply it
+      without `sys.argv`.
+  - Keep `pygame`, not `pygame-ce`, until the web work starts. The switch is
+    small then: change the dependency in `pyproject.toml`, regenerate the
+    lock, run the tests. Do not install both, because they share the
+    `pygame` module.
+  - Browser storage, when needed: localStorage or IndexedDB behind the same
+    highscore interface. SQLite in the browser is possible, but it needs
+    persistent storage underneath, which is more work than a top 10 needs.
+- **Consequences:** The desktop build stays simple now. The web version can
+  be added as a second entry point and a second storage adapter. Both need
+  a decision of their own when the time comes.

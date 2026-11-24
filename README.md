@@ -137,6 +137,8 @@ game.
 | `mlx_png_file_to_image` / `mlx_xpm_file_to_image` | `pygame.image.load(path)` | PNG files only |
 | `mlx_string_put` | `pygame.font.Font(None, SIZE).render(text, False, color)` + `blit` | One built-in font, one fixed size, no antialiasing |
 | `mlx_key_hook` / `mlx_hook` (KeyPress, KeyRelease) | `pygame.event.get()` → `KEYDOWN`, `KEYUP` | |
+| Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE` | Only the keys the game uses |
+| Event objects returned by the loop | `pygame.event.Event` | Type of the events read from `event.get` |
 | `mlx_hook` (DestroyNotify, window cross) | `pygame.event.get()` → `QUIT` | |
 | `mlx_loop_hook` + `mlx_loop` / `mlx_loop_exit` | Our own `while` loop calling the frame function / leaving the loop | |
 | `mlx_do_sync` / `mlx_sync` | `pygame.display.flip()` | Show the finished frame |

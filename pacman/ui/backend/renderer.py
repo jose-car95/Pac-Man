@@ -101,8 +101,8 @@ class Renderer(Protocol):
         """Call ``callback`` when the player closes the window."""
         ...
 
-    def on_frame(self, callback: Callable[[], None]) -> None:
-        """Call ``callback`` once per frame while the loop runs."""
+    def on_frame(self, callback: Callable[[float], None]) -> None:
+        """Call ``callback`` every frame, with the seconds since the last."""
         ...
 
     def run(self) -> None:
