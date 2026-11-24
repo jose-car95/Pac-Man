@@ -130,7 +130,7 @@ class FakeRenderer:
     def on_quit(self, callback: Callable[[], None]) -> None:
         """Do nothing."""
 
-    def on_frame(self, callback: Callable[[], None]) -> None:
+    def on_frame(self, callback: Callable[[float], None]) -> None:
         """Do nothing."""
 
     def run(self) -> None:
