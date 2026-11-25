@@ -1,7 +1,11 @@
-"""The main loop: a fixed time step that drives the scene manager."""
+"""The main loop: it turns what the window reports into game steps.
 
-from pacman.ui.backend.renderer import Renderer
-from pacman.ui.scenes.base import SceneManager
+The renderer calls ``on_frame``, ``on_key`` and ``on_quit``. Nothing else
+connects the window to the scenes.
+"""
+
+from pacman.ui.backend.renderer import Key, Renderer
+from pacman.ui.scenes.manager import SceneManager
 
 STEP = 1.0 / 60.0
 """Seconds of game time in one step of the loop."""
@@ -39,6 +43,14 @@ class GameLoop:
         self._renderer.present()
         if not self._manager.running:
             self._renderer.stop()
+
+    def on_key(self, key: Key) -> None:
+        """Send a pressed key to the current scene.
+
+        Args:
+            key: The key that was pressed.
+        """
+        self._manager.handle_key(key)
 
     def on_quit(self) -> None:
         """Stop the game when the window is closed."""

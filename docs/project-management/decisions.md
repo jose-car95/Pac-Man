@@ -543,3 +543,39 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** The desktop build stays simple now. The web version can
   be added as a second entry point and a second storage adapter. Both need
   a decision of their own when the time comes.
+
+## D-027 — Structure of the UI: scenes, factory and one bridge to the window
+
+- **Status:** Accepted (2026-11-25)
+- **Context:** Issue #15 added the game loop and the scenes. The first
+  version had the scene contracts, an error screen and the state machine in
+  one module (`scenes/base.py`), and the screen factory together with three
+  screens (`scenes/screens.py`). The next issues (#16, #17, #18, #23) build
+  on this layer and are shared by two developers.
+- **Options:** Keep the two modules / one module per role, following the
+  rule of D-023 for the contracts.
+- **Decision:**
+  - `scenes/contracts.py` holds the protocols (`Scene`, `Navigator`,
+    `SceneFactory`). The concrete scenes only depend on these protocols and
+    on `scenes/text.py`.
+  - `scenes/manager.py` is the state machine. Any error of a scene is logged
+    as one line, with the traceback only at the `DEBUG` level, and shown on
+    `ErrorScene` (`scenes/error.py`) before the game closes.
+  - One screen per module: `menu.py`, `message.py`, `playing.py`,
+    `pause.py`. The placeholder of the name entry is removed until #23.
+  - `scenes/factory.py` (`GameSceneFactory`) is the only scenes module that
+    knows the concrete screens and `Session`. Screens are built when they
+    are needed, not in advance, so the menu and the highscores can read
+    fresh data when they are shown.
+  - `scenes/text.py` writes lines of text one under the other, so the
+    screens do not repeat pixel positions.
+  - The pause screen pauses the session when it opens and resumes it when
+    the player goes back: the whole pause is in one class.
+  - `GameLoop` receives the three callbacks of the renderer (frame, key,
+    quit). `app.py` only builds the pieces and connects them.
+  - `backend/__init__.py` hides the pygame welcome message before any
+    module imports pygame, and `BackendError` lives in `backend/errors.py`.
+- **Consequences:** Each screen can be rewritten in its own file without
+  touching the others. A new screen means a new module and one method in
+  the factory. Planned next: a view that draws a `GameSnapshot` for #17, and
+  the key mapping of `PlayingScene` moved to `ui/input.py` in #16.

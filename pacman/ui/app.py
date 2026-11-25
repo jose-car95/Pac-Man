@@ -1,11 +1,15 @@
-"""Starts the game: the window, the scenes and the main loop."""
+"""Starts the game: it builds every piece and connects them.
+
+This is the composition root of the UI: the only place that creates the
+concrete objects and wires them together.
+"""
 
 from pacman.config.models import GameConfig
 from pacman.maze.contracts import MazeProvider
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.game_loop import GameLoop
-from pacman.ui.scenes.base import SceneManager
-from pacman.ui.scenes.screens import Screens
+from pacman.ui.scenes.factory import GameSceneFactory
+from pacman.ui.scenes.manager import SceneManager
 
 
 WINDOW_WIDTH = 800
@@ -31,12 +35,12 @@ def run(
         provider: Where the mazes come from.
     """
     manager = SceneManager()
-    screens = Screens(config, provider, manager)
-    manager.start(screens.menu())
+    factory = GameSceneFactory(config, provider, manager)
+    manager.start(factory.menu())
     loop = GameLoop(manager, renderer)
     try:
         renderer.open_window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
-        renderer.on_key_down(manager.handle_key)
+        renderer.on_key_down(loop.on_key)
         renderer.on_quit(loop.on_quit)
         renderer.on_frame(loop.on_frame)
         renderer.run()

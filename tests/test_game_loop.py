@@ -5,7 +5,7 @@ from fakes import RecordingRenderer
 
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.game_loop import MAX_FRAME, STEP, GameLoop
-from pacman.ui.scenes.base import SceneManager
+from pacman.ui.scenes.manager import SceneManager
 
 
 class CountingScene:
@@ -92,3 +92,18 @@ def test_the_renderer_is_stopped_when_the_scenes_quit() -> None:
     manager.quit()
     loop.on_frame(0.1)
     assert renderer.stopped
+
+
+def test_keys_are_sent_to_the_current_scene() -> None:
+    """The loop is the only bridge between the window and the scenes."""
+    manager = SceneManager()
+    received: list[Key] = []
+
+    class KeyScene(CountingScene):
+        def handle_key(self, key: Key) -> None:
+            received.append(key)
+
+    manager.start(KeyScene())
+    loop = GameLoop(manager, RecordingRenderer())
+    loop.on_key(Key.ENTER)
+    assert received == [Key.ENTER]

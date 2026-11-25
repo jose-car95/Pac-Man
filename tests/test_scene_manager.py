@@ -3,7 +3,8 @@
 from fakes import RecordingRenderer
 
 from pacman.ui.backend.renderer import Key, Renderer
-from pacman.ui.scenes.base import ERROR_SECONDS, ErrorScene, SceneManager
+from pacman.ui.scenes.error import ERROR_SECONDS, ErrorScene
+from pacman.ui.scenes.manager import SceneManager
 
 
 class RecordingScene:

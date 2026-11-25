@@ -1,1 +1,1 @@
-"""Screens of the game: menu, playing, pause, game over, victory..."""
+"""Screens of the game and the state machine that switches them."""

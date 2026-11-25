@@ -1,9 +1,11 @@
 """Fake objects shared by the UI tests. They draw nothing."""
 
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
-from pacman.ui.backend.renderer import Color, Image, Key
+from pacman.ui.backend.renderer import Color, Image, Key, Renderer
 
 
 class RecordingRenderer:
@@ -84,3 +86,58 @@ class RecordingRenderer:
     def stop(self) -> None:
         """Make ``run`` return."""
         self.stopped = True
+
+
+@dataclass
+class FakeNavigator:
+    """A navigator that records where the scenes ask to go."""
+
+    targets: list[Any] = field(default_factory=list)
+    quits: int = 0
+
+    def go_to(self, scene: Any) -> None:
+        """Record the scene."""
+        self.targets.append(scene)
+
+    def quit(self) -> None:
+        """Count the quits."""
+        self.quits += 1
+
+
+class Marker:
+    """A screen that is only identified by its name."""
+
+    def __init__(self, name: str) -> None:
+        """Remember the name."""
+        self.name = name
+
+    def update(self, dt: float) -> None:
+        """Nothing moves."""
+
+    def handle_key(self, key: Key) -> None:
+        """Ignore the keys."""
+
+    def draw(self, renderer: Renderer) -> None:
+        """Draw nothing."""
+
+
+@dataclass
+class FakeFactory:
+    """Builds markers, and counts how many screens were asked for."""
+
+    built: list[str] = field(default_factory=list)
+
+    def menu(self) -> Any:
+        """Return the menu marker."""
+        self.built.append("menu")
+        return Marker("menu")
+
+    def new_game(self) -> Any:
+        """Return the new game marker."""
+        self.built.append("new game")
+        return Marker("new game")
+
+    def finished(self, text: str) -> Any:
+        """Return a marker with the title of the end screen."""
+        self.built.append(text)
+        return Marker(text)

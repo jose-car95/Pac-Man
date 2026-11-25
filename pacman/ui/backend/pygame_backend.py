@@ -1,22 +1,19 @@
 """Graphics backend with pygame: the only module that imports pygame.
 
 It uses only the pygame functions listed in the README section "Graphics
-Library and MLX Equivalence".
+Library and MLX Equivalence". The welcome message of pygame is hidden by
+the package (``__init__.py``) before pygame is imported.
 """
 
-import os
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import cast
 
-os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+import pygame
 
-import time  # noqa: E402
-from collections.abc import Callable  # noqa: E402
-from pathlib import Path  # noqa: E402
-from typing import cast  # noqa: E402
-
-import pygame  # noqa: E402
-
-from pacman.shared.errors import PacmanError  # noqa: E402
-from pacman.ui.backend.renderer import Color, Image, Key  # noqa: E402
+from pacman.ui.backend.errors import BackendError
+from pacman.ui.backend.renderer import Color, Image, Key
 
 FRAME_RATE = 60
 """Frames per second that the loop aims at."""
@@ -35,10 +32,6 @@ KEY_CODES: dict[int, Key] = {
     pygame.K_BACKSPACE: Key.BACKSPACE
 }
 """The keys the game uses, by their pygame code."""
-
-
-class BackendError(PacmanError):
-    """A mistake in how the graphics backend is used."""
 
 
 class PygameRenderer:
