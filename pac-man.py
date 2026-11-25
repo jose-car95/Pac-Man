@@ -10,7 +10,10 @@ from pathlib import Path
 
 from pacman.config.loader import load_config
 from pacman.config.validator import build_config
+from pacman.maze.provider import MazeGeneratorProvider
 from pacman.shared.errors import PacmanError
+from pacman.ui.app import run
+from pacman.ui.backend.pygame_backend import PygameRenderer
 
 USAGE = "Usage: python3 pac-man.py <config.json>"
 
@@ -32,13 +35,11 @@ def main(argv: list[str]) -> int:
         return 1
 
     try:
-        # The configuration is used from the game loop issues on.
-        build_config(load_config(Path(argv[0])))
+        config = build_config(load_config(Path(argv[0])))
+        run(config, PygameRenderer(), MazeGeneratorProvider())
     except PacmanError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-
-    print("Pac-Man is not implemented yet.")
     return 0
 
 
