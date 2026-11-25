@@ -1,41 +1,18 @@
 """The ghosts: their states and the way they move through the maze."""
 
 import random
-from enum import Enum
 
-from pacman.game.movement import OPPOSITE, GridMover, Point
+from pacman.game.contracts import GhostState
+from pacman.game.geometry import squared_distance
+from pacman.game.movement import OPPOSITE, GridMover
 from pacman.maze.contracts import Board
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
 
 CHASE_SPEED = 5.0
 """Cells that a ghost crosses in one second while it chases."""
 
 EDIBLE_SPEED = 3.0
 """Cells that a ghost crosses in one second while it can be eaten."""
-
-
-class GhostState(Enum):
-    """What a ghost is doing."""
-
-    CHASING = "chasing"
-    EDIBLE = "edible"
-    EATEN = "eaten"
-
-
-def squared_distance(first: Position, second: Position) -> int:
-    """Measure how far two cells are, without the square root.
-
-    The square root does not change which cell is closer, and leaving it
-    out keeps the numbers whole, so two distances can be compared exactly.
-
-    Args:
-        first: One cell.
-        second: The other cell.
-
-    Returns:
-        The square of the straight-line distance, in cells.
-    """
-    return (first.row - second.row) ** 2 + (first.col - second.col) ** 2
 
 
 class Ghost:

@@ -1,9 +1,7 @@
 """Movement of an entity from cell to cell along the corridors of a maze."""
 
-from dataclasses import dataclass
-
 from pacman.maze.contracts import Board
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
 
 OPPOSITE = {
     Direction.UP: Direction.DOWN,
@@ -12,19 +10,6 @@ OPPOSITE = {
     Direction.RIGHT: Direction.LEFT
 }
 """The direction that goes back the way an entity came."""
-
-
-@dataclass(frozen=True)
-class Point:
-    """An exact place in the maze, with decimals between two cells.
-
-    Attributes:
-        row: Row, where a whole number is the centre of a cell.
-        col: Column, where a whole number is the centre of a cell.
-    """
-
-    row: float
-    col: float
 
 
 class GridMover:

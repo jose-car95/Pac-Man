@@ -1,7 +1,7 @@
 """The shy ghost: chases from afar, and goes home when close."""
 
 from pacman.game.contracts import ChaseContext
-from pacman.game.ghosts import squared_distance
+from pacman.game.geometry import squared_distance
 from pacman.shared.types import Position
 
 SHY_DISTANCE = 8

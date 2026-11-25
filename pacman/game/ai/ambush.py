@@ -1,6 +1,7 @@
 """The ambush: aim a few cells ahead of the player."""
 
 from pacman.game.contracts import ChaseContext
+from pacman.game.geometry import clamp_to_board
 from pacman.shared.types import Position
 
 AHEAD = 4
@@ -33,8 +34,4 @@ class AmbushChase:
         row_step, col_step = direction.value
         row = player.row + row_step * AHEAD
         col = player.col + col_step * AHEAD
-        board = context.board
-        return Position(
-            min(max(row, 0), board.rows - 1),
-            min(max(col, 0), board.cols - 1)
-        )
+        return clamp_to_board(context.board, row, col)

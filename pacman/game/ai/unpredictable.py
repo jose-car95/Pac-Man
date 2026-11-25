@@ -1,6 +1,7 @@
 """The unpredictable ghost: its target depends on another ghost."""
 
 from pacman.game.contracts import ChaseContext
+from pacman.game.geometry import clamp_to_board
 from pacman.shared.types import Position
 
 PIVOT_AHEAD = 2
@@ -38,11 +39,7 @@ class UnpredictableChase:
         blinky = context.ghosts[BLINKY_INDEX]
         row = 2 * pivot.row - blinky.row
         col = 2 * pivot.col - blinky.col
-        board = context.board
-        return Position(
-            min(max(row, 0), board.rows - 1),
-            min(max(col, 0), board.cols - 1)
-        )
+        return clamp_to_board(context.board, row, col)
 
     def _pivot(self, context: ChaseContext) -> Position:
         """Find the point that is ahead of the player.

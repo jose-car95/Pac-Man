@@ -4,14 +4,8 @@ import random
 
 import pytest
 
-from pacman.game.contracts import GhostBody
-from pacman.game.ghosts import (
-    CHASE_SPEED,
-    EDIBLE_SPEED,
-    Ghost,
-    GhostState,
-    squared_distance,
-)
+from pacman.game.contracts import GhostBody, GhostState
+from pacman.game.ghosts import CHASE_SPEED, EDIBLE_SPEED, Ghost
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
 from pacman.maze.provider import MazeGeneratorProvider
@@ -83,12 +77,6 @@ def first_cell_reached(
         if ghost.cell != start:
             return ghost.cell
     raise AssertionError("the ghost never moved")
-
-
-def test_squared_distance_keeps_the_numbers_whole() -> None:
-    """Pythagoras without the square root."""
-    assert squared_distance(Position(0, 0), Position(3, 4)) == 25
-    assert squared_distance(Position(2, 2), Position(2, 2)) == 0
 
 
 def test_ghost_follows_the_ghost_body_contract() -> None:

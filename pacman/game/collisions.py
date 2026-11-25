@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from pacman.game.contracts import GhostBody
 from pacman.game.events import GhostEaten
-from pacman.game.movement import Point
+from pacman.shared.types import Point
 
 COLLISION_RADIUS = 0.5
 """Distance, in cells, under which two entities are touching."""

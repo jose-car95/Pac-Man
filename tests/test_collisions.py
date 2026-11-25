@@ -4,8 +4,7 @@ from dataclasses import dataclass
 
 from pacman.game.collisions import CollisionResult, check_collisions
 from pacman.game.events import GhostEaten
-from pacman.game.movement import Point
-from pacman.shared.types import Position
+from pacman.shared.types import Point, Position
 
 PLAYER = Point(2.0, 2.0)
 

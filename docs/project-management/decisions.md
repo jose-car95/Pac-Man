@@ -579,3 +579,33 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   touching the others. A new screen means a new module and one method in
   the factory. Planned next: a view that draws a `GameSnapshot` for #17, and
   the key mapping of `PlayingScene` moved to `ui/input.py` in #16.
+
+## D-028 — Value types and helpers of the game layer in their own place
+
+- **Status:** Accepted (2026-11-25)
+- **Context:** A review of the project after D-027 found that
+  `game/contracts.py` imported `GhostState` from `ghosts.py` and `Point`
+  from `movement.py`, so the contracts depended on implementations and
+  `ghosts.py` could not import its own contract without an import cycle.
+  `squared_distance` lived in `ghosts.py` but was used by a strategy, the
+  same edge clamp was written twice, the session knew the four
+  personalities, and `Session.frightened` was still public although only
+  the tests used it.
+- **Options:** Leave it as it is / move each piece next to what it is.
+- **Decision:**
+  - `Point` moves to `shared/types.py`, next to `Position`: it is the same
+    kind of value and both `game` and `ui` use it.
+  - `GhostState` moves to `game/contracts.py`, because it is part of what
+    the UI sees of a ghost (`GhostView`). The contracts now depend only on
+    `shared`, `events` and `maze.contracts`.
+  - `game/geometry.py` holds `squared_distance` and `clamp_to_board`. The
+    ghosts and the strategies use it instead of each other.
+  - `game/ai/roster.py` returns the strategy of each ghost in corner order,
+    with the rule of D-025 written next to it. The session only imports
+    the roster.
+  - The frightened timer of the session is private. The UI reads the state
+    of each ghost in `GhostView`; if it ever needs the time left, it is
+    added to `GameSnapshot`. This closes the open point of D-023.
+- **Consequences:** No behaviour changes. A test now checks that eating a
+  super-pacgum starts the frightened mode in the session, which was not
+  tested before.
