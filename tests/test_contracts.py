@@ -88,7 +88,9 @@ class FakeGameSession:
             player=Position(1, 1),
             player_direction=Direction.RIGHT,
             player_progress=0.25,
-            ghosts=(GhostView(Point(0.0, 0.0), GhostState.CHASING),),
+            ghosts=(
+                GhostView(Point(0.0, 0.0), GhostState.CHASING, Direction.UP),
+            ),
             pacgums=frozenset({Position(0, 1)}),
             super_pacgums=frozenset(),
             score=0,

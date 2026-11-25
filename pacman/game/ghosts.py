@@ -14,6 +14,9 @@ CHASE_SPEED = 5.0
 EDIBLE_SPEED = 3.0
 """Cells that a ghost crosses in one second while it can be eaten."""
 
+START_FACING = Direction.UP
+"""Where a ghost looks before its first step."""
+
 
 class Ghost:
     """A ghost that chases the player, runs away or waits to come back.
@@ -53,6 +56,7 @@ class Ghost:
         self._wait = 0.0
         self._frightened_seen = False
         self._plan: tuple[Position, Direction | None] | None = None
+        self._facing = START_FACING
 
     @property
     def state(self) -> GhostState:
@@ -70,6 +74,11 @@ class Ghost:
         return self._mover.cell
 
     @property
+    def facing(self) -> Direction:
+        """Where the ghost looks: its last direction, also when stopped."""
+        return self._facing
+
+    @property
     def edible(self) -> bool:
         """Whether the player can eat the ghost now."""
         return self._state is GhostState.EDIBLE
@@ -85,6 +94,7 @@ class Ghost:
         self._wait = self._respawn_time
         self._mover.place(self._corner)
         self._plan = None
+        self._facing = START_FACING
 
     def reset(self) -> None:
         """Put the ghost back in its corner, chasing, as at the start."""
@@ -94,6 +104,7 @@ class Ghost:
         self._wait = 0.0
         self._frightened_seen = False
         self._plan = None
+        self._facing = START_FACING
 
     def update(
         self,
@@ -129,6 +140,8 @@ class Ghost:
         self._mover.update(dt, self._steer(target, player))
         if self._mover.direction is None:
             self._mover.update(0.0, self._steer(target, player))
+        if self._mover.direction is not None:
+            self._facing = self._mover.direction
 
     def _follow_frightened(self, frightened: bool) -> None:
         """Change between chasing and edible when the mode starts or ends.

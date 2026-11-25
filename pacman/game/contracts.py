@@ -52,10 +52,12 @@ class GhostView:
     Attributes:
         point: Exact place of the ghost, with decimals between two cells.
         state: What the ghost is doing: chasing, edible or eaten.
+        facing: Where the ghost looks, to choose its image.
     """
 
     point: Point
     state: GhostState
+    facing: Direction
 
 
 @dataclass(frozen=True)

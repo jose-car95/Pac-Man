@@ -1,11 +1,17 @@
 """Tests for the states and the movement of the ghosts."""
 
 import random
+from collections.abc import Callable
 
 import pytest
 
 from pacman.game.contracts import GhostBody, GhostState
-from pacman.game.ghosts import CHASE_SPEED, EDIBLE_SPEED, Ghost
+from pacman.game.ghosts import (
+    CHASE_SPEED,
+    EDIBLE_SPEED,
+    START_FACING,
+    Ghost,
+)
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
 from pacman.maze.provider import MazeGeneratorProvider
@@ -282,3 +288,26 @@ def test_ghost_follows_the_rules_of_movement_on_a_real_maze(
             exits = [d for d in Direction if board.can_move(middle, d)]
             assert len(exits) == 1
     assert turns_back > 0
+
+
+def test_a_new_ghost_looks_up() -> None:
+    """Before its first step a ghost has a direction to draw."""
+    assert make_ghost().facing is START_FACING
+
+
+def test_the_ghost_looks_where_it_moves() -> None:
+    """In the corridor it walks right, towards the far end."""
+    ghost = make_ghost()
+    advance(ghost, 0.3)
+    assert ghost.facing is Direction.RIGHT
+
+
+@pytest.mark.parametrize("restart", [Ghost.eat, Ghost.reset])
+def test_an_eaten_or_reset_ghost_looks_up_again(
+    restart: Callable[[Ghost], None],
+) -> None:
+    """Back in its corner it forgets where it was looking."""
+    ghost = make_ghost()
+    advance(ghost, 0.3)
+    restart(ghost)
+    assert ghost.facing is START_FACING
