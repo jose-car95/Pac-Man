@@ -5,13 +5,20 @@ pieces.
 """
 
 from dataclasses import dataclass
+from enum import Enum
 from typing import Protocol
 
 from pacman.game.events import GameEvent
-from pacman.game.ghosts import GhostState
-from pacman.game.movement import Point
 from pacman.maze.contracts import Board
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
+
+
+class GhostState(Enum):
+    """What a ghost is doing."""
+
+    CHASING = "chasing"
+    EDIBLE = "edible"
+    EATEN = "eaten"
 
 
 class GhostBody(Protocol):

@@ -6,9 +6,9 @@ fractions (0.5, 0.25...), so the progress is exact.
 
 import pytest
 
-from pacman.game.movement import GridMover, Point
+from pacman.game.movement import GridMover
 from pacman.maze.board import GridBoard
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
 
 # 3x3 with walls only on the border.
 OPEN_3X3 = GridBoard([

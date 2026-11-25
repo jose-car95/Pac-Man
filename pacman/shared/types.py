@@ -48,3 +48,16 @@ class Position:
         """
         row_delta, col_delta = direction.value
         return Position(self.row + row_delta, self.col + col_delta)
+
+
+@dataclass(frozen=True)
+class Point:
+    """An exact place in the maze, with decimals between two cells.
+
+    Attributes:
+        row: Row, where a whole number is the centre of a cell.
+        col: Column, where a whole number is the centre of a cell.
+    """
+
+    row: float
+    col: float

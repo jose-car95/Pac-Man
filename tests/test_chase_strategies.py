@@ -1,6 +1,10 @@
 """Tests for the ways of chasing of the ghosts."""
 
+from pacman.game.ai.ambush import AmbushChase
 from pacman.game.ai.direct import DirectChase
+from pacman.game.ai.roster import chase_strategies
+from pacman.game.ai.shy import ShyChase
+from pacman.game.ai.unpredictable import UnpredictableChase
 from pacman.game.contracts import ChaseContext, ChaseStrategy
 from pacman.maze.board import GridBoard
 from pacman.shared.types import Direction, Position
@@ -42,3 +46,21 @@ def test_direct_chase_targets_the_player_wherever_it_is() -> None:
         context = make_context(player, Direction.UP)
         assert strategy.target(Position(0, 0), context) == player
         assert strategy.target(Position(2, 2), context) == player
+
+
+def test_the_roster_gives_one_strategy_per_corner_in_order() -> None:
+    """Blinky, Pinky, Clyde and Inky, as D-025 says."""
+    strategies = chase_strategies()
+    assert [type(s) for s in strategies] == [
+        DirectChase,
+        AmbushChase,
+        ShyChase,
+        UnpredictableChase,
+    ]
+
+
+def test_the_roster_gives_new_strategies_each_time() -> None:
+    """Two games never share a strategy object."""
+    first = chase_strategies()
+    second = chase_strategies()
+    assert all(a is not b for a, b in zip(first, second))

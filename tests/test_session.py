@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from pacman.config.models import GameConfig, LevelConfig
-from pacman.game.contracts import ChaseContext, GameSession
+from pacman.game.contracts import ChaseContext, GameSession, GhostState
 from pacman.game.events import (
     GameEvent,
     GameOver,
@@ -13,9 +13,9 @@ from pacman.game.events import (
     LevelWon,
     LifeLost,
     PacgumEaten,
+    SuperPacgumEaten,
     Victory,
 )
-from pacman.game.ghosts import GhostState
 from pacman.game.session import MAX_DT, Session
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
@@ -123,6 +123,19 @@ def play(
     return events
 
 
+def frighten(session: Session) -> None:
+    """Start the frightened mode, as eating a super-pacgum would.
+
+    In the test boards the player cannot reach a corner without meeting a
+    ghost first, so the mode is started directly. The link between eating
+    a super-pacgum and the mode is tested on its own, below.
+
+    Args:
+        session: The game whose ghosts become edible.
+    """
+    session._frightened.start()
+
+
 def test_session_follows_the_game_session_contract() -> None:
     """The UI can use it wherever a GameSession is expected."""
     session: GameSession = make_session()[0]
@@ -173,12 +186,26 @@ def test_eating_a_pacgum_gives_points() -> None:
     assert Position(1, 1) not in session.snapshot().pacgums
 
 
-def test_eating_a_super_pacgum_starts_the_frightened_mode() -> None:
-    """The frightened mode starts and the ghosts become edible."""
+def test_eating_a_super_pacgum_starts_the_frightened_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The first cell the player reaches gives a super-pacgum."""
     session = make_session()[0]
-    session.frightened.start()
+
+    def super_pacgum(cell: Position) -> SuperPacgumEaten:
+        return SuperPacgumEaten(cell)
+
+    monkeypatch.setattr(session._pacgums, "eat", super_pacgum)
+    events = play(session, Direction.LEFT, 0.25)
+    assert SuperPacgumEaten(Position(1, 1)) in events
+    assert all(g.state is GhostState.EDIBLE for g in session.snapshot().ghosts)
+
+
+def test_the_frightened_mode_makes_every_ghost_edible() -> None:
+    """When the mode starts, the ghosts become edible on the next step."""
+    session = make_session()[0]
+    frighten(session)
     session.update(STEP, None)
-    assert session.frightened.active
     assert all(g.state is GhostState.EDIBLE for g in session.snapshot().ghosts)
 
 
@@ -186,11 +213,11 @@ def test_frightened_mode_runs_out_and_ghosts_chase_again() -> None:
     """The mode ends after the time of the config."""
     config = replace(CONFIG, frightened_time=1, level_max_time=100)
     session = make_session(config)[0]
-    session.frightened.start()
+    frighten(session)
     play(session, None, 0.5)
-    assert session.frightened.active
+    ghosts = session.snapshot().ghosts
+    assert all(g.state is GhostState.EDIBLE for g in ghosts)
     play(session, None, 1.0)
-    assert not session.frightened.active
     ghosts = session.snapshot().ghosts
     assert all(g.state is GhostState.CHASING for g in ghosts)
 
@@ -226,7 +253,7 @@ def test_a_normal_ghost_takes_a_life_and_sends_the_player_back() -> None:
 def test_a_player_that_walks_into_an_edible_ghost_eats_it() -> None:
     """The player keeps the life and gets the points of the ghost."""
     session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
-    session.frightened.start()
+    frighten(session)
     events = play(session, Direction.LEFT, 0.5)
     assert any(isinstance(event, GhostEaten) for event in events)
     assert LifeLost(2) not in events

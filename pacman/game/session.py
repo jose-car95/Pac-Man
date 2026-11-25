@@ -3,10 +3,7 @@
 import random
 
 from pacman.config.models import GameConfig
-from pacman.game.ai.ambush import AmbushChase
-from pacman.game.ai.direct import DirectChase
-from pacman.game.ai.shy import ShyChase
-from pacman.game.ai.unpredictable import UnpredictableChase
+from pacman.game.ai.roster import chase_strategies
 from pacman.game.collisions import check_collisions
 from pacman.game.contracts import (
     ChaseContext,
@@ -53,17 +50,12 @@ class Session:
         """
         self._config = config
         self._provider = provider
-        self._chasers: tuple[ChaseStrategy, ...] = (
-            DirectChase(),
-            AmbushChase(),
-            ShyChase(),
-            UnpredictableChase()
-        )
+        self._chasers: tuple[ChaseStrategy, ...] = chase_strategies()
         self._ghosts: list[Ghost] = []
         self._rng = random.Random(config.seed)
         self._score = Score(config)
         self._lives = Lives(config.lives)
-        self.frightened = FrightenedTimer(config.frightened_time)
+        self._frightened = FrightenedTimer(config.frightened_time)
         self._index = 0
         self._paused = False
         self._finished = False
@@ -97,8 +89,8 @@ class Session:
             if eaten is not None:
                 events.append(eaten)
                 if isinstance(eaten, SuperPacgumEaten):
-                    self.frightened.start()
-        self.frightened.update(dt)
+                    self._frightened.start()
+        self._frightened.update(dt)
         self._move_ghosts(dt)
         result = check_collisions(self._player.point, self._ghosts)
         for ghost_eaten in result.eaten:
@@ -158,7 +150,7 @@ class Session:
         self._player = GridMover(
             self._board, self._board.start_cell, PLAYER_SPEED
         )
-        self.frightened.stop()
+        self._frightened.stop()
         self._time_left = float(self._config.level_max_time)
         self._ghosts = [
             Ghost(
@@ -184,7 +176,8 @@ class Session:
         )
         for ghost, chaser in zip(self._ghosts, self._chasers):
             target = chaser.target(ghost.cell, context)
-            ghost.update(dt, target, self._player.cell, self.frightened.active)
+            frightened = self._frightened.active
+            ghost.update(dt, target, self._player.cell, frightened)
 
     def _eat_ghost_at(self, cell: Position) -> None:
         """Send to its corner the first edible ghost standing on a cell.
@@ -215,7 +208,7 @@ class Session:
             self._load_level(self._seed)
         else:
             self._player.place(self._board.start_cell)
-            self.frightened.stop()
+            self._frightened.stop()
             for ghost in self._ghosts:
                 ghost.reset()
         return events

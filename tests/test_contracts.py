@@ -11,9 +11,12 @@ from typing import Callable
 
 import pytest
 
-from pacman.game.contracts import GameSession, GameSnapshot, GhostView
-from pacman.game.ghosts import GhostState
-from pacman.game.movement import Point
+from pacman.game.contracts import (
+    GameSession,
+    GameSnapshot,
+    GhostState,
+    GhostView,
+)
 from pacman.game.events import (
     GameEvent,
     GameOver,
@@ -21,7 +24,7 @@ from pacman.game.events import (
     PacgumEaten,
 )
 from pacman.maze.contracts import Board, MazeProvider
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
 from pacman.ui.backend.renderer import Color, Image, Key, Renderer
 
 
