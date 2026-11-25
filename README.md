@@ -76,7 +76,7 @@ and exits with code 1.
 | `levels` | list of objects | 10 levels | see below | see below |
 
 `seed` is the seed of the maze of the first level; the next levels use a
-seed drawn by the game and shown in the log (decision D-004).
+seed drawn by the game and shown in the log.
 `frightened_time` is how long the ghosts stay edible after the player eats
 a super-pacgum.
 `ghost_respawn_time` is how long an eaten ghost waits before it comes back
@@ -116,8 +116,7 @@ Mazes come from the A-Maze-ing package assigned to us
 ## Graphics Library and MLX Equivalence
 
 The subject allows MLX "or a similar library", where **every function used
-must have an equivalent in MLX**. We use **pygame** (decision D-009 in
-[decisions.md](docs/project-management/decisions.md)) and limit ourselves to
+must have an equivalent in MLX**. We use **pygame** and limit ourselves to
 the functions below. Only the rendering adapter in `pacman/ui/backend/`
 imports pygame, so this list is the complete set of graphics calls of the
 game.
@@ -184,3 +183,8 @@ See [`docs/project-management/`](docs/project-management/).
 ## Resources
 
 *TODO* — references, and how AI was used (tasks and parts of the project).
+
+**Game sprites.** The sprites in `assets/sprites/` are original artwork for
+this project. To save time, they were created with an AI agent driving Adobe
+Illustrator from a specification written for this game, and then reviewed by
+the team.

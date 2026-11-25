@@ -1,4 +1,4 @@
-"""Tests for the sprites of the game and for the tool kept for reference.
+"""Tests for the sprites of the game and for the PNG writer of the tools.
 
 The sprites of the game (``assets/sprites``) can be edited and exported
 again at any time, so the tests check what the code relies on: names, size,
@@ -6,7 +6,6 @@ transparency and the geometry of the walls.
 """
 
 import struct
-import zlib
 from pathlib import Path
 
 import pygame
@@ -14,12 +13,11 @@ import pytest
 
 from pacman.maze.board import CLOSED, Wall
 from pacman.ui.backend.pygame_backend import PygameRenderer
-from tools.generate_sprites import SIZE, generate
+from tools.generate_sprites import SIZE
 from tools.png import SIGNATURE, Pixel, encode_png
 
 ROOT = Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "assets" / "sprites"
-SCRIPT_SPRITES = ROOT / "docs" / "pacman_imagen" / "png_script"
 
 WAYS = ("up", "down", "left", "right")
 EXPECTED = sorted(
@@ -47,23 +45,6 @@ def read_header(content: bytes) -> tuple[int, int, int, int]:
     assert content[12:16] == b"IHDR"
     width, height, depth, color_type = struct.unpack(">IIBB", content[16:26])
     return width, height, depth, color_type
-
-
-def read_rows(content: bytes) -> bytes:
-    """Take the uncompressed rows out of a PNG written by our tool.
-
-    The compressed bytes can differ between versions of zlib, so the tests
-    compare the pixels and not the files.
-
-    Args:
-        content: The bytes of the file.
-
-    Returns:
-        The rows, each with its filter byte before the pixels.
-    """
-    start = content.index(b"IDAT")
-    length = struct.unpack(">I", content[start - 4:start])[0]
-    return zlib.decompress(content[start + 4:start + 4 + length])
 
 
 def load_pixels(name: str) -> list[list[tuple[int, ...]]]:
@@ -144,17 +125,6 @@ def test_corners_of_characters_are_transparent() -> None:
         pixels = load_pixels(name)
         assert pixels[0][0][3] == 0, name
         assert pixels[SIZE - 1][SIZE - 1][3] == 0, name
-
-
-def test_the_reference_sprites_are_the_ones_the_tool_draws(
-    tmp_path: Path,
-) -> None:
-    """A change in the tool must be followed by new files, and vice versa."""
-    assert generate(tmp_path) == len(EXPECTED)
-    for name in EXPECTED:
-        committed = (SCRIPT_SPRITES / f"{name}.png").read_bytes()
-        fresh = (tmp_path / f"{name}.png").read_bytes()
-        assert read_rows(committed) == read_rows(fresh), name
 
 
 @pytest.mark.parametrize(

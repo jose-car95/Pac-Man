@@ -609,3 +609,32 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** No behaviour changes. A test now checks that eating a
   super-pacgum starts the frightened mode in the session, which was not
   tested before.
+
+## D-029 — Sprites: 24-pixel cells and one image per variant
+
+- **Status:** Accepted (2026-11-25)
+- **Context:** Issue #19. The renderer can only draw images and text, and
+  `pygame.transform` is not allowed (MLX has no equivalent), so an image
+  cannot be scaled, rotated or recoloured while the game runs. D-014 left
+  the maximum level size to be checked once the cell size was known.
+- **Options:** Cells of 24 or 32 pixels. Sprites drawn by hand, in Adobe
+  Illustrator, or by our own script. A bitmap font or the default font.
+- **Decision:**
+  - A cell is **24x24 pixels**, and every sprite is that size. The biggest
+    level (40x22) takes 960x528 pixels, so it fits a window of about
+    1000x600 with room for the HUD. The window size changes in #17.
+  - One wall tile for each combination of walls (`wall_00` to `wall_15`,
+    the bits of `Wall`). The closed cell is filled, so the "42" shows.
+  - One image per direction and per colour: player (4 directions, 3 mouth
+    frames), 4 ghosts (4 directions), edible ghost, eyes, pacgum and
+    super-pacgum. 48 files in `assets/sprites/`.
+  - The game uses the set made with Adobe Illustrator. The editable file
+    is `docs/sprites/pacman_sprites.ai`.
+  - A second set drawn by `tools/generate_sprites.py` is kept in
+    `docs/sprites/png_script/` for reference. The game does not use it.
+  - Text uses the default font of the backend. A bitmap font of our own
+    may be considered at the end.
+- **Consequences:** The tests check what the code relies on: the 48 names,
+  their size and transparency, and the lines of each wall tile, so the
+  sprites can be edited and exported again safely. `GhostView` does not
+  say where a ghost looks: #17 has to add it to choose its image.

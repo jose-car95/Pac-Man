@@ -2,7 +2,7 @@
 
 The game does not use them: its sprites are in ``assets/sprites`` and were
 made with Adobe Illustrator. This set is kept for reference, and it is
-written to ``docs/pacman_imagen/png_script`` so that it never replaces the
+written to ``docs/sprites/png_script`` so that it never replaces the
 sprites of the game. Run it from the root of the project::
 
     python3 -m tools.generate_sprites
@@ -356,13 +356,13 @@ def generate(directory: Path) -> int:
 
 
 def main() -> int:
-    """Generate the sprites into ``docs/pacman_imagen/png_script``.
+    """Generate the sprites into ``docs/sprites/png_script``.
 
     Returns:
         The process exit code: 0 on success, 1 on error.
     """
     root = Path(__file__).resolve().parent.parent
-    directory = root / "docs" / "pacman_imagen" / "png_script"
+    directory = root / "docs" / "sprites" / "png_script"
     try:
         count = generate(directory)
     except OSError as error:
