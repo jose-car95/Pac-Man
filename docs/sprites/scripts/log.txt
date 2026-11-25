@@ -1,0 +1,5 @@
+inicio full
+sprites: 48
+player_up_0 rect=0,0,24,-24
+player_up_1 rect=32,0,56,-24
+fin ok
