@@ -676,3 +676,32 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** The game can be seen and played. The speeds and the
   level time can now be tested with the game in front of us; they are
   adjusted in a later issue.
+
+## D-031 — Difficulty curve and level time
+
+- **Status:** Accepted (2026-11-26)
+- **Context:** Issue #58. After playing the game, it was too fast and too
+  hard: level 1 could not be cleared.
+- **Options:** A separate difficulty module / a function in `ghosts.py`.
+  Player at 5.0, 4.5 or 4.0 cells per second. A level time that grows with
+  the level / one time in the config file. Keep the maze sizes / make the
+  first levels smaller.
+- **Decision:**
+  - The player moves at 4.0 cells per second on every level.
+  - Chasing ghosts go from 2.5 cells per second on level 1 to 3.5 on level
+    10, by the same amount on each level, and then stay at 3.5. Edible
+    ghosts move at 2.0.
+  - The rule is a private function of `ghosts.py`: only the ghosts use it.
+    The session gives each ghost the number of its level.
+  - A level lasts 240 seconds by default. The time is one value of the
+    config file. With a player at 4.0, an estimated route over the biggest
+    level takes about 194 s on average and 205 s at worst (30 mazes,
+    always going to the nearest uncollected cell, no ghosts).
+  - The first six default levels are smaller: level 1 goes from 15x15 to
+    15x11. The last four do not change. Sizes are odd.
+  - The difficulty comes from the size of the maze, the speed of the ghosts
+    and the lives, which are not given back.
+- **Consequences:** The player is faster than the ghosts on every one of
+  the 10 default levels. The speeds are constants in the code, not config
+  keys. The tests compute their timings from the speeds, so the values can
+  be tuned. The rule of D-023 still holds: (4.0 + 3.5) × 0.05 is below 1.

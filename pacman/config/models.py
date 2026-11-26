@@ -17,12 +17,12 @@ class LevelConfig:
 
 
 DEFAULT_LEVELS: tuple[LevelConfig, ...] = (
-    LevelConfig(15, 15),
+    LevelConfig(15, 11),
+    LevelConfig(15, 13),
+    LevelConfig(17, 13),
     LevelConfig(17, 15),
     LevelConfig(19, 15),
-    LevelConfig(19, 17),
     LevelConfig(21, 17),
-    LevelConfig(21, 19),
     LevelConfig(23, 19),
     LevelConfig(23, 21),
     LevelConfig(25, 21),
@@ -60,7 +60,7 @@ class GameConfig:
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
-    level_max_time: int = 90
+    level_max_time: int = 240
     frightened_time: int = 8
     ghost_respawn_time: int = 5
     pacgum: int | None = None

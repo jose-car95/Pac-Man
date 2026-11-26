@@ -16,7 +16,8 @@ from pacman.game.events import (
     SuperPacgumEaten,
     Victory,
 )
-from pacman.game.session import MAX_DT, Session
+from pacman.game.ghosts import FIRST_CHASE_SPEED
+from pacman.game.session import MAX_DT, PLAYER_SPEED, Session
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
@@ -68,6 +69,15 @@ CORRIDOR_START = Position(0, 3)
 
 CONFIG = GameConfig(levels=(LevelConfig(5, 3),))
 STEP = 0.05
+
+# Time for the player to cross one cell, and then two, with a small margin
+# for the rounding to whole steps.
+ONE_CELL = 1.25 / PLAYER_SPEED
+TWO_CELLS = 2.25 / PLAYER_SPEED
+
+# Time for a ghost of the first level to reach the player in CORRIDOR,
+# which is three cells away, but not to hit the player a second time.
+GHOST_ARRIVAL = 3.0 / FIRST_CHASE_SPEED
 
 
 class FixedProvider:
@@ -181,7 +191,7 @@ def test_negative_dt_is_rejected() -> None:
 def test_eating_a_pacgum_gives_points() -> None:
     """The player reaches a pacgum and the score goes up."""
     session = make_session()[0]
-    events = play(session, Direction.LEFT, 0.25)
+    events = play(session, Direction.LEFT, ONE_CELL)
     assert events == [PacgumEaten(Position(1, 1))]
     assert session.snapshot().score == 10
     assert Position(1, 1) not in session.snapshot().pacgums
@@ -197,7 +207,7 @@ def test_eating_a_super_pacgum_starts_the_frightened_mode(
         return SuperPacgumEaten(cell)
 
     monkeypatch.setattr(session._pacgums, "eat", super_pacgum)
-    events = play(session, Direction.LEFT, 0.25)
+    events = play(session, Direction.LEFT, ONE_CELL)
     assert SuperPacgumEaten(Position(1, 1)) in events
     assert all(g.state is GhostState.EDIBLE for g in session.snapshot().ghosts)
 
@@ -230,20 +240,21 @@ def test_snapshot_tells_where_the_player_is_between_two_cells() -> None:
     snapshot = session.snapshot()
     assert snapshot.player == SEALED_START
     assert snapshot.player_direction is Direction.LEFT
-    assert snapshot.player_progress == pytest.approx(0.3)
+    assert snapshot.player_progress == pytest.approx(0.05 * PLAYER_SPEED)
 
 
 def test_a_long_dt_is_cut() -> None:
     """One update never moves the player more than MAX_DT worth."""
     session = make_session()[0]
     session.update(10.0, Direction.LEFT)
-    assert session.snapshot().player_progress == pytest.approx(MAX_DT * 6.0)
+    progress = session.snapshot().player_progress
+    assert progress == pytest.approx(MAX_DT * PLAYER_SPEED)
 
 
 def test_a_normal_ghost_takes_a_life_and_sends_the_player_back() -> None:
     """A ghost that reaches the player costs a life, and the start is back."""
     session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
-    events = play(session, None, 1.0)
+    events = play(session, None, GHOST_ARRIVAL)
     assert events[0] == LifeLost(2)
     snapshot = session.snapshot()
     assert snapshot.lives == 2
@@ -267,7 +278,8 @@ def test_losing_the_last_life_is_game_over() -> None:
     """The game ends and nothing moves after that."""
     config = replace(CONFIG, lives=1)
     session = make_session(config, GridBoard(CORRIDOR))[0]
-    assert play(session, None, 1.0) == [LifeLost(0), GameOver()]
+    events = play(session, None, GHOST_ARRIVAL)
+    assert events == [LifeLost(0), GameOver()]
     assert session.update(STEP, Direction.LEFT) == []
     assert session.snapshot().lives == 0
 
@@ -276,7 +288,7 @@ def test_running_out_of_time_costs_a_life_and_restarts_the_level() -> None:
     """The maze is the same, the pacgums come back and the score stays."""
     config = replace(CONFIG, level_max_time=1)
     session, provider = make_session(config)
-    play(session, Direction.LEFT, 0.25)
+    play(session, Direction.LEFT, ONE_CELL)
     events = play(session, None, 1.0)
     assert events == [LifeLost(2)]
     snapshot = session.snapshot()
@@ -284,7 +296,8 @@ def test_running_out_of_time_costs_a_life_and_restarts_the_level() -> None:
     assert snapshot.score == 10
     assert snapshot.player == SEALED_START
     assert snapshot.pacgums == {Position(1, 1), Position(1, 3)}
-    assert snapshot.time_left == pytest.approx(0.75)
+    played_before = round(ONE_CELL / STEP) * STEP
+    assert snapshot.time_left == pytest.approx(1.0 - played_before)
     assert provider.calls == [(3, 5, config.seed)] * 2
 
 
@@ -322,9 +335,8 @@ def test_clearing_a_level_goes_on_to_the_next_one() -> None:
     """Score and lives are kept, and the new maze has a drawn seed."""
     config = replace(CONFIG, levels=(LevelConfig(5, 3), LevelConfig(5, 3)))
     session, provider = make_session(config)
-    events = play(session, Direction.LEFT, 0.25) + play(
-        session, Direction.RIGHT, 0.4
-    )
+    events = play(session, Direction.LEFT, ONE_CELL)
+    events += play(session, Direction.RIGHT, TWO_CELLS)
     assert LevelWon(1) in events
     snapshot = session.snapshot()
     assert snapshot.level == 2
@@ -340,9 +352,8 @@ def test_clearing_a_level_goes_on_to_the_next_one() -> None:
 def test_clearing_the_last_level_is_victory() -> None:
     """The game ends and nothing moves after that."""
     session = make_session()[0]
-    events = play(session, Direction.LEFT, 0.25) + play(
-        session, Direction.RIGHT, 0.4
-    )
+    events = play(session, Direction.LEFT, ONE_CELL)
+    events += play(session, Direction.RIGHT, TWO_CELLS)
     assert events[-2:] == [LevelWon(1), Victory()]
     assert session.update(STEP, Direction.RIGHT) == []
 
@@ -353,8 +364,8 @@ def test_the_same_seed_gives_the_same_game() -> None:
     runs = []
     for _ in range(2):
         session, provider = make_session(config)
-        play(session, Direction.LEFT, 0.25)
-        play(session, Direction.RIGHT, 0.4)
+        play(session, Direction.LEFT, ONE_CELL)
+        play(session, Direction.RIGHT, TWO_CELLS)
         runs.append((provider.calls, session.snapshot().ghosts))
     assert runs[0] == runs[1]
 
@@ -386,3 +397,16 @@ def test_each_ghost_uses_the_strategy_of_its_corner() -> None:
     corners = SealedBoard().corners()
     for recorder, corner in zip(recorders, corners):
         assert recorder.asked == [corner]
+
+
+def test_the_ghosts_of_a_later_level_are_faster() -> None:
+    """The session gives each ghost the number of its level."""
+    config = replace(CONFIG, levels=(LevelConfig(5, 3),) * 2)
+    session = make_session(config)[0]
+    first = {ghost._chase_speed for ghost in session._ghosts}
+    play(session, Direction.LEFT, ONE_CELL)
+    play(session, Direction.RIGHT, TWO_CELLS)
+    assert session.snapshot().level == 2
+    second = {ghost._chase_speed for ghost in session._ghosts}
+    assert len(first) == len(second) == 1
+    assert second.pop() > first.pop()
