@@ -1,0 +1,74 @@
+"""Which sprite to draw for each thing. Nothing here draws.
+
+The names are the files of ``assets/sprites`` without ``.png``.
+"""
+
+from pacman.game.contracts import GhostState, GhostView
+from pacman.maze.board import CLOSED, WALL_OF_DIRECTION
+from pacman.maze.contracts import Board
+from pacman.shared.types import Direction, Position
+
+MOUTH_FRAMES = (0, 1, 2, 1)
+"""Mouth of the player along one step: closed, half, open and half."""
+
+GHOST_COLORS = ("red", "pink", "orange", "cyan")
+"""Color of each ghost, in the order of the corners."""
+
+
+def wall_name(board: Board, cell: Position) -> str:
+    """Name the wall tile of a cell.
+
+    A side has a wall when it is not possible to step out of the cell that
+    way. A cell that cannot be walked on is closed on every side.
+
+    Args:
+        board: The maze.
+        cell: The cell to draw.
+
+    Returns:
+        A name from ``wall_00`` to ``wall_15``.
+    """
+    if cell not in board.walkable_cells():
+        return f"wall_{int(CLOSED):02d}"
+    walls = sum(
+        wall
+        for direction, wall in WALL_OF_DIRECTION.items()
+        if not board.can_move(cell, direction)
+    )
+    return f"wall_{walls:02d}"
+
+
+def player_name(facing: Direction, progress: float) -> str:
+    """Name the sprite of the player.
+
+    The mouth opens and closes once along each step, so it only moves
+    while the player moves.
+
+    Args:
+        facing: Where the player looks.
+        progress: How far the player is towards the next cell, from 0 to
+            below 1.
+
+    Returns:
+        A name such as ``player_left_2``.
+    """
+    frame = MOUTH_FRAMES[int(progress * len(MOUTH_FRAMES))]
+    return f"player_{facing.name.lower()}_{frame}"
+
+
+def ghost_name(index: int, ghost: GhostView) -> str:
+    """Name the sprite of a ghost.
+
+    Args:
+        index: Position of the ghost in the snapshot, which gives its color.
+        ghost: What the ghost is doing and where it looks.
+
+    Returns:
+        ``ghost_eyes`` when it was eaten, ``ghost_edible`` when it can be
+        eaten, and a name such as ``ghost_red_up`` otherwise.
+    """
+    if ghost.state is GhostState.EATEN:
+        return "ghost_eyes"
+    if ghost.state is GhostState.EDIBLE:
+        return "ghost_edible"
+    return f"ghost_{GHOST_COLORS[index]}_{ghost.facing.name.lower()}"
