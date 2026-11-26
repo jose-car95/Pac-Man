@@ -3,6 +3,9 @@
 import ast
 from pathlib import Path
 
+import pygame
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "pacman" / "ui" / "backend" / "pygame_backend.py"
 
@@ -29,6 +32,23 @@ ALLOWED = {
     "K_ESCAPE",
     "K_BACKSPACE",
 }
+
+ALLOWED_METHODS = {
+    "fill",
+    "blit",
+    "set_at",
+    "render",
+    "convert_alpha",
+}
+"""Methods of images and fonts that the README table allows."""
+
+PYGAME_METHODS = {
+    name
+    for kind in (pygame.Surface, pygame.font.Font)
+    for name in dir(kind)
+    if not name.startswith("_")
+}
+"""Every method that pygame gives to an image or a font."""
 
 
 def python_files() -> list[Path]:
@@ -88,6 +108,30 @@ def pygame_names(tree: ast.AST) -> set[str]:
     return names
 
 
+def object_methods(tree: ast.AST) -> set[str]:
+    """List the methods of images and fonts that a module uses.
+
+    The type of an object cannot be known by reading the code, so every
+    attribute whose name is a method of ``Surface`` or ``Font`` counts.
+    The names after ``pygame.`` are checked apart, by ``pygame_names``.
+
+    Args:
+        tree: The parsed module.
+
+    Returns:
+        The method names, such as ``blit``.
+    """
+    return {
+        node.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute)
+        and node.attr in PYGAME_METHODS
+        and not (
+            isinstance(node.value, ast.Name) and node.value.id == "pygame"
+        )
+    }
+
+
 def test_only_the_backend_imports_pygame() -> None:
     """Every other module of the game works without the graphics library."""
     offenders = [
@@ -104,3 +148,20 @@ def test_the_backend_uses_only_allowed_pygame_functions() -> None:
     tree = ast.parse(BACKEND.read_text(encoding="utf-8"))
     forbidden = sorted(pygame_names(tree) - ALLOWED)
     assert forbidden == []
+
+
+def test_the_backend_uses_only_allowed_image_and_font_methods() -> None:
+    """A method of an image or a font outside the README is rejected."""
+    tree = ast.parse(BACKEND.read_text(encoding="utf-8"))
+    forbidden = sorted(object_methods(tree) - ALLOWED_METHODS)
+    assert forbidden == []
+
+
+@pytest.mark.parametrize(
+    "method",
+    ["set_alpha", "set_colorkey", "convert", "subsurface", "get_rect"],
+)
+def test_a_forbidden_method_would_be_found(method: str) -> None:
+    """The check really sees a method called on any object."""
+    tree = ast.parse(f"self.image.{method}(1)")
+    assert object_methods(tree) - ALLOWED_METHODS == {method}

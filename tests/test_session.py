@@ -162,6 +162,7 @@ def test_game_starts_with_the_values_of_the_config() -> None:
     rows = sorted(g.point.row for g in snapshot.ghosts)
     assert rows == [0.0, 0.0, 2.0, 2.0]
     assert all(g.state is GhostState.CHASING for g in snapshot.ghosts)
+    assert all(g.facing is Direction.UP for g in snapshot.ghosts)
     assert provider.calls == [(3, 5, config.seed)]
 
 

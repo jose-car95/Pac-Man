@@ -2,7 +2,7 @@
 
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.scenes.text import draw_lines
+from pacman.ui.views.text import draw_lines
 
 MENU_KEYS = "ENTER: play   ESC: quit"
 """Help line of the main menu."""

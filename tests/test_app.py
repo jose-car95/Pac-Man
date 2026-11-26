@@ -4,7 +4,8 @@ from fakes import RecordingRenderer
 
 from pacman.config.models import GameConfig
 from pacman.maze.provider import MazeGeneratorProvider
-from pacman.ui.app import WINDOW_HEIGHT, WINDOW_TITLE, WINDOW_WIDTH, run
+from pacman.ui.app import WINDOW_TITLE, run
+from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
 
 
 def test_the_game_opens_the_window_and_shows_the_menu() -> None:

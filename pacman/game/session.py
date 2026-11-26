@@ -124,7 +124,8 @@ class Session:
             player_direction=self._player.direction,
             player_progress=self._player.progress,
             ghosts=tuple(
-                GhostView(ghost.point, ghost.state) for ghost in self._ghosts
+                GhostView(ghost.point, ghost.state, ghost.facing)
+                for ghost in self._ghosts
             ),
             pacgums=self._pacgums.pacgums,
             super_pacgums=self._pacgums.super_pacgums,

@@ -638,3 +638,41 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   their size and transparency, and the lines of each wall tile, so the
   sprites can be edited and exported again safely. `GhostView` does not
   say where a ghost looks: #17 has to add it to choose its image.
+
+## D-030 — Drawing the game: views that only read the snapshot
+
+- **Status:** Accepted (2026-11-26)
+- **Context:** Issue #17 draws the maze, the entities and the HUD. The
+  renderer only draws images and text. `Board` does not give the walls of a
+  cell, and `GhostView` did not say where a ghost looks. On the biggest
+  level a frame draws about 1,800 images.
+- **Options:** Draw inside the scenes / separate views. Add the walls to the
+  `Board` contract / find them with `can_move`. Guess where a ghost looks
+  from its movement / add it to `GhostView`. Keep the images as pygame
+  loads them / convert them once with `convert_alpha()`.
+- **Decision:**
+  - `ui/views/` holds the pieces that only draw: `game_view.py` draws a
+    `GameSnapshot`, `hud.py` the line above the maze, `sprite_names.py`
+    chooses each image, `sprites.py` loads each image once, and `text.py`
+    (moved from `scenes/`) writes lines. The scenes use the views, never
+    the other way round.
+  - `ui/layout.py` holds the sizes: cells of 24 px and a window of
+    1000x640, with a strip of 96 px above the centred maze. (D-029 said
+    about 1000x600; two lines of text need a taller window.)
+  - The wall tile of a cell comes from `can_move` in the four directions,
+    so the `Board` contract does not change. The tiles are found once for
+    each maze.
+  - `GhostView` has `facing`, the last direction of the ghost, which is
+    never empty. The view remembers where the player looked last.
+  - The color of a ghost comes from its place in the snapshot, which
+    follows the order of the corners (D-025).
+  - The pause line goes in the strip above the maze: no text covers the
+    maze.
+  - `Surface.convert_alpha()` is allowed, only when an image is loaded. It
+    matches what `mlx_png_file_to_image` does, and it takes the biggest
+    level from 29.7 to 4.3 ms per frame. The README explains why.
+  - The boundary test also rejects methods of images and fonts that are not
+    in the README table, such as `set_alpha`.
+- **Consequences:** The game can be seen and played. The speeds and the
+  level time can now be tested with the game in front of us; they are
+  adjusted in a later issue.

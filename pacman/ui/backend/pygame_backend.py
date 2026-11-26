@@ -88,7 +88,7 @@ class PygameRenderer:
         """
         if not path.is_file():
             raise FileNotFoundError(f"no image at {path}")
-        return Image(pygame.image.load(str(path)))
+        return Image(pygame.image.load(str(path)).convert_alpha())
 
     def draw_image(self, image: Image, x: int, y: int) -> None:
         """Draw an image in the window.

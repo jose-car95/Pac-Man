@@ -8,15 +8,9 @@ from pacman.config.models import GameConfig
 from pacman.maze.contracts import MazeProvider
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.game_loop import GameLoop
+from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
 from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.manager import SceneManager
-
-
-WINDOW_WIDTH = 800
-"""Width of the window, in pixels."""
-
-WINDOW_HEIGHT = 600
-"""Height of the window, in pixels."""
 
 WINDOW_TITLE = "Pac-Man"
 """Text shown in the title bar of the window."""
