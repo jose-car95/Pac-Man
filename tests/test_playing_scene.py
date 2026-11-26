@@ -10,6 +10,8 @@ from pacman.shared.types import Direction
 from pacman.ui.backend.renderer import Key
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
+from pacman.ui.views.game_view import GameView
+from pacman.ui.views.sprites import SpriteSheet
 
 
 @dataclass
@@ -52,7 +54,9 @@ def make_scene(
     """
     navigator = FakeNavigator()
     factory = FakeFactory()
-    return PlayingScene(navigator, factory, session), navigator, factory
+    view = GameView(SpriteSheet())
+    scene = PlayingScene(navigator, factory, session, view)
+    return scene, navigator, factory
 
 
 def test_arrow_keys_choose_the_direction_for_the_next_step() -> None:

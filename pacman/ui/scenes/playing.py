@@ -6,7 +6,8 @@ from pacman.shared.types import Direction
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.scenes.pause import PauseScene
-from pacman.ui.scenes.text import draw_lines
+from pacman.ui.views.game_view import GameView
+from pacman.ui.views.hud import draw_hud
 
 DIRECTIONS: dict[Key, Direction] = {
     Key.UP: Direction.UP,
@@ -28,7 +29,8 @@ class PlayingScene:
         self,
         navigator: Navigator,
         factory: SceneFactory,
-        session: GameSession
+        session: GameSession,
+        view: GameView
     ) -> None:
         """Start showing a session.
 
@@ -36,10 +38,12 @@ class PlayingScene:
             navigator: The state machine that switches the screens.
             factory: Builds the screens that follow the game.
             session: The game to play.
+            view: Draws the maze and what is in it.
         """
         self._navigator = navigator
         self._factory = factory
         self._session = session
+        self._view = view
         self._action: Direction | None = None
 
     def update(self, dt: float) -> None:
@@ -71,14 +75,11 @@ class PlayingScene:
             self._navigator.go_to(pause)
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the score, lives and level. The maze comes with #17.
+        """Draw the maze and the information above it.
 
         Args:
             renderer: The renderer to draw with.
         """
         snapshot = self._session.snapshot()
-        line = (
-            f"SCORE {snapshot.score}   LIVES {snapshot.lives}"
-            f"   LEVEL {snapshot.level}"
-        )
-        draw_lines(renderer, [line])
+        self._view.draw(renderer, snapshot)
+        draw_hud(renderer, snapshot)

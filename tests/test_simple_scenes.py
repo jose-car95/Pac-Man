@@ -10,7 +10,7 @@ from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
 from pacman.ui.scenes.playing import PlayingScene
-from pacman.ui.scenes.text import LINE_HEIGHT, MARGIN, draw_lines
+from pacman.ui.views.text import LINE_HEIGHT, MARGIN, draw_lines
 
 
 class PlacedRenderer(RecordingRenderer):

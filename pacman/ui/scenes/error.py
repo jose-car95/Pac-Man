@@ -2,7 +2,7 @@
 
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator
-from pacman.ui.scenes.text import draw_lines
+from pacman.ui.views.text import draw_lines
 
 ERROR_SECONDS = 3.0
 """Seconds the error message stays on the screen before the game closes."""

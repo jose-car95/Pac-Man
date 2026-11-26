@@ -11,6 +11,8 @@ from pacman.ui.scenes.contracts import Navigator, Scene
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
 from pacman.ui.scenes.playing import PlayingScene
+from pacman.ui.views.game_view import GameView
+from pacman.ui.views.sprites import SpriteSheet
 
 
 class GameSceneFactory:
@@ -32,6 +34,7 @@ class GameSceneFactory:
         self._config = config
         self._provider = provider
         self._navigator = navigator
+        self._sprites = SpriteSheet()
 
     def menu(self) -> Scene:
         """Return a new main menu.
@@ -48,7 +51,8 @@ class GameSceneFactory:
             A playing screen with a session that starts on level 1.
         """
         session = Session(self._config, self._provider)
-        return PlayingScene(self._navigator, self, session)
+        view = GameView(self._sprites)
+        return PlayingScene(self._navigator, self, session, view)
 
     def finished(self, text: str) -> Scene:
         """Return the screen shown when a game ends.

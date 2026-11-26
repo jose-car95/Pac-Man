@@ -134,6 +134,7 @@ game.
 | `mlx_get_data_addr` | `Surface.set_at(...)`, `Surface.fill(color)` on an off-screen image | Writing pixels into an image buffer |
 | `mlx_put_image_to_window` | `screen.blit(image, (x, y))` | Draw an image at a position |
 | `mlx_png_file_to_image` / `mlx_xpm_file_to_image` | `pygame.image.load(path)` | PNG files only |
+| `mlx_png_file_to_image` (the image it returns is in the MLX image format) | `Surface.convert_alpha()` right after `load` | Only when loading, see below |
 | `mlx_string_put` | `pygame.font.Font(None, SIZE).render(text, False, color)` + `blit` | One built-in font, one fixed size, no antialiasing |
 | `mlx_key_hook` / `mlx_hook` (KeyPress, KeyRelease) | `pygame.event.get()` → `KEYDOWN`, `KEYUP` | |
 | Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE` | Only the keys the game uses |
@@ -144,6 +145,37 @@ game.
 | `mlx_get_screen_size` | `pygame.display.Info()` (`current_w`, `current_h`) | Read before opening the window |
 | `mlx_do_key_autorepeatoff` / `on` | `pygame.key.set_repeat()` / `set_repeat(delay, interval)` | |
 | `mlx_mouse_hide` / `mlx_mouse_show` | `pygame.mouse.set_visible(False / True)` | |
+
+#### Why `Surface.convert_alpha()` is allowed
+
+It is not a drawing feature. It is the second half of loading an image, and
+`mlx_png_file_to_image` does both halves in one call.
+
+- **In MiniLibX, a loaded PNG is already a window-ready image.**
+  `mlx_png_file_to_image` does not return the bytes of the file: it creates
+  an MLX image, as `mlx_new_image` does, fills it with the picture and keeps
+  its transparency (`mlx_new_image` man page). MLX images use the pixel
+  format reported by `mlx_get_data_addr`, `B8G8R8A8` or `A8R8G8B8`
+  depending on the graphic server (`mlx.h`).
+- **pygame does it in two steps.** `pygame.image.load` keeps the channel
+  order of the file (R, G, B, A). `convert_alpha()` moves it to the channel
+  order of the window (B, G, R, A on our machine) and keeps the alpha of
+  each pixel. `load` followed by `convert_alpha()` is therefore the
+  equivalent of `mlx_png_file_to_image`.
+- **The picture does not change.** We compared the 48 sprites of the game
+  before and after the conversion: no pixel is different. Nothing is
+  scaled, rotated, blended or recoloured, and no transparency is added: only
+  the one stored in the PNG file is used.
+- **Why we need it.** Without it, pygame converts every image again each
+  time it is drawn. On the biggest level (40x22, about 1,800 images per
+  frame) a frame took 29.7 ms, too slow for 60 frames per second. Converting
+  once, when the image is loaded, brought it down to 4.3 ms (measured with
+  the dummy video driver of SDL).
+
+It is used in a single place, `load_image` in
+`pacman/ui/backend/pygame_backend.py`, once per sprite. This does not allow
+`Surface.set_alpha` or blend flags, which change how an image is mixed with
+what is behind it and stay forbidden.
 
 ### Not allowed: pygame features with no MLX equivalent
 

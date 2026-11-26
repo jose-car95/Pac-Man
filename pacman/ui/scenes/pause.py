@@ -3,10 +3,10 @@
 from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
-from pacman.ui.scenes.text import draw_lines
+from pacman.ui.views.text import draw_lines
 
-PAUSE_KEYS = "ESC: resume   ENTER: menu"
-"""Help line of the pause screen."""
+PAUSE_LINE = "PAUSED   ESC: resume   ENTER: menu"
+"""Line of the pause screen, under the line of the HUD."""
 
 
 class PauseScene:
@@ -58,10 +58,10 @@ class PauseScene:
             self._navigator.go_to(self._factory.menu())
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the game and the pause text below its first line.
+        """Draw the game, and the pause line above the maze.
 
         Args:
             renderer: The renderer to draw with.
         """
         self._game.draw(renderer)
-        draw_lines(renderer, ["PAUSED", PAUSE_KEYS], first_line=1)
+        draw_lines(renderer, [PAUSE_LINE], first_line=1)
