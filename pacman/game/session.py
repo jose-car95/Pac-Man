@@ -21,7 +21,7 @@ from pacman.game.scoring import Score
 from pacman.maze.contracts import MazeProvider
 from pacman.shared.types import Direction, Position
 
-PLAYER_SPEED = 6.0
+PLAYER_SPEED = 4.0
 """Cells that the player crosses in one second."""
 
 MAX_DT = 0.05
@@ -158,7 +158,8 @@ class Session:
                 self._board,
                 corner,
                 float(self._config.ghost_respawn_time),
-                random.Random(self._rng.randrange(1, MAX_SEED))
+                random.Random(self._rng.randrange(1, MAX_SEED)),
+                self._index
             )
             for corner in self._board.corners()
         ]

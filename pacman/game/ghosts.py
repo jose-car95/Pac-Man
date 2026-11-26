@@ -8,14 +8,36 @@ from pacman.game.movement import OPPOSITE, GridMover
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Point, Position
 
-CHASE_SPEED = 5.0
-"""Cells that a ghost crosses in one second while it chases."""
+FIRST_CHASE_SPEED = 2.5
+"""Cells per second of a chasing ghost on the first level."""
 
-EDIBLE_SPEED = 3.0
-"""Cells that a ghost crosses in one second while it can be eaten."""
+TOP_CHASE_SPEED = 3.5
+"""Cells per second of a chasing ghost from ``TOP_SPEED_LEVEL`` on."""
+
+TOP_SPEED_LEVEL = 10
+"""Number of the first level where the ghosts reach their top speed."""
+
+EDIBLE_SPEED = 2.0
+"""Cells per second of a ghost that can be eaten, on every level."""
 
 START_FACING = Direction.UP
 """Where a ghost looks before its first step."""
+
+
+def _chase_speed_of(level_index: int) -> float:
+    """Say how fast the ghosts chase on a level.
+
+    The speed grows by the same amount on each level, from the first one
+    up to ``TOP_SPEED_LEVEL``, and then it stays at the top.
+
+    Args:
+        level_index: Position of the level, 0 for the first one.
+
+    Returns:
+        The speed in cells per second.
+    """
+    share = min(level_index / (TOP_SPEED_LEVEL - 1), 1.0)
+    return FIRST_CHASE_SPEED + share * (TOP_CHASE_SPEED - FIRST_CHASE_SPEED)
 
 
 class Ghost:
@@ -26,7 +48,8 @@ class Ghost:
     it goes towards a target cell and while it is edible it goes away from
     the player. When two ways are equally good it picks one with its own
     random generator. An eaten ghost goes to its corner at once and stays
-    out of play until ``respawn_time`` seconds have passed.
+    out of play until ``respawn_time`` seconds have passed. It chases
+    faster on the later levels.
     """
 
     def __init__(
@@ -34,7 +57,8 @@ class Ghost:
         board: Board,
         corner: Position,
         respawn_time: float,
-        rng: random.Random
+        rng: random.Random,
+        level_index: int
     ) -> None:
         """Create a ghost that is chasing, stopped in its corner.
 
@@ -43,6 +67,8 @@ class Ghost:
             corner: The corner where the ghost starts and comes back to.
             respawn_time: Seconds an eaten ghost waits in its corner.
             rng: Source of randomness, only for this ghost.
+            level_index: Position of the level, 0 for the first one. It
+                gives the chase speed.
 
         Raises:
             ValueError: If ``corner`` is not a cell that can be walked on.
@@ -51,7 +77,8 @@ class Ghost:
         self._corner = corner
         self._respawn_time = respawn_time
         self._rng = rng
-        self._mover = GridMover(board, corner, CHASE_SPEED)
+        self._chase_speed = _chase_speed_of(level_index)
+        self._mover = GridMover(board, corner, self._chase_speed)
         self._state = GhostState.CHASING
         self._wait = 0.0
         self._frightened_seen = False
@@ -99,7 +126,7 @@ class Ghost:
     def reset(self) -> None:
         """Put the ghost back in its corner, chasing, as at the start."""
         self._state = GhostState.CHASING
-        self._mover.speed = CHASE_SPEED
+        self._mover.speed = self._chase_speed
         self._mover.place(self._corner)
         self._wait = 0.0
         self._frightened_seen = False
@@ -135,7 +162,7 @@ class Ghost:
             self._wait -= dt
             if self._wait <= 0:
                 self._state = GhostState.CHASING
-                self._mover.speed = CHASE_SPEED
+                self._mover.speed = self._chase_speed
             return
         self._mover.update(dt, self._steer(target, player))
         if self._mover.direction is None:
@@ -158,7 +185,7 @@ class Ghost:
             self._mover.speed = EDIBLE_SPEED
         elif not frightened and self._state is GhostState.EDIBLE:
             self._state = GhostState.CHASING
-            self._mover.speed = CHASE_SPEED
+            self._mover.speed = self._chase_speed
         self._frightened_seen = frightened
 
     def _steer(self, target: Position, player: Position) -> Direction | None:

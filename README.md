@@ -41,6 +41,9 @@ of chasing the player.
 
 A target outside the maze is moved to the nearest cell of the edge.
 
+The game gets harder level after level: the mazes grow, the ghosts chase
+faster up to level 10, and the lives are not given back.
+
 When a super-pacgum is eaten, the ghosts become edible for `frightened_time`
 seconds. They run away from the player, more slowly. An eaten ghost goes back
 to its corner and waits `ghost_respawn_time` seconds before it chases again.
@@ -69,7 +72,7 @@ and exits with code 1.
 | `points_per_super_pacgum` | integer | 50 | 1 to 1000 | nearest limit |
 | `points_per_ghost` | integer | 200 | 1 to 1000 | nearest limit |
 | `seed` | integer | 42 | 1 to 1000000 | default |
-| `level_max_time` | integer (seconds) | 90 | 10 to 1000 | nearest limit |
+| `level_max_time` | integer (seconds) | 240 | 10 to 1000 | nearest limit |
 | `frightened_time` | integer (seconds) | 8 | 1 to 60 | nearest limit |
 | `ghost_respawn_time` | integer (seconds) | 5 | 1 to 60 | nearest limit |
 | `pacgum` | integer, optional | not set | 1 to 1000 | nearest limit |
@@ -100,7 +103,7 @@ Each item of `levels` has a `width` and a `height` (in cells).
 - In the warnings, levels are numbered from 0, like their position in the
   list: `levels[0]` is the first level.
 
-The default levels are 15x15, 17x15, 19x15, 19x17, 21x17, 21x19, 23x19,
+The default levels are 15x11, 15x13, 17x13, 17x15, 19x15, 21x17, 23x19,
 23x21, 25x21 and 27x21.
 
 ## Highscore

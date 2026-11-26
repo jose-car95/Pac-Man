@@ -323,3 +323,8 @@ def test_ghost_respawn_time_of_the_wrong_type_uses_the_default(
     raw["ghost_respawn_time"] = "soon"
     assert build_config(raw).ghost_respawn_time == 5
     assert mentions(caplog, "ghost_respawn_time must be an integer")
+
+
+def test_the_default_level_time_is_four_minutes() -> None:
+    """Time enough to cross the biggest level at the player's speed."""
+    assert build_config({}).level_max_time == 240
