@@ -117,9 +117,30 @@ def test_key_presses_reach_the_callback(renderer: PygameRenderer) -> None:
     renderer.on_key_down(received.append)
     renderer.on_frame(lambda dt: renderer.stop())
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_LEFT))
-    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a))
+    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_q))
     renderer.run()
     assert received == [Key.LEFT]
+
+
+def test_wasd_presses_reach_the_callback_as_letters(
+    renderer: PygameRenderer,
+) -> None:
+    """W, A, S and D arrive as letters: the scenes decide what they mean."""
+    received: list[Key] = []
+    renderer.on_key_down(received.append)
+    renderer.on_frame(lambda dt: renderer.stop())
+    for code in (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d):
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=code))
+    renderer.run()
+    assert received == [Key["W"], Key["A"], Key["S"], Key["D"]]
+
+
+def test_letters_are_their_own_keys_not_aliases_of_the_arrows() -> None:
+    """W, A, S and D are new keys: the name entry must tell W from UP."""
+    letters = {Key["W"], Key["A"], Key["S"], Key["D"]}
+    arrows = {Key.UP, Key.LEFT, Key.DOWN, Key.RIGHT}
+    assert len(letters) == 4
+    assert letters.isdisjoint(arrows)
 
 
 def test_key_releases_reach_their_callback(renderer: PygameRenderer) -> None:

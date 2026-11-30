@@ -13,13 +13,17 @@ DIRECTIONS: dict[Key, Direction] = {
     Key.UP: Direction.UP,
     Key.DOWN: Direction.DOWN,
     Key.LEFT: Direction.LEFT,
-    Key.RIGHT: Direction.RIGHT
+    Key.RIGHT: Direction.RIGHT,
+    Key.W: Direction.UP,
+    Key.S: Direction.DOWN,
+    Key.A: Direction.LEFT,
+    Key.D: Direction.RIGHT
 }
-"""The arrow keys and the direction each one asks for."""
+"""The arrow and WASD keys and the direction each one asks for."""
 
 
 class PlayingScene:
-    """Shows a game session and sends the arrow keys to it.
+    """Shows a game session and sends the arrows and WASD to it.
 
     ESC opens the pause screen. A game that ends shows the end screen,
     with the title "GAME OVER" or "VICTORY".
@@ -61,7 +65,7 @@ class PlayingScene:
                 return
 
     def handle_key(self, key: Key) -> None:
-        """Turn with the arrow keys, pause with ESC.
+        """Turn with the arrows or WASD, pause with ESC.
 
         Args:
             key: The key that was pressed.

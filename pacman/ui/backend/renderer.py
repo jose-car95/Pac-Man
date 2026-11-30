@@ -27,6 +27,10 @@ class Key(Enum):
     ENTER = "enter"
     ESCAPE = "escape"
     BACKSPACE = "backspace"
+    W = "w"
+    S = "s"
+    A = "a"
+    D = "d"
 
 
 class Renderer(Protocol):

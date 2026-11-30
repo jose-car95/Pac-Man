@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+import pytest
 from fakes import FakeFactory, FakeNavigator, Marker
 
 from pacman.game.contracts import GameSnapshot
@@ -68,6 +69,30 @@ def test_arrow_keys_choose_the_direction_for_the_next_step() -> None:
     assert session.updates == [(0.05, Direction.LEFT)]
 
 
+@pytest.mark.parametrize(
+    ("letter", "arrow", "direction"),
+    [
+        ("W", Key.UP, Direction.UP),
+        ("A", Key.LEFT, Direction.LEFT),
+        ("S", Key.DOWN, Direction.DOWN),
+        ("D", Key.RIGHT, Direction.RIGHT),
+    ],
+)
+def test_wasd_choose_the_same_direction_as_the_arrows(
+    letter: str, arrow: Key, direction: Direction
+) -> None:
+    """Each WASD letter asks for the same direction as its arrow."""
+    with_letter = FakeSession()
+    scene, _, _ = make_scene(with_letter)
+    scene.handle_key(Key[letter])
+    scene.update(0.05)
+    with_arrow = FakeSession()
+    scene, _, _ = make_scene(with_arrow)
+    scene.handle_key(arrow)
+    scene.update(0.05)
+    assert with_letter.updates == with_arrow.updates == [(0.05, direction)]
+
+
 def test_escape_opens_the_pause_screen_which_pauses_the_session() -> None:
     """ESC asks for the pause screen, and the pause screen pauses."""
     session = FakeSession()
@@ -120,6 +145,16 @@ def test_enter_in_pause_goes_back_to_the_menu() -> None:
     pause.handle_key(Key.ENTER)
     assert navigator.targets[-1].name == "menu"
     assert session.resumes == 0
+
+
+def test_a_letter_in_pause_does_nothing() -> None:
+    """W in the pause screen neither resumes the game nor leaves it."""
+    session = FakeSession()
+    navigator = FakeNavigator()
+    pause = PauseScene(navigator, FakeFactory(), Marker("game"), session)
+    pause.handle_key(Key["W"])
+    assert session.resumes == 0
+    assert navigator.targets == []
 
 
 def test_the_menu_is_only_built_when_the_player_leaves() -> None:
