@@ -220,6 +220,8 @@ See [`docs/project-management/`](docs/project-management/).
 *TODO* — references, and how AI was used (tasks and parts of the project).
 
 **Game sprites.** The sprites in `assets/sprites/` are original artwork for
-this project. To save time, they were created with an AI agent driving Adobe
-Illustrator from a specification written for this game, and then reviewed by
-the team.
+this project, made by the team in Adobe Illustrator. To save time, the first
+version was created with an AI agent driving Illustrator from a
+specification written for this game, and reviewed by the team. The team then
+redesigned the player, the ghosts and the pacgums; the wall tiles and the
+ghost eyes are still the ones of the first version.
