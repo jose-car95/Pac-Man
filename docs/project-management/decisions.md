@@ -705,3 +705,32 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   the 10 default levels. The speeds are constants in the code, not config
   keys. The tests compute their timings from the speeds, so the values can
   be tuned. The rule of D-023 still holds: (4.0 + 3.5) × 0.05 is below 1.
+
+## D-032 — Keyboard: the backend reports raw keys, the scenes give them meaning
+
+- **Status:** Proposed (2026-11-30)
+- **Context:** Issue #16 adds WASD to move the player. Until now the
+  backend only knew the arrows, ENTER, ESC and BACKSPACE. Issue #23 will
+  need the same letters as text, to type the player's name.
+- **Options:**
+  - The backend turns `K_w` into `Key.UP`: four lines, but the name entry
+    could never tell W from the up arrow.
+  - The backend reports `Key.W`, `Key.A`, `Key.S` and `Key.D` as their own
+    keys, and the playing scene maps them to directions.
+  - Add the whole alphabet, the digits and a `Key.char` property now.
+- **Decision:**
+  - The backend only translates pygame codes into `Key` members. It never
+    decides what a key means. `Key.W`, `Key.A`, `Key.S` and `Key.D` are new
+    members, each with its own value (`"w"`, `"a"`...), so they are not
+    aliases of the arrows.
+  - Each scene gives the keys their meaning. `DIRECTIONS` in `playing.py`
+    maps both the arrows and WASD to a `Direction`.
+  - Only the keys the game uses are added (YAGNI). The rest of the letters,
+    the digits and the space come with #23.
+  - New pygame names: `K_w`, `K_a`, `K_s`, `K_d`. MLX has the same keysyms,
+    so the README table and the allowed list of the boundary test are
+    updated.
+- **Consequences:** Changing the movement keys touches only `DIRECTIONS`.
+  A test checks that the letters are not aliases of the arrows. The
+  `ui/input.py` module planned in D-027 is not created yet: a later slice of
+  #16 decides where the key mapping of all the screens lives.
