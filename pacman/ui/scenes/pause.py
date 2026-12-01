@@ -4,17 +4,23 @@ from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
 from pacman.ui.views.text import draw_lines
-from pacman.ui.input import RESUME_KEYS, LEAVE_GAME_KEYS
+from pacman.ui.input import (
+    RESUME_KEYS,
+    MENU_UP_KEYS,
+    MENU_DOWN_KEYS,
+    CHOOSE_KEYS
+)
 
-PAUSE_LINE = "PAUSED   ESC: resume   ENTER: menu"
-"""Line of the pause screen, under the line of the HUD."""
+PAUSE_OPTIONS = ("Resume", "Main menu")
+"""Pause options to choose when pressing PAUSE_KEYS during play."""
 
 
 class PauseScene:
-    """Pauses a game while it is shown. ESC resumes it, ENTER leaves it.
+    """Pauses a game while it is shown, with a menu to resume or leave it.
 
     The whole pause is handled here: the session is paused when this screen
-    is created, and resumed when the player goes back to the game.
+    is created, and resumed when the player goes back to the game. The
+    menu keys move the selection and choose it; ESC resumes at once.
     """
 
     def __init__(
@@ -38,6 +44,7 @@ class PauseScene:
         self._game = game
         self._session = session
         self._session.pause()
+        self._selected: int = 0
 
     def update(self, dt: float) -> None:
         """Nothing moves while paused.
@@ -46,23 +53,42 @@ class PauseScene:
             dt: Seconds of game time in this step.
         """
 
+    def _resume(self) -> None:
+        """Resume session and go back to play screen."""
+        self._session.resume()
+        self._navigator.go_to(self._game)
+
+    def _leave_game(self) -> None:
+        """Leave the game and go back to the main menu."""
+        self._navigator.go_to(self._factory.menu())
+
     def handle_key(self, key: Key) -> None:
-        """Resume with ESC, go back to the menu with ENTER.
+        """Move the selection, choose the selected option, or resume with ESC.
 
         Args:
             key: The key that was pressed.
         """
         if key in RESUME_KEYS:
-            self._session.resume()
-            self._navigator.go_to(self._game)
-        elif key in LEAVE_GAME_KEYS:
-            self._navigator.go_to(self._factory.menu())
+            self._resume()
+        elif key in MENU_DOWN_KEYS:
+            self._selected = (self._selected + 1) % len(PAUSE_OPTIONS)
+        elif key in MENU_UP_KEYS:
+            self._selected = (self._selected - 1) % len(PAUSE_OPTIONS)
+        elif key in CHOOSE_KEYS:
+            if self._selected == 0:
+                self._resume()
+            else:
+                self._leave_game()
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the game, and the pause line above the maze.
+        """Draw the game, and the pause menu on one line above the maze.
 
         Args:
             renderer: The renderer to draw with.
         """
         self._game.draw(renderer)
-        draw_lines(renderer, [PAUSE_LINE], first_line=1)
+        lines = ["PAUSED"]
+        for number, text in enumerate(PAUSE_OPTIONS):
+            line = "> " + text if number == self._selected else "  " + text
+            lines.append(line)
+        draw_lines(renderer, ["   ".join(lines)], first_line=1)

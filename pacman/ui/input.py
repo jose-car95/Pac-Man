@@ -21,9 +21,6 @@ PAUSE_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 RESUME_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 """Keys that close the pause screen during a game."""
 
-LEAVE_GAME_KEYS: frozenset[Key] = frozenset({Key.ENTER})
-"""Keys that leave play and get back to the main menu."""
-
 START_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """Keys that start a new game."""
 
@@ -32,3 +29,12 @@ QUIT_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 
 CONTINUE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """In game over, go to main menu."""
+
+MENU_UP_KEYS: frozenset[Key] = frozenset({Key.UP, Key.W})
+"""In a menu, navigate up selection."""
+
+MENU_DOWN_KEYS: frozenset[Key] = frozenset({Key.DOWN, Key.S})
+"""In a menu, navigate down selection."""
+
+CHOOSE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
+"""In a menu, choose the selected option."""

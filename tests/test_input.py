@@ -16,7 +16,9 @@ SCENES = ROOT / "pacman" / "ui" / "scenes"
 KEY_SETS = (
     "PAUSE_KEYS",
     "RESUME_KEYS",
-    "LEAVE_GAME_KEYS",
+    "MENU_UP_KEYS",
+    "MENU_DOWN_KEYS",
+    "CHOOSE_KEYS",
     "START_KEYS",
     "QUIT_KEYS",
     "CONTINUE_KEYS",
