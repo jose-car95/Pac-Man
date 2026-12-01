@@ -705,3 +705,72 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   the 10 default levels. The speeds are constants in the code, not config
   keys. The tests compute their timings from the speeds, so the values can
   be tuned. The rule of D-023 still holds: (4.0 + 3.5) × 0.05 is below 1.
+
+## D-032 — Keyboard: the backend reports raw keys, the scenes give them meaning
+
+- **Status:** Proposed (2026-11-30)
+- **Context:** Issue #16 adds WASD to move the player. Until now the
+  backend only knew the arrows, ENTER, ESC and BACKSPACE. Issue #23 will
+  need the same letters as text, to type the player's name.
+- **Options:**
+  - The backend turns `K_w` into `Key.UP`: four lines, but the name entry
+    could never tell W from the up arrow.
+  - The backend reports `Key.W`, `Key.A`, `Key.S` and `Key.D` as their own
+    keys, and the playing scene maps them to directions.
+  - Add the whole alphabet, the digits and a `Key.char` property now.
+- **Decision:**
+  - The backend only translates pygame codes into `Key` members. It never
+    decides what a key means. `Key.W`, `Key.A`, `Key.S` and `Key.D` are new
+    members, each with its own value (`"w"`, `"a"`...), so they are not
+    aliases of the arrows.
+  - Each scene gives the keys their meaning. `DIRECTIONS` in `playing.py`
+    maps both the arrows and WASD to a `Direction`.
+  - Only the keys the game uses are added (YAGNI). The rest of the letters,
+    the digits and the space come with #23.
+  - New pygame names: `K_w`, `K_a`, `K_s`, `K_d`. MLX has the same keysyms,
+    so the README table and the allowed list of the boundary test are
+    updated.
+- **Consequences:** Changing the movement keys touches only `DIRECTIONS`.
+  A test checks that the letters are not aliases of the arrows. The
+  `ui/input.py` module planned in D-027 is not created yet: a later slice of
+  #16 decides where the key mapping of all the screens lives.
+
+## D-033 — Key mapping of every screen in `ui/input.py`, one set per use
+
+- **Status:** Proposed (2026-11-30)
+- **Context:** Issue #16 asks for the key mapping in one place. Each scene
+  had its own keys (`DIRECTIONS` in `playing.py`, `if key is Key.ESCAPE` in
+  `pause.py`, `menu.py` and `message.py`), and ESC means a different thing
+  on each screen: pause, resume, quit. D-027 planned `ui/input.py`; D-032
+  left its shape open.
+- **Options:**
+  - Named sets of keys, one per use (`PAUSE_KEYS`, `RESUME_KEYS`...).
+  - Generic actions (`UP`, `CONFIRM`, `BACK`...) and one table from key to
+    action; each scene interprets the action.
+  - Keep the keys in each scene and only document them in the README.
+- **Decision:**
+  - `pacman/ui/input.py` holds `DIRECTIONS` and one `frozenset` of keys for
+    each thing a player can do on a screen. The scenes only ask
+    `key in PAUSE_KEYS` and never name a `Key` member themselves.
+  - One set per use, even when two uses share a key today (ESC pauses the
+    game and resumes it), so each one can change alone.
+  - Sets even for a single key, so every scene asks the same way and a
+    second key is one more element.
+  - ESC stays the pause key: no new key is added.
+  - Generic actions were not chosen: with one `BACK` action, changing the
+    pause key would also change how the menu quits.
+- **Consequences:** Changing a key of the game is one line of `input.py`
+  (plus the `Key` member and its pygame code if the key is new). A test
+  fails if a scene names a `Key` member. Next in #16: the Pause Menu with
+  the two options the subject asks for (*Resume*, *Return to the main
+  menu*), chosen with the arrows or W/S and ENTER; ESC still resumes. The
+  main menu stays in #18 and the end screens in #23.
+- **Update (2026-12-01), Pause Menu:** `LEAVE_GAME_KEYS` is gone: ENTER
+  in the pause now chooses the selected option. It is replaced by
+  `MENU_UP_KEYS` (↑, W), `MENU_DOWN_KEYS` (↓, S) and `CHOOSE_KEYS`
+  (ENTER); the selection wraps around. The whole menu is drawn on one line
+  of the HUD (`PAUSED   > Resume     Main menu`), because the HUD only has
+  room for two lines and no text may be written over the maze (the widest
+  maze starts at x = 20). A centred list over the board, on a plain
+  background, is possible later but changes existing tests, so it is
+  agreed first.

@@ -25,7 +25,21 @@ make run CONFIG=my.json # any other config file
 Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 `make clean`, `make fclean`.
 
-Controls: *TODO*
+### Controls
+
+| Screen | Keys | Action |
+|---|---|---|
+| Main menu | ENTER | Start a game |
+| Main menu | ESC | Quit |
+| Game | Arrows or W A S D | Move Pac-Man |
+| Game | ESC | Pause |
+| Pause | ↑ ↓ or W S | Select *Resume* or *Main menu* |
+| Pause | ENTER | Choose the selected option |
+| Pause | ESC | Resume at once |
+| Game over / Victory | ENTER | Back to the main menu |
+
+All keys are declared in one place, `pacman/ui/input.py` (D-033): changing
+a key is one line there.
 
 ## Ghosts
 
@@ -140,7 +154,7 @@ game.
 | `mlx_png_file_to_image` (the image it returns is in the MLX image format) | `Surface.convert_alpha()` right after `load` | Only when loading, see below |
 | `mlx_string_put` | `pygame.font.Font(None, SIZE).render(text, False, color)` + `blit` | One built-in font, one fixed size, no antialiasing |
 | `mlx_key_hook` / `mlx_hook` (KeyPress, KeyRelease) | `pygame.event.get()` → `KEYDOWN`, `KEYUP` | |
-| Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE` | Only the keys the game uses |
+| Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE`, `pygame.K_w`, `pygame.K_a`, `pygame.K_s`, `pygame.K_d` | Only the keys the game uses |
 | Event objects returned by the loop | `pygame.event.Event` | Type of the events read from `event.get` |
 | `mlx_hook` (DestroyNotify, window cross) | `pygame.event.get()` → `QUIT` | |
 | `mlx_loop_hook` + `mlx_loop` / `mlx_loop_exit` | Our own `while` loop calling the frame function / leaving the loop | |

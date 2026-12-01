@@ -29,7 +29,11 @@ KEY_CODES: dict[int, Key] = {
     pygame.K_RETURN: Key.ENTER,
     pygame.K_KP_ENTER: Key.ENTER,
     pygame.K_ESCAPE: Key.ESCAPE,
-    pygame.K_BACKSPACE: Key.BACKSPACE
+    pygame.K_BACKSPACE: Key.BACKSPACE,
+    pygame.K_w: Key.W,
+    pygame.K_s: Key.S,
+    pygame.K_a: Key.A,
+    pygame.K_d: Key.D
 }
 """The keys the game uses, by their pygame code."""
 

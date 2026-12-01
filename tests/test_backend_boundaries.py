@@ -31,6 +31,10 @@ ALLOWED = {
     "K_KP_ENTER",
     "K_ESCAPE",
     "K_BACKSPACE",
+    "K_w",
+    "K_a",
+    "K_s",
+    "K_d",
 }
 
 ALLOWED_METHODS = {

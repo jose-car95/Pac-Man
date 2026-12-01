@@ -3,6 +3,7 @@
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.views.text import draw_lines
+from pacman.ui.input import START_KEYS, QUIT_KEYS
 
 MENU_KEYS = "ENTER: play   ESC: quit"
 """Help line of the main menu."""
@@ -34,9 +35,9 @@ class MenuScene:
         Args:
             key: The key that was pressed.
         """
-        if key is Key.ENTER:
+        if key in START_KEYS:
             self._navigator.go_to(self._factory.new_game())
-        elif key is Key.ESCAPE:
+        elif key in QUIT_KEYS:
             self._navigator.quit()
 
     def draw(self, renderer: Renderer) -> None:

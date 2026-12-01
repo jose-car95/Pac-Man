@@ -8,18 +8,11 @@ from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud
-
-DIRECTIONS: dict[Key, Direction] = {
-    Key.UP: Direction.UP,
-    Key.DOWN: Direction.DOWN,
-    Key.LEFT: Direction.LEFT,
-    Key.RIGHT: Direction.RIGHT
-}
-"""The arrow keys and the direction each one asks for."""
+from pacman.ui.input import DIRECTIONS, PAUSE_KEYS
 
 
 class PlayingScene:
-    """Shows a game session and sends the arrow keys to it.
+    """Shows a game session and sends the arrows and WASD to it.
 
     ESC opens the pause screen. A game that ends shows the end screen,
     with the title "GAME OVER" or "VICTORY".
@@ -61,14 +54,14 @@ class PlayingScene:
                 return
 
     def handle_key(self, key: Key) -> None:
-        """Turn with the arrow keys, pause with ESC.
+        """Turn with the arrows or WASD, pause with ESC.
 
         Args:
             key: The key that was pressed.
         """
         if key in DIRECTIONS:
             self._action = DIRECTIONS[key]
-        elif key is Key.ESCAPE:
+        elif key in PAUSE_KEYS:
             pause = PauseScene(
                 self._navigator, self._factory, self, self._session
             )
