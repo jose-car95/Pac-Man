@@ -765,3 +765,12 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   the two options the subject asks for (*Resume*, *Return to the main
   menu*), chosen with the arrows or W/S and ENTER; ESC still resumes. The
   main menu stays in #18 and the end screens in #23.
+- **Update (2026-12-01), Pause Menu:** `LEAVE_GAME_KEYS` is gone: ENTER
+  in the pause now chooses the selected option. It is replaced by
+  `MENU_UP_KEYS` (↑, W), `MENU_DOWN_KEYS` (↓, S) and `CHOOSE_KEYS`
+  (ENTER); the selection wraps around. The whole menu is drawn on one line
+  of the HUD (`PAUSED   > Resume     Main menu`), because the HUD only has
+  room for two lines and no text may be written over the maze (the widest
+  maze starts at x = 20). A centred list over the board, on a plain
+  background, is possible later but changes existing tests, so it is
+  agreed first.
