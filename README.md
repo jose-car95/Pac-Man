@@ -38,7 +38,7 @@ Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 | Pause | ESC | Resume at once |
 | Game over / Victory | ENTER | Back to the main menu |
 
-All keys are declared in one place, `pacman/ui/input.py` (D-033): changing
+All keys are declared in one place, `pacman/ui/input.py`: changing
 a key is one line there.
 
 ## Ghosts

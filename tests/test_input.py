@@ -1,4 +1,4 @@
-"""Tests for the key mapping of every screen (D-033)."""
+"""Tests for the key mapping of every screen."""
 
 import ast
 import importlib

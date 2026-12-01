@@ -372,6 +372,6 @@ def test_a_ghost_keeps_the_speed_of_its_level_after_being_edible() -> None:
 
 
 def test_two_entities_cannot_cross_between_two_checks() -> None:
-    """The rule of D-023 holds with the fastest ghost."""
+    """Even the fastest ghost cannot jump over a collision in one step."""
     closing = (PLAYER_SPEED + TOP_CHASE_SPEED) * MAX_DT
     assert closing < 2 * COLLISION_RADIUS
