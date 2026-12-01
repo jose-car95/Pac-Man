@@ -734,3 +734,34 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   A test checks that the letters are not aliases of the arrows. The
   `ui/input.py` module planned in D-027 is not created yet: a later slice of
   #16 decides where the key mapping of all the screens lives.
+
+## D-033 — Key mapping of every screen in `ui/input.py`, one set per use
+
+- **Status:** Proposed (2026-11-30)
+- **Context:** Issue #16 asks for the key mapping in one place. Each scene
+  had its own keys (`DIRECTIONS` in `playing.py`, `if key is Key.ESCAPE` in
+  `pause.py`, `menu.py` and `message.py`), and ESC means a different thing
+  on each screen: pause, resume, quit. D-027 planned `ui/input.py`; D-032
+  left its shape open.
+- **Options:**
+  - Named sets of keys, one per use (`PAUSE_KEYS`, `RESUME_KEYS`...).
+  - Generic actions (`UP`, `CONFIRM`, `BACK`...) and one table from key to
+    action; each scene interprets the action.
+  - Keep the keys in each scene and only document them in the README.
+- **Decision:**
+  - `pacman/ui/input.py` holds `DIRECTIONS` and one `frozenset` of keys for
+    each thing a player can do on a screen. The scenes only ask
+    `key in PAUSE_KEYS` and never name a `Key` member themselves.
+  - One set per use, even when two uses share a key today (ESC pauses the
+    game and resumes it), so each one can change alone.
+  - Sets even for a single key, so every scene asks the same way and a
+    second key is one more element.
+  - ESC stays the pause key: no new key is added.
+  - Generic actions were not chosen: with one `BACK` action, changing the
+    pause key would also change how the menu quits.
+- **Consequences:** Changing a key of the game is one line of `input.py`
+  (plus the `Key` member and its pygame code if the key is new). A test
+  fails if a scene names a `Key` member. Next in #16: the Pause Menu with
+  the two options the subject asks for (*Resume*, *Return to the main
+  menu*), chosen with the arrows or W/S and ENTER; ESC still resumes. The
+  main menu stays in #18 and the end screens in #23.
