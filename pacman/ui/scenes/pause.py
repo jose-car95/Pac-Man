@@ -4,6 +4,7 @@ from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
 from pacman.ui.views.text import draw_lines
+from pacman.ui.input import RESUME_KEYS, LEAVE_GAME_KEYS
 
 PAUSE_LINE = "PAUSED   ESC: resume   ENTER: menu"
 """Line of the pause screen, under the line of the HUD."""
@@ -51,10 +52,10 @@ class PauseScene:
         Args:
             key: The key that was pressed.
         """
-        if key is Key.ESCAPE:
+        if key in RESUME_KEYS:
             self._session.resume()
             self._navigator.go_to(self._game)
-        elif key is Key.ENTER:
+        elif key in LEAVE_GAME_KEYS:
             self._navigator.go_to(self._factory.menu())
 
     def draw(self, renderer: Renderer) -> None:

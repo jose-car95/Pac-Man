@@ -8,18 +8,7 @@ from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud
-
-DIRECTIONS: dict[Key, Direction] = {
-    Key.UP: Direction.UP,
-    Key.DOWN: Direction.DOWN,
-    Key.LEFT: Direction.LEFT,
-    Key.RIGHT: Direction.RIGHT,
-    Key.W: Direction.UP,
-    Key.S: Direction.DOWN,
-    Key.A: Direction.LEFT,
-    Key.D: Direction.RIGHT
-}
-"""The arrow and WASD keys and the direction each one asks for."""
+from pacman.ui.input import DIRECTIONS, PAUSE_KEYS
 
 
 class PlayingScene:
@@ -72,7 +61,7 @@ class PlayingScene:
         """
         if key in DIRECTIONS:
             self._action = DIRECTIONS[key]
-        elif key is Key.ESCAPE:
+        elif key in PAUSE_KEYS:
             pause = PauseScene(
                 self._navigator, self._factory, self, self._session
             )

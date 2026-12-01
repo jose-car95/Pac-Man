@@ -3,6 +3,7 @@
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.views.text import draw_lines
+from pacman.ui.input import CONTINUE_KEYS
 
 
 class MessageScene:
@@ -35,7 +36,7 @@ class MessageScene:
         Args:
             key: The key that was pressed.
         """
-        if key is Key.ENTER:
+        if key in CONTINUE_KEYS:
             self._navigator.go_to(self._factory.menu())
 
     def draw(self, renderer: Renderer) -> None:
