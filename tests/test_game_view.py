@@ -12,7 +12,13 @@ from pacman.maze.board import GridBoard
 from pacman.maze.provider import MazeGeneratorProvider
 from pacman.shared.types import Direction, Point, Position
 from pacman.ui.backend.renderer import Color, Image
-from pacman.ui.layout import HUD_HEIGHT, cell_to_pixels, maze_origin
+from pacman.ui.layout import (
+    CELL,
+    HUD_HEIGHT,
+    WINDOW_HEIGHT,
+    cell_to_pixels,
+    maze_origin,
+)
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
@@ -192,8 +198,13 @@ def test_the_playing_screen_draws_a_real_game() -> None:
     assert renderer.written[0][0].startswith("SCORE 0")
 
 
-def test_the_pause_text_stays_above_the_maze() -> None:
-    """On the biggest level too, no text is written over the maze."""
+def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
+    """On the biggest level too, no loose text is written over the maze.
+
+    The pause menu is drawn in a plain box centred over the board:
+    each text is either in the HUD or inside that box, and the box is
+    below the HUD and inside the window.
+    """
     config = GameConfig()
     session = Session(config, MazeGeneratorProvider())
     game = PlayingScene(
@@ -202,7 +213,15 @@ def test_the_pause_text_stays_above_the_maze() -> None:
     pause = PauseScene(FakeNavigator(), FakeFactory(), game, session)
     renderer = DrawingRenderer()
     pause.draw(renderer)
-    texts = [text for text, _ in renderer.written]
-    assert any(text.startswith("PAUSED") for text in texts)
+    assert "PAUSED" in [text for text, _ in renderer.written]
+    box = [(x, y) for name, x, y in renderer.drawn if name == "menu_box"]
+    assert box
+    top = min(y for _, y in box)
+    bottom = max(y for _, y in box) + CELL
+    assert top >= HUD_HEIGHT
+    assert bottom <= WINDOW_HEIGHT
     line_height = 24
-    assert all(y + line_height <= HUD_HEIGHT for _, y in renderer.written)
+    for _, y in renderer.written:
+        in_hud = y + line_height <= HUD_HEIGHT
+        in_box = top <= y and y + line_height <= bottom
+        assert in_hud or in_box

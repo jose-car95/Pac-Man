@@ -29,6 +29,7 @@ EXPECTED = sorted(
         for way in WAYS
     ]
     + ["ghost_edible", "ghost_eyes", "pacgum", "super_pacgum"]
+    + ["menu_box"]
 )
 
 
@@ -67,9 +68,9 @@ def load_pixels(name: str) -> list[list[tuple[int, ...]]]:
 
 
 def test_there_is_one_file_for_every_sprite() -> None:
-    """The 48 images of the game are there, and nothing else."""
+    """The 49 images of the game are there, and nothing else."""
     names = sorted(path.stem for path in SPRITES.glob("*.png"))
-    assert len(EXPECTED) == 48
+    assert len(EXPECTED) == 49
     assert names == EXPECTED
 
 
