@@ -12,7 +12,7 @@ from pacman.ui.input import (
 )
 
 PAUSE_OPTIONS = ("Resume", "Main menu")
-"""Pause options to choose when pressing PAUSE_KEYS during play."""
+"""Pause options to choose when pressing PAUSE_KEYS during a game."""
 
 
 class PauseScene:
@@ -54,7 +54,7 @@ class PauseScene:
         """
 
     def _resume(self) -> None:
-        """Resume session and go back to play screen."""
+        """Resume the session and go back to the game screen."""
         self._session.resume()
         self._navigator.go_to(self._game)
 

@@ -25,7 +25,21 @@ make run CONFIG=my.json # any other config file
 Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 `make clean`, `make fclean`.
 
-Controls: *TODO*
+### Controls
+
+| Screen | Keys | Action |
+|---|---|---|
+| Main menu | ENTER | Start a game |
+| Main menu | ESC | Quit |
+| Game | Arrows or W A S D | Move Pac-Man |
+| Game | ESC | Pause |
+| Pause | ↑ ↓ or W S | Select *Resume* or *Main menu* |
+| Pause | ENTER | Choose the selected option |
+| Pause | ESC | Resume at once |
+| Game over / Victory | ENTER | Back to the main menu |
+
+All keys are declared in one place, `pacman/ui/input.py` (D-033): changing
+a key is one line there.
 
 ## Ghosts
 
