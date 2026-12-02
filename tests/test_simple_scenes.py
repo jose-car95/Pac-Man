@@ -148,13 +148,13 @@ def test_other_keys_in_the_menu_do_nothing(key: Key) -> None:
 
 
 def test_the_end_screen_shows_its_title_and_goes_to_the_menu() -> None:
-    """The title is drawn, and ENTER builds a fresh menu."""
+    """The lines and the help line are drawn; ENTER builds a fresh menu."""
     navigator = FakeNavigator()
     factory = FakeFactory()
-    message = MessageScene(navigator, factory, "GAME OVER")
+    message = MessageScene(navigator, factory, ["GAME OVER"])
     renderer = RecordingRenderer()
     message.draw(renderer)
-    assert "GAME OVER" in renderer.texts
+    assert renderer.texts == ["GAME OVER", "ENTER: continue"]
     assert factory.built == []
     message.handle_key(Key.ENTER)
     assert navigator.targets[0].name == "menu"
@@ -182,22 +182,27 @@ def test_the_factory_builds_each_screen() -> None:
     assert isinstance(factory.finished("VICTORY"), MessageScene)
 
 
-@pytest.mark.parametrize(
-    ("build", "title"),
-    [
-        ("highscores", "NO HIGHSCORES YET"),
-        ("instructions", "INSTRUCTIONS: COMING SOON"),
-    ],
-)
-def test_the_factory_builds_the_screens_still_to_come(
-    build: str, title: str
-) -> None:
-    """Until #23 and the instructions screen, both are simple messages."""
+def test_the_highscores_screen_is_still_a_simple_message() -> None:
+    """Until the scores are saved (#22), it only has a title."""
     factory = GameSceneFactory(
         GameConfig(), MazeGeneratorProvider(), FakeNavigator()
     )
-    screen = getattr(factory, build)()
+    screen = factory.highscores()
     renderer = RecordingRenderer()
     screen.draw(renderer)
     assert isinstance(screen, MessageScene)
-    assert renderer.texts[0] == title
+    assert renderer.texts == ["NO HIGHSCORES YET", "ENTER: continue"]
+
+
+def test_the_instructions_screen_shows_the_controls_and_the_rules() -> None:
+    """The real text, with the numbers of the settings, and the help line."""
+    factory = GameSceneFactory(
+        GameConfig(lives=7), MazeGeneratorProvider(), FakeNavigator()
+    )
+    screen = factory.instructions()
+    renderer = RecordingRenderer()
+    screen.draw(renderer)
+    assert isinstance(screen, MessageScene)
+    assert renderer.texts[0] == "INSTRUCTIONS"
+    assert "A ghost catches you: you lose a life (7 lives)." in renderer.texts
+    assert renderer.texts[-1] == "ENTER: continue"
