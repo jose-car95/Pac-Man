@@ -29,16 +29,17 @@ Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 
 | Screen | Keys | Action |
 |---|---|---|
-| Main menu | ENTER | Start a game |
-| Main menu | ESC | Quit |
+| Main menu | ↑ ↓ or W S | Select *Start Game*, *View Highscores*, *Instructions* or *Exit* |
+| Main menu | ENTER | Choose the selected option |
+| Main menu | ESC | Quit at once |
 | Game | Arrows or W A S D | Move Pac-Man |
 | Game | ESC | Pause |
 | Pause | ↑ ↓ or W S | Select *Resume* or *Main menu* |
 | Pause | ENTER | Choose the selected option |
 | Pause | ESC | Resume at once |
-| Game over / Victory | ENTER | Back to the main menu |
+| Game over / Victory / Highscores / Instructions | ENTER | Back to the main menu |
 
-All keys are declared in one place, `pacman/ui/input.py` (D-033): changing
+All keys are declared in one place, `pacman/ui/input.py`: changing
 a key is one line there.
 
 ## Ghosts

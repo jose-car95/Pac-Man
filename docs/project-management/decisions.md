@@ -774,3 +774,38 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   maze starts at x = 20). A centred list over the board, on a plain
   background, is possible later but changes existing tests, so it is
   agreed first.
+
+## D-034 — Menus in a plain box over the board, the HUD for instructions
+
+- **Status:** Proposed (2026-12-01)
+- **Context:** In #16 the pause menu went on one line of the HUD, because
+  the HUD only has room for two lines and no text could be written over the
+  maze. #18 adds a main menu with four options and an instructions screen,
+  and a menu reads better as a vertical list. The `Renderer` port has no
+  way to fill a rectangle, and `pygame.draw` and `pygame.transform` have no
+  MLX equivalent.
+- **Options (where):** keep menus in the HUD / a vertical list in the
+  right column of the HUD / a box centred over the board / a taller window
+  with a bigger HUD.
+- **Options (plain background):** one PNG of the exact size of each box /
+  one 24x24 tile repeated in a grid / a new `Renderer` method that creates a
+  plain image in memory (allowed: `mlx_new_image` + filling it).
+- **Decision:**
+  - Interactive menus (the pause menu now, the main menu next) are drawn in
+    a box centred in the window, over the board, with a plain dark grey
+    background. The HUD is kept for the score line and for instructions of
+    the game.
+  - The background is the `menu_box` tile (24x24, `(32, 32, 32)`) repeated
+    in a grid by `pacman/ui/views/menu_box.py`. It needs no change to the
+    `Renderer` port and works for any size; drawing 36 to 64 tiles takes
+    about 0.1 ms of the 16.7 ms of a frame.
+  - The box is 10 tiles wide (fixed: the renderer cannot measure text) and
+    as tall as its lines need, rounded up to whole tiles.
+  - The look of the box comes only from its image, so it can be retouched
+    later (a border, a shadow) with more tiles, without changing the
+    scenes.
+- **Consequences:** The test that kept the pause text above the maze now
+  checks that each text is in the HUD or inside the box, and that the box
+  is below the HUD and inside the window. A line longer than the box would
+  come out of its right edge: the width is changed by hand if a menu needs
+  it.

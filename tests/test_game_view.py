@@ -12,11 +12,17 @@ from pacman.maze.board import GridBoard
 from pacman.maze.provider import MazeGeneratorProvider
 from pacman.shared.types import Direction, Point, Position
 from pacman.ui.backend.renderer import Color, Image
-from pacman.ui.layout import HUD_HEIGHT, cell_to_pixels, maze_origin
+from pacman.ui.layout import (
+    CELL,
+    HUD_HEIGHT,
+    WINDOW_HEIGHT,
+    cell_to_pixels,
+    maze_origin,
+)
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
-from pacman.ui.views.hud import hud_line
+from pacman.ui.views.hud import draw_hud, hud_line
 from pacman.ui.views.sprites import SpriteSheet
 
 OPEN_3X3 = GridBoard([[9, 1, 3], [8, 0, 2], [12, 4, 6]])
@@ -177,6 +183,26 @@ def test_the_hud_shows_score_lives_level_and_time() -> None:
     )
 
 
+INSTRUCTIONS = "ARROWS or WASD: move   ESC: pause / resume"
+"""The keys of the game, as the HUD shows them under the score."""
+
+
+def test_the_hud_shows_the_instructions_under_the_score() -> None:
+    """Two lines: the score line first, then the keys of the game."""
+    renderer = DrawingRenderer()
+    snapshot = make_snapshot()
+    draw_hud(renderer, snapshot)
+    assert renderer.texts == [hud_line(snapshot), INSTRUCTIONS]
+
+
+def test_both_lines_of_the_hud_fit_in_its_strip() -> None:
+    """No line of the HUD reaches the maze below it."""
+    renderer = DrawingRenderer()
+    draw_hud(renderer, make_snapshot())
+    line_height = 24
+    assert all(y + line_height <= HUD_HEIGHT for _, y in renderer.written)
+
+
 def test_the_playing_screen_draws_a_real_game() -> None:
     """A real session gives a maze with four ghosts and the HUD above."""
     session = Session(GameConfig(), MazeGeneratorProvider())
@@ -192,8 +218,13 @@ def test_the_playing_screen_draws_a_real_game() -> None:
     assert renderer.written[0][0].startswith("SCORE 0")
 
 
-def test_the_pause_text_stays_above_the_maze() -> None:
-    """On the biggest level too, no text is written over the maze."""
+def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
+    """On the biggest level too, no loose text is written over the maze.
+
+    The pause menu is drawn in a plain box centred over the board:
+    each text is either in the HUD or inside that box, and the box is
+    below the HUD and inside the window.
+    """
     config = GameConfig()
     session = Session(config, MazeGeneratorProvider())
     game = PlayingScene(
@@ -202,7 +233,15 @@ def test_the_pause_text_stays_above_the_maze() -> None:
     pause = PauseScene(FakeNavigator(), FakeFactory(), game, session)
     renderer = DrawingRenderer()
     pause.draw(renderer)
-    texts = [text for text, _ in renderer.written]
-    assert any(text.startswith("PAUSED") for text in texts)
+    assert "PAUSED" in [text for text, _ in renderer.written]
+    box = [(x, y) for name, x, y in renderer.drawn if name == "menu_box"]
+    assert box
+    top = min(y for _, y in box)
+    bottom = max(y for _, y in box) + CELL
+    assert top >= HUD_HEIGHT
+    assert bottom <= WINDOW_HEIGHT
     line_height = 24
-    assert all(y + line_height <= HUD_HEIGHT for _, y in renderer.written)
+    for _, y in renderer.written:
+        in_hud = y + line_height <= HUD_HEIGHT
+        in_box = top <= y and y + line_height <= bottom
+        assert in_hud or in_box

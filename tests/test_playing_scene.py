@@ -139,11 +139,11 @@ def make_pause() -> tuple[PauseScene, FakeSession, FakeNavigator, Marker]:
     return pause, session, navigator, game
 
 
-RESUME_SELECTED = "PAUSED   > Resume     Main menu"
-"""The pause line with Resume selected."""
+RESUME_SELECTED = ["PAUSED", "> Resume", "  Main menu"]
+"""The pause menu with Resume selected."""
 
-MAIN_MENU_SELECTED = "PAUSED     Resume   > Main menu"
-"""The pause line with Main menu selected."""
+MAIN_MENU_SELECTED = ["PAUSED", "  Resume", "> Main menu"]
+"""The pause menu with Main menu selected."""
 
 
 def pause_lines(pause: PauseScene) -> list[str]:
@@ -161,9 +161,9 @@ def pause_lines(pause: PauseScene) -> list[str]:
 
 
 def test_pause_shows_its_two_options_with_resume_selected() -> None:
-    """One line of the HUD lists both options; Resume starts selected."""
+    """The pause menu lists Resume and Main menu; Resume starts selected."""
     pause, _, _, _ = make_pause()
-    assert pause_lines(pause) == [RESUME_SELECTED]
+    assert pause_lines(pause) == RESUME_SELECTED
 
 
 @pytest.mark.parametrize("down", [Key.DOWN, Key["S"]])
@@ -171,7 +171,7 @@ def test_down_selects_the_next_option(down: Key) -> None:
     """The down arrow or S moves the marker to Main menu."""
     pause, _, _, _ = make_pause()
     pause.handle_key(down)
-    assert pause_lines(pause) == [MAIN_MENU_SELECTED]
+    assert pause_lines(pause) == MAIN_MENU_SELECTED
 
 
 @pytest.mark.parametrize("up", [Key.UP, Key["W"]])
@@ -180,7 +180,7 @@ def test_up_selects_the_previous_option(up: Key) -> None:
     pause, _, _, _ = make_pause()
     pause.handle_key(Key.DOWN)
     pause.handle_key(up)
-    assert pause_lines(pause) == [RESUME_SELECTED]
+    assert pause_lines(pause) == RESUME_SELECTED
 
 
 def test_the_selection_wraps_around() -> None:
@@ -188,9 +188,9 @@ def test_the_selection_wraps_around() -> None:
     pause, _, _, _ = make_pause()
     pause.handle_key(Key.DOWN)
     pause.handle_key(Key.DOWN)
-    assert pause_lines(pause) == [RESUME_SELECTED]
+    assert pause_lines(pause) == RESUME_SELECTED
     pause.handle_key(Key.UP)
-    assert pause_lines(pause) == [MAIN_MENU_SELECTED]
+    assert pause_lines(pause) == MAIN_MENU_SELECTED
 
 
 def test_enter_on_resume_resumes_the_game() -> None:
@@ -226,7 +226,7 @@ def test_other_keys_in_pause_do_nothing(key: Key) -> None:
     pause.handle_key(key)
     assert session.resumes == 0
     assert navigator.targets == []
-    assert pause_lines(pause) == [RESUME_SELECTED]
+    assert pause_lines(pause) == RESUME_SELECTED
 
 
 def test_the_menu_is_only_built_when_the_player_leaves() -> None:

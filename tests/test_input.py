@@ -1,4 +1,4 @@
-"""Tests for the key mapping of every screen (D-033)."""
+"""Tests for the key mapping of every screen."""
 
 import ast
 import importlib
@@ -19,7 +19,6 @@ KEY_SETS = (
     "MENU_UP_KEYS",
     "MENU_DOWN_KEYS",
     "CHOOSE_KEYS",
-    "START_KEYS",
     "QUIT_KEYS",
     "CONTINUE_KEYS",
 )

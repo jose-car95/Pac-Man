@@ -1,0 +1,75 @@
+"""The plain box that menus are written in, centred in the window.
+
+The pause menu and the main menu draw their options inside it. The box is
+a grid of ``menu_box`` tiles: its look comes from that image only, so it
+can be retouched later (a border, a shadow) without changing this code.
+
+The width is fixed and the text is not measured: a line longer than the
+box would come out of its right edge.
+"""
+
+import math
+from collections.abc import Sequence
+
+from pacman.ui.backend.renderer import Renderer
+from pacman.ui.layout import CELL, WINDOW_HEIGHT, WINDOW_WIDTH
+from pacman.ui.views.sprites import SpriteSheet
+from pacman.ui.views.text import LINE_HEIGHT, TEXT_COLOR
+
+MENU_BOX = "menu_box"
+"""Name of the tile the box is made of."""
+
+BOX_COLUMNS = 10
+"""Width of the box, in tiles. Enough for the longest option of a menu."""
+
+PADDING = CELL
+"""Pixels between the edges of the box and its text."""
+
+
+def draw_menu_box(
+    renderer: Renderer, sprites: SpriteSheet, lines: Sequence[str]
+) -> None:
+    """Draw the box in the middle of the window, with lines inside it.
+
+    The box is as tall as the lines need, rounded up to whole tiles. The
+    tiles are drawn first, so the text stays on top of them.
+
+    Args:
+        renderer: The renderer to draw with.
+        sprites: Where the tile of the box comes from.
+        lines: The texts to write in the box, from top to bottom.
+    """
+    tile = sprites.image(renderer, MENU_BOX)
+    box_height = 2 * PADDING + len(lines) * LINE_HEIGHT
+    rows = math.ceil(box_height / CELL)
+    left = (WINDOW_WIDTH - BOX_COLUMNS * CELL) // 2
+    top = (WINDOW_HEIGHT - rows * CELL) // 2
+    for row in range(rows):
+        for column in range(BOX_COLUMNS):
+            renderer.draw_image(tile, left + column * CELL, top + row * CELL)
+    for number, line in enumerate(lines):
+        y = top + PADDING + number * LINE_HEIGHT
+        renderer.draw_text(line, left + PADDING, y, TEXT_COLOR)
+
+
+def menu_lines(
+    title: str, options: Sequence[str], selected: int
+) -> list[str]:
+    """Write the lines of a menu: its title, then one line per option.
+
+    The selected option starts with "> " and the others with two spaces, so
+    every option starts in the same column.
+
+    Args:
+        title: The first line, such as "PAUSED".
+        options: The texts of the options, in the order they are shown.
+        selected: The index of the selected option in ``options``.
+
+    Returns:
+        The lines to give to ``draw_menu_box``.
+    """
+    lines = [title]
+    for number, text in enumerate(options):
+        line = "> " + text if number == selected else "  " + text
+        lines.append(line)
+    return lines

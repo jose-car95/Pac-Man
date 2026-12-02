@@ -21,9 +21,6 @@ PAUSE_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 RESUME_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 """Keys that close the pause screen during a game."""
 
-START_KEYS: frozenset[Key] = frozenset({Key.ENTER})
-"""Keys that start a new game."""
-
 QUIT_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 """Keys that close the game."""
 

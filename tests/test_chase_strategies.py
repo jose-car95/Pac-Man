@@ -49,7 +49,7 @@ def test_direct_chase_targets_the_player_wherever_it_is() -> None:
 
 
 def test_the_roster_gives_one_strategy_per_corner_in_order() -> None:
-    """Blinky, Pinky, Clyde and Inky, as D-025 says."""
+    """Blinky, Pinky, Clyde and Inky, one per corner in this order."""
     strategies = chase_strategies()
     assert [type(s) for s in strategies] == [
         DirectChase,

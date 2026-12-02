@@ -1,9 +1,10 @@
-"""The pause screen, drawn over the game. The real one comes with #18."""
+"""The pause screen: a menu in a box, drawn over the paused game."""
 
 from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
-from pacman.ui.views.text import draw_lines
+from pacman.ui.views.menu_box import draw_menu_box, menu_lines
+from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.input import (
     RESUME_KEYS,
     MENU_UP_KEYS,
@@ -45,6 +46,7 @@ class PauseScene:
         self._session = session
         self._session.pause()
         self._selected: int = 0
+        self._sprites = SpriteSheet()
 
     def update(self, dt: float) -> None:
         """Nothing moves while paused.
@@ -81,14 +83,11 @@ class PauseScene:
                 self._leave_game()
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the game, and the pause menu on one line above the maze.
+        """Draw the game, and the pause menu in a box over the maze.
 
         Args:
             renderer: The renderer to draw with.
         """
         self._game.draw(renderer)
-        lines = ["PAUSED"]
-        for number, text in enumerate(PAUSE_OPTIONS):
-            line = "> " + text if number == self._selected else "  " + text
-            lines.append(line)
-        draw_lines(renderer, ["   ".join(lines)], first_line=1)
+        lines = menu_lines("PAUSED", PAUSE_OPTIONS, self._selected)
+        draw_menu_box(renderer, self._sprites, lines)
