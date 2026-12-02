@@ -6,6 +6,9 @@ from pacman.game.contracts import GameSnapshot
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.views.text import draw_lines
 
+INSTRUCTIONS = "ARROWS or WASD: move   ESC: pause / resume"
+"""The keys of the game, shown under the score line."""
+
 
 def hud_line(snapshot: GameSnapshot) -> str:
     """Write what the player needs to know in one line.
@@ -25,10 +28,10 @@ def hud_line(snapshot: GameSnapshot) -> str:
 
 
 def draw_hud(renderer: Renderer, snapshot: GameSnapshot) -> None:
-    """Draw the line of information at the top of the window.
+    """Draw the two lines at the top: the state of the game and the keys.
 
     Args:
         renderer: The renderer to draw with.
         snapshot: The state of the game.
     """
-    draw_lines(renderer, [hud_line(snapshot)])
+    draw_lines(renderer, [hud_line(snapshot), INSTRUCTIONS])

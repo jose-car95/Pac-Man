@@ -22,7 +22,7 @@ from pacman.ui.layout import (
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
-from pacman.ui.views.hud import hud_line
+from pacman.ui.views.hud import draw_hud, hud_line
 from pacman.ui.views.sprites import SpriteSheet
 
 OPEN_3X3 = GridBoard([[9, 1, 3], [8, 0, 2], [12, 4, 6]])
@@ -181,6 +181,26 @@ def test_the_hud_shows_score_lives_level_and_time() -> None:
     assert hud_line(make_snapshot()) == (
         "SCORE 120   LIVES 2   LEVEL 3   TIME 42"
     )
+
+
+INSTRUCTIONS = "ARROWS or WASD: move   ESC: pause / resume"
+"""The keys of the game, as the HUD shows them under the score."""
+
+
+def test_the_hud_shows_the_instructions_under_the_score() -> None:
+    """Two lines: the score line first, then the keys of the game."""
+    renderer = DrawingRenderer()
+    snapshot = make_snapshot()
+    draw_hud(renderer, snapshot)
+    assert renderer.texts == [hud_line(snapshot), INSTRUCTIONS]
+
+
+def test_both_lines_of_the_hud_fit_in_its_strip() -> None:
+    """No line of the HUD reaches the maze below it."""
+    renderer = DrawingRenderer()
+    draw_hud(renderer, make_snapshot())
+    line_height = 24
+    assert all(y + line_height <= HUD_HEIGHT for _, y in renderer.written)
 
 
 def test_the_playing_screen_draws_a_real_game() -> None:
