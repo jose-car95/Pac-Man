@@ -3,7 +3,7 @@
 from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
-from pacman.ui.views.menu_box import draw_menu_box
+from pacman.ui.views.menu_box import draw_menu_box, menu_lines
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.input import (
     RESUME_KEYS,
@@ -89,8 +89,5 @@ class PauseScene:
             renderer: The renderer to draw with.
         """
         self._game.draw(renderer)
-        lines = ["PAUSED"]
-        for number, text in enumerate(PAUSE_OPTIONS):
-            line = "> " + text if number == self._selected else "  " + text
-            lines.append(line)
+        lines = menu_lines("PAUSED", PAUSE_OPTIONS, self._selected)
         draw_menu_box(renderer, self._sprites, lines)

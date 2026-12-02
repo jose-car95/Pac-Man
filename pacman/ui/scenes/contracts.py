@@ -71,3 +71,11 @@ class SceneFactory(Protocol):
             text: The title of the screen, such as "GAME OVER".
         """
         ...
+
+    def highscores(self) -> Scene:
+        """Return the screen that lists the best scores."""
+        ...
+
+    def instructions(self) -> Scene:
+        """Return the screen that explains the controls and the rules."""
+        ...

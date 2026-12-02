@@ -64,3 +64,25 @@ class GameSceneFactory:
             The end screen, which goes on to the menu.
         """
         return MessageScene(self._navigator, self, text)
+
+    def highscores(self) -> Scene:
+        """Build the screen of the best scores.
+
+        For now it is a placeholder with a title only, until the scores are
+        saved (#22).
+
+        Returns:
+            The highscores screen, which goes back to the menu.
+        """
+        return MessageScene(self._navigator, self, "NO HIGHSCORES YET")
+
+    def instructions(self) -> Scene:
+        """Build the screen that explains the controls and the rules.
+
+        For now it is a placeholder with a title only, until its text is
+        written.
+
+        Returns:
+            The instructions screen, which goes back to the menu.
+        """
+        return MessageScene(self._navigator, self, "INSTRUCTIONS: COMING SOON")

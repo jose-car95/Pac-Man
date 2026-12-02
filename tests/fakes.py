@@ -141,3 +141,13 @@ class FakeFactory:
         """Return a marker with the title of the end screen."""
         self.built.append(text)
         return Marker(text)
+
+    def highscores(self) -> Any:
+        """Return the highscores marker."""
+        self.built.append("highscores")
+        return Marker("highscores")
+
+    def instructions(self) -> Any:
+        """Return the instructions marker."""
+        self.built.append("instructions")
+        return Marker("instructions")

@@ -150,3 +150,9 @@ def test_a_longer_menu_makes_a_taller_box_that_still_fits() -> None:
     assert left >= 0 and right <= WINDOW_WIDTH
     assert top >= HUD_HEIGHT and bottom <= WINDOW_HEIGHT
     assert [text for text, _, _ in renderer.lines] == MAIN_MENU
+
+
+def test_menu_lines_mark_the_selected_option() -> None:
+    """A title, then each option with "> " if selected or two spaces."""
+    lines = load_menu_box().menu_lines("PAUSED", ("Resume", "Main menu"), 1)
+    assert lines == ["PAUSED", "  Resume", "> Main menu"]

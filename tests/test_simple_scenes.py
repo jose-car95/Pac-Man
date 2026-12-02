@@ -1,5 +1,6 @@
 """Tests for the text helper and the simple screens: menu, end, error."""
 
+import pytest
 from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 
 from pacman.config.models import GameConfig
@@ -46,21 +47,104 @@ def test_lines_can_start_below_other_text() -> None:
     assert renderer.placed == [("below", MARGIN, MARGIN + LINE_HEIGHT)]
 
 
-def test_enter_in_the_menu_starts_a_new_game() -> None:
-    """The game screen is built when ENTER is pressed, not before."""
+MENU = [
+    "PAC-MAN",
+    "> Start Game",
+    "  View Highscores",
+    "  Instructions",
+    "  Exit",
+]
+"""The menu box when the menu opens: Start Game is selected."""
+
+
+def make_menu() -> tuple[MenuScene, FakeNavigator, FakeFactory]:
+    """Build a main menu with fake dependencies.
+
+    Returns:
+        The menu, the navigator that records its requests and the factory.
+    """
     navigator = FakeNavigator()
     factory = FakeFactory()
-    menu = MenuScene(navigator, factory)
+    return MenuScene(navigator, factory), navigator, factory
+
+
+def menu_texts(menu: MenuScene) -> list[str]:
+    """Draw the menu and return the texts it wrote.
+
+    Args:
+        menu: The menu to draw.
+
+    Returns:
+        The texts, in the order they were written.
+    """
+    renderer = RecordingRenderer()
+    menu.draw(renderer)
+    return renderer.texts
+
+
+def test_the_menu_shows_its_four_options() -> None:
+    """The title and the options, with Start Game selected."""
+    menu, _, _ = make_menu()
+    assert menu_texts(menu) == MENU
+
+
+@pytest.mark.parametrize("down", [Key.DOWN, Key["S"]])
+def test_down_selects_the_next_option(down: Key) -> None:
+    """The down arrow or S moves the marker to View Highscores."""
+    menu, _, _ = make_menu()
+    menu.handle_key(down)
+    assert menu_texts(menu)[1:3] == ["  Start Game", "> View Highscores"]
+
+
+@pytest.mark.parametrize("up", [Key.UP, Key["W"]])
+def test_up_from_the_first_option_wraps_to_exit(up: Key) -> None:
+    """Above Start Game the marker goes round to Exit."""
+    menu, _, _ = make_menu()
+    menu.handle_key(up)
+    assert menu_texts(menu)[-1] == "> Exit"
+    assert "> Start Game" not in menu_texts(menu)
+
+
+@pytest.mark.parametrize(
+    ("downs", "screen"),
+    [(0, "new game"), (1, "highscores"), (2, "instructions")],
+)
+def test_enter_opens_the_selected_screen(downs: int, screen: str) -> None:
+    """Each option builds its screen only when it is chosen."""
+    menu, navigator, factory = make_menu()
+    for _ in range(downs):
+        menu.handle_key(Key.DOWN)
     assert factory.built == []
     menu.handle_key(Key.ENTER)
-    assert navigator.targets[0].name == "new game"
+    assert [target.name for target in navigator.targets] == [screen]
+
+
+def test_enter_on_exit_closes_the_game() -> None:
+    """Exit is the last option, and choosing it quits."""
+    menu, navigator, _ = make_menu()
+    for _ in range(3):
+        menu.handle_key(Key.DOWN)
+    menu.handle_key(Key.ENTER)
+    assert navigator.quits == 1
+    assert navigator.targets == []
 
 
 def test_escape_in_the_menu_closes_the_game() -> None:
-    """ESC in the menu is the way out of the game."""
-    navigator = FakeNavigator()
-    MenuScene(navigator, FakeFactory()).handle_key(Key.ESCAPE)
+    """ESC is a shortcut to Exit, whatever is selected."""
+    menu, navigator, _ = make_menu()
+    menu.handle_key(Key.DOWN)
+    menu.handle_key(Key.ESCAPE)
     assert navigator.quits == 1
+
+
+@pytest.mark.parametrize("key", [Key.LEFT, Key.RIGHT, Key["A"], Key["D"]])
+def test_other_keys_in_the_menu_do_nothing(key: Key) -> None:
+    """Keys that are not for the menu change nothing."""
+    menu, navigator, _ = make_menu()
+    menu.handle_key(key)
+    assert navigator.targets == []
+    assert navigator.quits == 0
+    assert menu_texts(menu) == MENU
 
 
 def test_the_end_screen_shows_its_title_and_goes_to_the_menu() -> None:
@@ -96,3 +180,24 @@ def test_the_factory_builds_each_screen() -> None:
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
     assert isinstance(factory.finished("VICTORY"), MessageScene)
+
+
+@pytest.mark.parametrize(
+    ("build", "title"),
+    [
+        ("highscores", "NO HIGHSCORES YET"),
+        ("instructions", "INSTRUCTIONS: COMING SOON"),
+    ],
+)
+def test_the_factory_builds_the_screens_still_to_come(
+    build: str, title: str
+) -> None:
+    """Until #23 and the instructions screen, both are simple messages."""
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator()
+    )
+    screen = getattr(factory, build)()
+    renderer = RecordingRenderer()
+    screen.draw(renderer)
+    assert isinstance(screen, MessageScene)
+    assert renderer.texts[0] == title

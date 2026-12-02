@@ -50,3 +50,26 @@ def draw_menu_box(
     for number, line in enumerate(lines):
         y = top + PADDING + number * LINE_HEIGHT
         renderer.draw_text(line, left + PADDING, y, TEXT_COLOR)
+
+
+def menu_lines(
+    title: str, options: Sequence[str], selected: int
+) -> list[str]:
+    """Write the lines of a menu: its title, then one line per option.
+
+    The selected option starts with "> " and the others with two spaces, so
+    every option starts in the same column.
+
+    Args:
+        title: The first line, such as "PAUSED".
+        options: The texts of the options, in the order they are shown.
+        selected: The index of the selected option in ``options``.
+
+    Returns:
+        The lines to give to ``draw_menu_box``.
+    """
+    lines = [title]
+    for number, text in enumerate(options):
+        line = "> " + text if number == selected else "  " + text
+        lines.append(line)
+    return lines

@@ -19,7 +19,6 @@ KEY_SETS = (
     "MENU_UP_KEYS",
     "MENU_DOWN_KEYS",
     "CHOOSE_KEYS",
-    "START_KEYS",
     "QUIT_KEYS",
     "CONTINUE_KEYS",
 )
