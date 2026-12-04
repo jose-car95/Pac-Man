@@ -4,6 +4,7 @@ import pytest
 from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 
 from pacman.config.models import GameConfig
+from pacman.highscore.ranking import Score
 from pacman.maze.provider import MazeGeneratorProvider
 from pacman.ui.backend.renderer import Key
 from pacman.ui.scenes.error import ERROR_SECONDS, ErrorScene
@@ -175,29 +176,42 @@ def test_the_error_screen_shows_the_message_and_closes_by_itself() -> None:
 def test_the_factory_builds_each_screen() -> None:
     """Menu, new game and end screen come out of the real factory."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator()
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
     assert isinstance(factory.finished("VICTORY"), MessageScene)
 
 
-def test_the_highscores_screen_is_still_a_simple_message() -> None:
-    """Until the scores are saved (#22), it only has a title."""
+def test_the_highscores_screen_lists_the_loaded_scores() -> None:
+    """The factory shows the table it was given at the start."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator()
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        [Score("ANA", 300)],
     )
     screen = factory.highscores()
     renderer = RecordingRenderer()
     screen.draw(renderer)
     assert isinstance(screen, MessageScene)
+    assert renderer.texts == ["HIGHSCORES", " 1. ANA  300", "ENTER: continue"]
+
+
+def test_the_highscores_screen_with_no_scores() -> None:
+    """An empty table still gives a screen, with a clear message."""
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+    )
+    renderer = RecordingRenderer()
+    factory.highscores().draw(renderer)
     assert renderer.texts == ["NO HIGHSCORES YET", "ENTER: continue"]
 
 
 def test_the_instructions_screen_shows_the_controls_and_the_rules() -> None:
     """The real text, with the numbers of the settings, and the help line."""
     factory = GameSceneFactory(
-        GameConfig(lives=7), MazeGeneratorProvider(), FakeNavigator()
+        GameConfig(lives=7), MazeGeneratorProvider(), FakeNavigator(), []
     )
     screen = factory.instructions()
     renderer = RecordingRenderer()
