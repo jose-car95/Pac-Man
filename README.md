@@ -123,7 +123,47 @@ The default levels are 15x11, 15x13, 17x13, 17x15, 19x15, 21x17, 23x19,
 
 ## Highscore
 
-*TODO* — storage format, validation rules and why it was designed this way.
+The game keeps the 10 best games in a JSON file. Its name is
+`highscore_filename` in the config (`highscores.json` by default), and it is
+kept in the folder the game is run from. The table is loaded once, when the
+game starts, and *View Highscores* in the main menu lists it. It is saved at
+the end of a game.
+
+The file is a list of rows, best first, and can be read by hand:
+
+```json
+[
+  {"name": "ANA", "points": 300},
+  {"name": "ABEL", "points": 200}
+]
+```
+
+Rules:
+
+| Rule | Why |
+|---|---|
+| A name has 1 to 10 characters: ASCII letters, digits and spaces, not only spaces | The subject asks for "alphanumeric and spaces only"; Python's `isalnum()` would also accept letters such as `Á` |
+| Points are whole numbers, 0 or more | The score never goes down; `true` and `1.5` are rejected even though Python treats `True` as an integer |
+| Only the 10 best are kept, best first | The subject asks for a top 10 |
+| On a tie, the older score stays above | Nobody loses a place to a score that is only equal |
+| The same name can appear more than once | Each row is a game, not a player |
+
+The game never stops because of this file:
+
+| Case | What happens |
+|---|---|
+| No file yet | Empty table, no message: it is normal before the first game |
+| The file cannot be read, is not JSON or is not a list | Empty table and a warning |
+| One row is wrong | That row is left out with a warning; the others are kept |
+| More than 10 rows, or not in order | The table is sorted again and cut to 10 |
+| The file cannot be written | A warning, and the game goes on |
+
+A broken file is not replaced when the game starts, so it can still be
+fixed by hand; it is replaced the next time a score is saved.
+
+The code is split in two: `pacman/highscore/ranking.py` has the rules
+(pure functions, tested without files) and `pacman/highscore/store.py` is
+the only module that reads or writes the file.
 
 ## Maze Generation
 

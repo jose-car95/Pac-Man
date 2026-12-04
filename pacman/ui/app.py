@@ -4,7 +4,10 @@ This is the composition root of the UI: the only place that creates the
 concrete objects and wires them together.
 """
 
+from pathlib import Path
+
 from pacman.config.models import GameConfig
+from pacman.highscore.store import load_scores
 from pacman.maze.contracts import MazeProvider
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.game_loop import GameLoop
@@ -21,7 +24,8 @@ def run(
 ) -> None:
     """Open the window and play until the player closes the game.
 
-    The window is closed at the end, even if something goes wrong.
+    The highscores are loaded from their file before the menu opens. The
+    window is closed at the end, even if something goes wrong.
 
     Args:
         config: The settings of the game.
@@ -29,7 +33,8 @@ def run(
         provider: Where the mazes come from.
     """
     manager = SceneManager()
-    factory = GameSceneFactory(config, provider, manager)
+    scores = load_scores(Path(config.highscore_filename))
+    factory = GameSceneFactory(config, provider, manager, scores)
     manager.start(factory.menu())
     loop = GameLoop(manager, renderer)
     try:
