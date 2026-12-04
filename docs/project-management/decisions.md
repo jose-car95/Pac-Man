@@ -809,3 +809,39 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   is below the HUD and inside the window. A line longer than the box would
   come out of its right edge: the width is changed by hand if a menu needs
   it.
+
+## D-035 — Highscores: rules of the table and a file that never stops the game
+
+- **Status:** Proposed (2026-12-04)
+- **Context:** The subject asks for a persistent top 10 with names of at
+  most 10 "alphanumeric and spaces only" characters and non-negative
+  scores, robust to file errors. It does not say what happens on a tie,
+  whether a name can be empty or appear twice, which characters count as
+  alphanumeric, nor what to do with a missing or broken file. D-026 asks
+  for the highscores to sit "behind an interface".
+- **Options (rules):** on a tie, the older or the newer score above /
+  empty names allowed or not / ASCII or Unicode letters / one row per game
+  or one per player (or asking for another name).
+- **Options (errors):** raise `HighscoreError` / log a warning and go on
+  with an empty table.
+- **Decision:**
+  - On a tie, the older score stays above: the sort is stable and the new
+    score is added last. A tie with the 10th score does not enter.
+  - A name has 1 to 10 ASCII letters, digits or spaces, and not only
+    spaces. `str.isalnum()` is not used: it accepts letters such as `Á`.
+  - The same name can appear several times: the table holds the 10 best
+    games, not the 10 best players.
+  - The file is a JSON list of `{"name", "points"}` rows, kept in the
+    folder the game is run from. A missing file is an empty table with no
+    message; a file that cannot be read or is not a list is an empty table
+    and a warning; a wrong row is left out with a warning; a failed save
+    is a warning. Nothing is raised, so `HighscoreError` is not used.
+  - The table is loaded once in `pacman/ui/app.py` and given to the scene
+    factory.
+  - D-026 is met without a `Protocol`: `pacman/highscore/store.py` is the
+    only module that reads or writes the file. A second storage (browser)
+    would add the interface then.
+- **Consequences:** A broken file is only replaced at the next save, so it
+  can still be fixed by hand. The check that rejects `True` as an integer
+  is also in `pacman/config/validator.py`; it moves to `shared/` if a third
+  copy is needed.
