@@ -62,16 +62,19 @@ class GameSceneFactory:
         view = GameView(self._sprites)
         return PlayingScene(self._navigator, self, session, view)
 
-    def finished(self, text: str) -> Scene:
+    def finished(self, text: str, score: int) -> Scene:
         """Return the screen shown when a game ends.
 
         Args:
             text: The title of the screen, such as "GAME OVER".
+            score: The final points of the game.
 
         Returns:
-            The end screen, which goes on to the menu.
+            The end screen, with the title and the score, which goes on to
+            the menu.
         """
-        return MessageScene(self._navigator, self, [text])
+        lines = [text, f"SCORE {score}"]
+        return MessageScene(self._navigator, self, lines)
 
     def highscores(self) -> Scene:
         """Build the screen of the best scores.

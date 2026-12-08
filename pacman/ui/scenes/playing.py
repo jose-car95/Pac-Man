@@ -15,7 +15,7 @@ class PlayingScene:
     """Shows a game session and sends the arrows and WASD to it.
 
     ESC opens the pause screen. A game that ends shows the end screen,
-    with the title "GAME OVER" or "VICTORY".
+    with the title "GAME OVER" or "VICTORY" and the final score.
     """
 
     def __init__(
@@ -47,11 +47,20 @@ class PlayingScene:
         """
         for event in self._session.update(dt, self._action):
             if isinstance(event, GameOver):
-                self._navigator.go_to(self._factory.finished("GAME OVER"))
+                self._end("GAME OVER")
                 return
             if isinstance(event, Victory):
-                self._navigator.go_to(self._factory.finished("VICTORY"))
+                self._end("VICTORY")
                 return
+
+    def _end(self, title: str) -> None:
+        """Go to the end screen with the final score of the game.
+
+        Args:
+            title: The title of the end screen, such as "GAME OVER".
+        """
+        score = self._session.snapshot().score
+        self._navigator.go_to(self._factory.finished(title, score))
 
     def handle_key(self, key: Key) -> None:
         """Turn with the arrows or WASD, pause with ESC.

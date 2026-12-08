@@ -137,10 +137,11 @@ class FakeFactory:
         self.built.append("new game")
         return Marker("new game")
 
-    def finished(self, text: str) -> Any:
-        """Return a marker with the title of the end screen."""
-        self.built.append(text)
-        return Marker(text)
+    def finished(self, text: str, score: int) -> Any:
+        """Return a marker with the title and the score of the end screen."""
+        name = f"{text} {score}"
+        self.built.append(name)
+        return Marker(name)
 
     def highscores(self) -> Any:
         """Return the highscores marker."""

@@ -180,7 +180,17 @@ def test_the_factory_builds_each_screen() -> None:
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
-    assert isinstance(factory.finished("VICTORY"), MessageScene)
+    assert isinstance(factory.finished("VICTORY", 5400), MessageScene)
+
+
+def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
+    """GAME OVER or VICTORY, then the points the player made."""
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+    )
+    renderer = RecordingRenderer()
+    factory.finished("GAME OVER", 1230).draw(renderer)
+    assert renderer.texts == ["GAME OVER", "SCORE 1230", "ENTER: continue"]
 
 
 def test_the_highscores_screen_lists_the_loaded_scores() -> None:
