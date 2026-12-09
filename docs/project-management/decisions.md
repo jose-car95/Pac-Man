@@ -880,3 +880,34 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   level restarted by the clock keeps its maze. This replaces the way the
   seeds of the next levels were drawn in D-004 and D-023. The test of
   `Session` that compared two runs now gives the same source of seeds.
+
+## D-037 — End screens: the player always types a name, read from key codes
+
+- **Status:** Proposed (2026-12-09)
+- **Context:** Issue #23. After game over or victory the subject asks for
+  the final score and a way to enter the player's name for the
+  highscores. The backend only gives raw keys (D-032), and every function
+  we use from pygame needs an equivalent in MLX. pygame's `event.unicode`
+  has none: MLX only reports a key code (an X11 keysym).
+- **Options:**
+  - Choose the letters with the arrows, one by one, as in old arcades.
+  - Type with the keyboard, reading `event.unicode`.
+  - Type with the keyboard, reading only the key code.
+- **Decision:**
+  - The name is always asked, even if the score does not enter the top 10:
+    `add_score` already drops it, and the rule is simpler. `qualifies` is
+    removed from `ranking.py`.
+  - `Key` gets SPACE, A to Z and N0 to N9, and is marked `@unique` so two
+    keys can never be the same member by mistake. The pygame adapter maps
+    `ord(character)` to `Key(character)`: letters, digits and space have
+    their ASCII value as key code in pygame and in X11, so an MLX adapter
+    can use the same table.
+  - `NameEntryScene` shows the title, the score and the name with a `_`
+    cursor. Letters are written in capitals, up to 10 characters.
+    BACKSPACE deletes, ENTER saves if `is_valid_name` accepts the name
+    (trailing spaces removed), ESC goes back to the menu without saving.
+  - `SceneFactory.save_score` adds the score, writes the file with
+    `save_scores` and returns the highscores screen.
+- **Consequences:** WASD keys are letters on this screen, not moves. Only
+  ASCII letters, digits and space can be typed, as `is_valid_name` already
+  required. Saving with cheats on is left for #24.
