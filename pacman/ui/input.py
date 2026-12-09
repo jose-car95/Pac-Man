@@ -25,7 +25,7 @@ QUIT_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 """Keys that close the game."""
 
 CONTINUE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
-"""In game over, go to main menu."""
+"""Keys that leave a screen of text, such as game over or victory."""
 
 MENU_UP_KEYS: frozenset[Key] = frozenset({Key.UP, Key.W})
 """In a menu, navigate up selection."""

@@ -11,6 +11,7 @@
     "seed": 42,
     "level_max_time": 240,
     "frightened_time": 8,
+    "ghost_respawn_time": 5,
     "levels": [
         {"width": 15, "height": 11},
         {"width": 15, "height": 13},

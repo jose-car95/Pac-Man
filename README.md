@@ -93,8 +93,11 @@ and exits with code 1.
 | `pacgum` | integer, optional | not set | 1 to 1000 | nearest limit |
 | `levels` | list of objects | 10 levels | see below | see below |
 
-`seed` is the seed of the maze of the first level; the next levels use a
-seed drawn by the game and shown in the log.
+`seed` is the seed of the maze of the first level, so that level is always
+the same. The next levels use a random seed, different in each game. Each
+level writes its seed and its size in the log, on standard error. To play
+a maze again, write its seed in `seed` and its size as the first item of
+`levels`. Only the maze is the same, not what the ghosts do.
 `frightened_time` is how long the ghosts stay edible after the player eats
 a super-pacgum.
 `ghost_respawn_time` is how long an eaten ghost waits before it comes back
