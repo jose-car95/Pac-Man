@@ -845,3 +845,38 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   can still be fixed by hand. The check that rejects `True` as an integer
   is also in `pacman/config/validator.py`; it moves to `shared/` if a third
   copy is needed.
+
+## D-036 — Random mazes after the first level, and their seeds in the log
+
+- **Status:** Proposed (2026-12-09)
+- **Context:** Issue #64. The subject asks for a fixed seed on the first
+  level and a randomly generated maze on each next level. D-004 said the
+  seeds of the next levels would be drawn by us and shown in the log, and
+  D-023 drew them from a `random.Random(config.seed)`. So, with one config,
+  levels 2 to 10 were the same in every game, and nothing was logged. The
+  seeds also went up to 2**31, but the config only accepts 1 to 1,000,000,
+  so a seed could not be written back in the config.
+- **Options:**
+  - Keep the seeds reproducible from the config and change the README.
+  - Draw the seeds from a `random.Random()` with no seed: different in each
+    game, and still an instance of our own.
+  - The same, but with seeds up to 2**31 as before.
+- **Decision:**
+  - Level 1 uses the `seed` of the config.
+  - The seeds of the next levels come from `level_seeds`, a
+    `random.Random()` with no seed. `Session` creates it, and a test can
+    give its own. `self._rng`, seeded from the config, stays for the
+    pacgums and the ghosts.
+  - The seeds are drawn from 1 to 999,999, so any of them can be written
+    as `seed` in the config.
+  - Each level writes `level N: maze seed S, size WxH` in the log at
+    `INFO`, also when it restarts after the time ran out. `pac-man.py` sets
+    the `pacman` logger to `INFO` so the message is shown.
+  - The size is in the message because a maze depends on its seed and its
+    size. To play it again: write the seed in `seed` and the size as the
+    first item of `levels`.
+- **Consequences:** Two games with the same config differ from level 2 on.
+  Only the maze can be played again, not the movement of the ghosts. A
+  level restarted by the clock keeps its maze. This replaces the way the
+  seeds of the next levels were drawn in D-004 and D-023. The test of
+  `Session` that compared two runs now gives the same source of seeds.

@@ -1,5 +1,6 @@
 """A running game: the pieces of the rules working together."""
 
+import logging
 import random
 
 from pacman.config.models import GameConfig
@@ -21,14 +22,20 @@ from pacman.game.scoring import Score
 from pacman.maze.contracts import MazeProvider
 from pacman.shared.types import Direction, Position
 
+logger = logging.getLogger(__name__)
+
 PLAYER_SPEED = 4.0
 """Cells that the player crosses in one second."""
 
 MAX_DT = 0.05
 """Longest period, in seconds, that one update moves the game forward."""
 
-MAX_SEED = 2**31
-"""Seeds drawn for the mazes are below this number."""
+MAX_SEED = 1_000_000
+"""Seeds drawn for the mazes are below this number.
+
+It is the limit of ``seed`` in the config, so a seed from the log can be
+written there.
+"""
 
 
 class Session:
@@ -39,20 +46,33 @@ class Session:
     the lives. The game ends with ``GameOver`` when the lives run out, or
     with ``Victory`` when the last level is cleared. After that, ``update``
     does nothing.
+
+    The first level uses the maze seed of the config. The next ones use a
+    random seed, and every level writes its seed in the log.
     """
 
-    def __init__(self, config: GameConfig, provider: MazeProvider) -> None:
+    def __init__(
+        self,
+        config: GameConfig,
+        provider: MazeProvider,
+        level_seeds: random.Random | None = None
+    ) -> None:
         """Start a game on its first level.
 
         Args:
             config: The settings of the game.
             provider: Where the mazes come from.
+            level_seeds: Source of the maze seeds after the first level.
+                When None, a new one that is different in each game.
         """
         self._config = config
         self._provider = provider
         self._chasers: tuple[ChaseStrategy, ...] = chase_strategies()
         self._ghosts: list[Ghost] = []
         self._rng = random.Random(config.seed)
+        if level_seeds is None:
+            level_seeds = random.Random()
+        self._level_seeds = level_seeds
         self._score = Score(config)
         self._lives = Lives(config.lives)
         self._frightened = FrightenedTimer(config.frightened_time)
@@ -144,6 +164,10 @@ class Session:
         """
         level = self._config.levels[self._index]
         self._seed = seed
+        logger.info(
+            "level %d: maze seed %d, size %dx%d",
+            self._index + 1, seed, level.width, level.height
+        )
         self._board = self._provider.generate(level.height, level.width, seed)
         self._pacgums = PacgumField(
             self._board, self._config.pacgum, self._rng
@@ -227,5 +251,5 @@ class Session:
             self._finished = True
         else:
             self._index += 1
-            self._load_level(self._rng.randrange(1, MAX_SEED))
+            self._load_level(self._level_seeds.randrange(1, MAX_SEED))
         return events

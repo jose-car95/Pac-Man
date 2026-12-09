@@ -1,10 +1,13 @@
 """Tests for the game session, played without graphics."""
 
+import logging
+import random
 from dataclasses import replace
 
 import pytest
 
 from pacman.config.models import GameConfig, LevelConfig
+from pacman.config.validator import build_config
 from pacman.game.contracts import ChaseContext, GameSession, GhostState
 from pacman.game.events import (
     GameEvent,
@@ -358,16 +361,54 @@ def test_clearing_the_last_level_is_victory() -> None:
     assert session.update(STEP, Direction.RIGHT) == []
 
 
-def test_the_same_seed_gives_the_same_game() -> None:
-    """The seeds of the later levels and the ghosts can be reproduced."""
-    config = replace(CONFIG, levels=(LevelConfig(5, 3),) * 2)
-    runs = []
-    for _ in range(2):
-        session, provider = make_session(config)
-        play(session, Direction.LEFT, ONE_CELL)
-        play(session, Direction.RIGHT, TWO_CELLS)
-        runs.append((provider.calls, session.snapshot().ghosts))
-    assert runs[0] == runs[1]
+TWO_LEVELS = replace(CONFIG, levels=(LevelConfig(5, 3),) * 2)
+
+
+def maze_seeds(level_seeds: random.Random | None = None) -> list[int]:
+    """Clear the first of two levels and give the maze seeds asked for.
+
+    Args:
+        level_seeds: Source of the seeds after the first level, or None to
+            let the session choose its own.
+
+    Returns:
+        The seed of each of the two levels.
+    """
+    provider = FixedProvider(SealedBoard())
+    session = Session(TWO_LEVELS, provider, level_seeds)
+    play(session, Direction.LEFT, ONE_CELL)
+    play(session, Direction.RIGHT, TWO_CELLS)
+    assert session.snapshot().level == 2
+    return [seed for _, _, seed in provider.calls]
+
+
+def test_the_later_levels_are_different_in_each_game() -> None:
+    """Only the first maze is the same in two games with one config."""
+    first, second = maze_seeds(), maze_seeds()
+    assert first[0] == second[0] == CONFIG.seed
+    assert first[1] != second[1]
+
+
+def test_the_source_of_the_level_seeds_can_be_given() -> None:
+    """With the same source, the seeds are the same."""
+    assert maze_seeds(random.Random(5)) == maze_seeds(random.Random(5))
+
+
+def test_a_seed_of_the_log_is_a_valid_seed_for_the_config() -> None:
+    """Writing it as ``seed`` gives back that maze, not the default one."""
+    for number in range(200):
+        seed = maze_seeds(random.Random(number))[1]
+        assert build_config({"seed": seed}).seed == seed
+
+
+def test_each_level_writes_its_maze_seed_and_size_in_the_log(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The log is enough to build the same maze again."""
+    with caplog.at_level(logging.INFO, logger="pacman"):
+        seeds = maze_seeds()
+    assert f"level 1: maze seed {seeds[0]}, size 5x3" in caplog.messages
+    assert f"level 2: maze seed {seeds[1]}, size 5x3" in caplog.messages
 
 
 class RecordingChaser:

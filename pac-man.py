@@ -30,6 +30,7 @@ def main(argv: list[str]) -> int:
     logging.basicConfig(
         level=logging.WARNING, format="%(levelname)s: %(message)s"
     )
+    logging.getLogger("pacman").setLevel(logging.INFO)
     if len(argv) != 1:
         print(USAGE, file=sys.stderr)
         return 1
