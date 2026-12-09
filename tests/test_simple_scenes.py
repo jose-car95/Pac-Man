@@ -12,7 +12,7 @@ from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 from pacman.config.models import GameConfig
 from pacman.highscore.ranking import Score
 from pacman.maze.provider import MazeGeneratorProvider
-from pacman.ui.backend.renderer import Key
+from pacman.ui.backend.renderer import Image, Key
 from pacman.ui.scenes.error import ERROR_SECONDS, ErrorScene
 from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.menu import MenuScene
@@ -151,6 +151,34 @@ def menu_texts(menu: MenuScene) -> list[str]:
     renderer = RecordingRenderer()
     menu.draw(renderer)
     return renderer.texts
+
+
+class ImageRenderer(RecordingRenderer):
+    """Remembers every image drawn, by the name of its file, and its place."""
+
+    def __init__(self) -> None:
+        """Start with no images."""
+        super().__init__()
+        self.images: list[tuple[str, int, int]] = []
+
+    def load_image(self, path: Path) -> Image:
+        """Give an image that remembers the name of its file."""
+        return Image(path.stem)
+
+    def draw_image(self, image: Image, x: int, y: int) -> None:
+        """Record the image and its place."""
+        self.images.append((str(image), x, y))
+
+
+def test_the_menu_draws_its_background_first() -> None:
+    """The background covers the window, then the box goes on top (#70)."""
+    menu, _, _ = make_menu()
+    renderer = ImageRenderer()
+    menu.draw(renderer)
+    assert renderer.images[0] == ("menu_background", 0, 0)
+    assert [name for name, _, _ in renderer.images[1:]] == (
+        ["menu_box"] * (len(renderer.images) - 1)
+    )
 
 
 def test_the_menu_shows_its_four_options() -> None:
