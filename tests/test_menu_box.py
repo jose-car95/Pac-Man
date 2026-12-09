@@ -116,13 +116,23 @@ def test_the_box_is_centred_in_the_window() -> None:
 
 
 def test_the_lines_are_written_one_under_the_other() -> None:
-    """Same column, top to bottom, in the order they were given."""
+    """Top to bottom, in the order given; the options share one column."""
     lines = draw(PAUSE).lines
     assert [text for text, _, _ in lines] == PAUSE
-    assert len({x for _, x, _ in lines}) == 1
+    assert len({x for _, x, _ in lines[1:]}) == 1
     heights = [y for _, _, y in lines]
     assert heights == sorted(heights)
     assert len(set(heights)) == len(heights)
+
+
+def test_the_title_is_centred_over_the_box() -> None:
+    """The title leaves the same room on its left and on its right (#70)."""
+    renderer = draw(MAIN_MENU)
+    left, _, right, _ = bounds(renderer.tiles)
+    title, x, _ = renderer.lines[0]
+    text = importlib.import_module("pacman.ui.views.text")
+    width = len(title) * text.CHARACTER_WIDTH
+    assert abs((x - left) - (right - (x + width))) <= 1
 
 
 def test_every_line_is_inside_the_box() -> None:
@@ -133,6 +143,15 @@ def test_every_line_is_inside_the_box() -> None:
     for _, x, y in renderer.lines:
         assert left < x < right
         assert top < y and y + text_height <= bottom
+
+
+def test_the_options_are_centred_as_one_block() -> None:
+    """All options start where the longest one is centred in the box."""
+    renderer = draw(MAIN_MENU)
+    left, _, right, _ = bounds(renderer.tiles)
+    text = importlib.import_module("pacman.ui.views.text")
+    expected = text.block_x(MAIN_MENU[1:], left, right - left)
+    assert {x for _, x, _ in renderer.lines[1:]} == {expected}
 
 
 def test_the_text_is_drawn_over_the_tiles() -> None:

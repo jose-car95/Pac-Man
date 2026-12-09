@@ -3,11 +3,13 @@
 import pytest
 from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 
-from pacman.ui.backend.renderer import Key
+from pacman.ui.backend.renderer import Color, Key
+from pacman.ui.layout import WINDOW_HEIGHT
 from pacman.ui.scenes.name_entry import NameEntryScene
+from pacman.ui.views.text import LINE_HEIGHT, MARGIN
 
 HELP = "TYPE YOUR NAME   BACKSPACE: delete   ENTER: save   ESC: skip"
-"""The keys of the screen, shown in the HUD."""
+"""The keys of the screen, shown at the bottom."""
 
 ERROR = "TYPE A NAME FIRST"
 """The line shown when ENTER is pressed without a valid name."""
@@ -63,7 +65,7 @@ def name_line(scene: NameEntryScene) -> str:
 
 
 def test_the_screen_shows_the_help_the_title_the_score_and_a_cursor() -> None:
-    """The keys in the HUD; title, score and an empty name in the box."""
+    """The keys at the bottom; title, score and an empty name in a box."""
     scene, _, _ = make_entry()
     assert texts(scene) == [HELP, "GAME OVER", "SCORE 1230", "_"]
 
@@ -155,3 +157,28 @@ def test_escape_leaves_for_the_menu_without_saving() -> None:
     type_keys(scene, "A", "ESCAPE")
     assert [target.name for target in navigator.targets] == ["menu"]
     assert factory.saved == []
+
+
+class PlacedRenderer(RecordingRenderer):
+    """Remembers where each text was written."""
+
+    def __init__(self) -> None:
+        """Start with no texts."""
+        super().__init__()
+        self.placed: dict[str, tuple[int, int]] = {}
+
+    def draw_text(self, text: str, x: int, y: int, color: Color) -> None:
+        """Record the text and its place."""
+        super().draw_text(text, x, y, color)
+        self.placed[text] = (x, y)
+
+
+def test_the_help_is_at_the_bottom_left() -> None:
+    """The keys go under everything else, on the left margin (#70)."""
+    scene, _, _ = make_entry()
+    renderer = PlacedRenderer()
+    scene.draw(renderer)
+    x, y = renderer.placed.pop(HELP)
+    assert x == MARGIN
+    assert y >= WINDOW_HEIGHT - MARGIN - LINE_HEIGHT
+    assert all(y > other_y for _, other_y in renderer.placed.values())

@@ -1,7 +1,9 @@
 """Tests for the text helper and the simple screens: menu, end, error."""
 
+import importlib
 import json
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -17,7 +19,11 @@ from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
 from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
+from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
 from pacman.ui.views.text import LINE_HEIGHT, MARGIN, draw_lines
+
+TEXT_HEIGHT = 24
+"""Height of a line of text, in pixels (the size of the default font)."""
 
 
 class PlacedRenderer(RecordingRenderer):
@@ -51,6 +57,65 @@ def test_lines_can_start_below_other_text() -> None:
     renderer = PlacedRenderer()
     draw_lines(renderer, ["below"], first_line=1)
     assert renderer.placed == [("below", MARGIN, MARGIN + LINE_HEIGHT)]
+
+
+def load_text() -> ModuleType:
+    """Import the text module inside each test that needs its new names.
+
+    Returns:
+        The ``pacman.ui.views.text`` module.
+    """
+    return importlib.import_module("pacman.ui.views.text")
+
+
+def test_a_centred_text_leaves_the_same_room_on_both_sides() -> None:
+    """Inside a space 400 px wide that starts at 100 (#70)."""
+    text = load_text()
+    x = text.centered_x("HIGHSCORES", 100, 400)
+    width = len("HIGHSCORES") * text.CHARACTER_WIDTH
+    assert abs((x - 100) - (500 - (x + width))) <= 1
+
+
+def test_a_longer_text_starts_further_left() -> None:
+    """More letters, more room taken, so it starts earlier."""
+    text = load_text()
+    long_x = text.centered_x("INSTRUCTIONS", 0, WINDOW_WIDTH)
+    assert long_x < text.centered_x("RULES", 0, WINDOW_WIDTH)
+
+
+def test_a_block_is_centred_by_its_longest_line() -> None:
+    """Every line of a block starts where the longest one is centred."""
+    text = load_text()
+    lines = ["AB", "ABCDEF", "ABC"]
+    expected = text.centered_x("ABCDEF", 100, 400)
+    assert text.block_x(lines, 100, 400) == expected
+
+
+def test_the_help_goes_at_the_bottom_left() -> None:
+    """A help line is on the left margin, just above the bottom edge."""
+    renderer = PlacedRenderer()
+    load_text().draw_help(renderer, "ENTER: continue")
+    [(help_text, x, y)] = renderer.placed
+    assert (help_text, x) == ("ENTER: continue", MARGIN)
+    assert WINDOW_HEIGHT - MARGIN - LINE_HEIGHT <= y
+    assert y + TEXT_HEIGHT <= WINDOW_HEIGHT
+
+
+def test_a_screen_of_text_centres_its_title_and_its_block() -> None:
+    """Title centred alone, the rest as one block, the help at the bottom."""
+    renderer = PlacedRenderer()
+    lines = ["HIGHSCORES", " 1. AB  10", "10. ABCDEFGHIJ  5"]
+    MessageScene(FakeNavigator(), FakeFactory(), lines).draw(renderer)
+    text = load_text()
+    title_x = text.centered_x("HIGHSCORES", 0, WINDOW_WIDTH)
+    body_x = text.block_x(lines[1:], 0, WINDOW_WIDTH)
+    placed = {line: (x, y) for line, x, y in renderer.placed}
+    assert placed["HIGHSCORES"] == (title_x, MARGIN)
+    assert placed[" 1. AB  10"] == (body_x, MARGIN + LINE_HEIGHT)
+    assert placed["10. ABCDEFGHIJ  5"] == (body_x, MARGIN + 2 * LINE_HEIGHT)
+    help_x, help_y = placed["ENTER: continue"]
+    assert help_x == MARGIN
+    assert help_y > MARGIN + 2 * LINE_HEIGHT
 
 
 MENU = [
