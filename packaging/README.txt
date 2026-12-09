@@ -8,7 +8,7 @@ Linux only. No Python install is needed: everything is inside pac-man.
 HOW TO RUN
 ----------
 
-Open a terminal in this folder and type:
+Unzip it in a new folder, open a terminal there and type:
 
     ./pac-man config.json
 

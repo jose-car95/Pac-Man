@@ -46,13 +46,18 @@ test:
 	$(UV) run pytest
 
 # Executable for Linux (D-019), rebuilt from scratch each time. The zip
-# holds the executable, the default config and the in-package instructions.
+# holds the executable, the default config, the in-package instructions and
+# the itch.io manifest, all at its top level, where the itch app looks.
+PACKAGE_FILES := pac-man config.json README.txt .itch.toml
+
 build:
 	rm -rf build dist
 	$(UV) run pyinstaller --clean --noconfirm pac-man.spec
 	mkdir -p $(PACKAGE)
-	cp dist/pac-man config.json packaging/README.txt $(PACKAGE)/
-	cd dist && $(PYTHON) -m zipfile -c pac-man-linux.zip pac-man-linux
+	cp dist/pac-man config.json packaging/README.txt packaging/.itch.toml \
+		$(PACKAGE)/
+	cd $(PACKAGE) && $(PYTHON) -m zipfile -c ../pac-man-linux.zip \
+		$(PACKAGE_FILES)
 
 # Versioned git hooks (.githooks/). Skipped outside a git checkout.
 hooks:
