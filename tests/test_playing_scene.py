@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 import pytest
 from fakes import FakeFactory, FakeNavigator, Marker, RecordingRenderer
 
-from pacman.game.contracts import GameSnapshot
+from pacman.game.contracts import Cheat, GameSnapshot
 from pacman.game.events import GameEvent, GameOver, LevelWon, Victory
 from pacman.maze.board import GridBoard
 from pacman.shared.types import Direction, Position
@@ -25,6 +25,7 @@ class FakeSession:
     pauses: int = 0
     resumes: int = 0
     score: int = 0
+    cheats: list[Cheat] = field(default_factory=list)
 
     def update(self, dt: float, action: Direction | None) -> list[GameEvent]:
         """Record the step and return the next scripted events."""
@@ -38,6 +39,10 @@ class FakeSession:
     def resume(self) -> None:
         """Count the resumes."""
         self.resumes += 1
+
+    def use_cheat(self, cheat: Cheat) -> None:
+        """Remember the tricks that were used."""
+        self.cheats.append(cheat)
 
     def snapshot(self) -> GameSnapshot:
         """Give a small game whose only meaningful value is the score."""

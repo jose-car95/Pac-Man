@@ -12,6 +12,7 @@ from typing import Callable
 import pytest
 
 from pacman.game.contracts import (
+    Cheat,
     GameSession,
     GameSnapshot,
     GhostState,
@@ -79,6 +80,9 @@ class FakeGameSession:
         """Do nothing."""
 
     def resume(self) -> None:
+        """Do nothing."""
+
+    def use_cheat(self, cheat: Cheat) -> None:
         """Do nothing."""
 
     def snapshot(self) -> GameSnapshot:

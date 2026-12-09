@@ -21,6 +21,17 @@ class GhostState(Enum):
     EATEN = "eaten"
 
 
+class Cheat(Enum):
+    """A trick that helps to test the game, for the peer review."""
+
+    INVINCIBLE = "invincible"
+    SKIP_LEVEL = "skip level"
+    FREEZE = "freeze"
+    EXTRA_LIFE = "extra life"
+    FAST = "fast"
+    THROUGH_WALLS = "through walls"
+
+
 class GhostBody(Protocol):
     """What the game needs to know about a ghost."""
 
@@ -80,6 +91,10 @@ class GameSnapshot:
         level: Number of the current level.
         time_left: Seconds left to clear the level.
         paused: True while the game is paused.
+        cheats: The tricks that are on now. Skipping a level and getting
+            a life are done once, so they never stay on.
+        cheated: True once any trick has been used in this game, even if
+            it was turned off later.
     """
 
     board: Board
@@ -94,6 +109,8 @@ class GameSnapshot:
     level: int
     time_left: float
     paused: bool
+    cheats: frozenset[Cheat] = frozenset()
+    cheated: bool = False
 
 
 @dataclass(frozen=True)
@@ -154,6 +171,18 @@ class GameSession(Protocol):
 
     def resume(self) -> None:
         """Continue a paused game."""
+        ...
+
+    def use_cheat(self, cheat: Cheat) -> None:
+        """Use a trick of the cheat mode.
+
+        The tricks that stay on are turned on, or off if they were on. The
+        others happen once: a level is skipped on the next update, and a
+        life is given at once. After the game has ended, nothing happens.
+
+        Args:
+            cheat: The trick to use.
+        """
         ...
 
     def snapshot(self) -> GameSnapshot:

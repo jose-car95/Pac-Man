@@ -15,7 +15,7 @@ from pacman.game.ghosts import (
     TOP_SPEED_LEVEL,
     Ghost,
 )
-from pacman.game.session import MAX_DT, PLAYER_SPEED
+from pacman.game.session import FAST_FACTOR, MAX_DT, PLAYER_SPEED
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
 from pacman.maze.provider import MazeGeneratorProvider
@@ -372,6 +372,6 @@ def test_a_ghost_keeps_the_speed_of_its_level_after_being_edible() -> None:
 
 
 def test_two_entities_cannot_cross_between_two_checks() -> None:
-    """Even the fastest ghost cannot jump over a collision in one step."""
-    closing = (PLAYER_SPEED + TOP_CHASE_SPEED) * MAX_DT
+    """The fastest ghost and player cannot jump over a collision."""
+    closing = (PLAYER_SPEED * FAST_FACTOR + TOP_CHASE_SPEED) * MAX_DT
     assert closing < 2 * COLLISION_RADIUS

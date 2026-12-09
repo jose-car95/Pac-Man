@@ -8,7 +8,7 @@ import pytest
 
 from pacman.config.models import GameConfig, LevelConfig
 from pacman.config.validator import build_config
-from pacman.game.contracts import ChaseContext, GameSession, GhostState
+from pacman.game.contracts import ChaseContext, Cheat, GameSession, GhostState
 from pacman.game.events import (
     GameEvent,
     GameOver,
@@ -20,7 +20,7 @@ from pacman.game.events import (
     Victory,
 )
 from pacman.game.ghosts import FIRST_CHASE_SPEED
-from pacman.game.session import MAX_DT, PLAYER_SPEED, Session
+from pacman.game.session import FAST_FACTOR, MAX_DT, PLAYER_SPEED, Session
 from pacman.maze.board import GridBoard
 from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
@@ -69,6 +69,9 @@ SEALED_START = Position(1, 2)
 # A 1x7 corridor: the ghosts start at the two ends and walk into the player.
 CORRIDOR = [[13, 5, 5, 5, 5, 5, 7]]
 CORRIDOR_START = Position(0, 3)
+
+# A 3x3 maze with a wall between its start cell (1, 1) and (1, 0).
+WALLED = [[9, 1, 3], [10, 8, 2], [12, 4, 6]]
 
 CONFIG = GameConfig(levels=(LevelConfig(5, 3),))
 STEP = 0.05
@@ -451,3 +454,195 @@ def test_the_ghosts_of_a_later_level_are_faster() -> None:
     second = {ghost._chase_speed for ghost in session._ghosts}
     assert len(first) == len(second) == 1
     assert second.pop() > first.pop()
+
+
+def test_a_new_game_has_no_cheats() -> None:
+    """Nothing is on, and the game is not cheated."""
+    snapshot = make_session()[0].snapshot()
+    assert snapshot.cheats == frozenset()
+    assert not snapshot.cheated
+
+
+@pytest.mark.parametrize(
+    "cheat", [Cheat.INVINCIBLE, Cheat.FREEZE, Cheat.FAST]
+)
+def test_using_a_cheat_twice_turns_it_on_and_off(cheat: Cheat) -> None:
+    """The game stays cheated, even after the trick is off."""
+    session = make_session()[0]
+    session.use_cheat(cheat)
+    assert session.snapshot().cheats == {cheat}
+    session.use_cheat(cheat)
+    assert session.snapshot().cheats == frozenset()
+    assert session.snapshot().cheated
+
+
+def test_the_tricks_that_happen_once_never_stay_on() -> None:
+    """Skipping a level and a life are not shown as active cheats."""
+    session = make_session()[0]
+    session.use_cheat(Cheat.EXTRA_LIFE)
+    session.use_cheat(Cheat.SKIP_LEVEL)
+    snapshot = session.snapshot()
+    assert snapshot.cheats == frozenset()
+    assert snapshot.cheated
+
+
+def test_invincible_the_ghosts_do_not_take_a_life() -> None:
+    """A ghost that reaches the player does nothing."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    session.use_cheat(Cheat.INVINCIBLE)
+    assert play(session, None, GHOST_ARRIVAL) == []
+    assert session.snapshot().lives == 3
+
+
+def test_without_invincibility_the_ghosts_take_a_life_again() -> None:
+    """Turning the trick off makes the ghosts dangerous again."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    session.use_cheat(Cheat.INVINCIBLE)
+    session.use_cheat(Cheat.INVINCIBLE)
+    assert LifeLost(2) in play(session, None, GHOST_ARRIVAL)
+
+
+def test_invincible_the_player_still_eats_the_edible_ghosts() -> None:
+    """The trick only protects against the ghosts that are not edible."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    session.use_cheat(Cheat.INVINCIBLE)
+    frighten(session)
+    events = play(session, Direction.LEFT, 0.5)
+    assert any(isinstance(event, GhostEaten) for event in events)
+
+
+def test_frozen_ghosts_do_not_move() -> None:
+    """They stay where they were, and the player is safe from afar."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    before = session.snapshot().ghosts
+    session.use_cheat(Cheat.FREEZE)
+    assert play(session, None, GHOST_ARRIVAL) == []
+    assert session.snapshot().ghosts == before
+
+
+def test_ghosts_move_again_when_the_freeze_is_off() -> None:
+    """The ghosts go on from where they stopped."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    before = session.snapshot().ghosts
+    session.use_cheat(Cheat.FREEZE)
+    play(session, None, 0.5)
+    session.use_cheat(Cheat.FREEZE)
+    play(session, None, 0.5)
+    assert session.snapshot().ghosts != before
+
+
+def test_a_frozen_ghost_can_still_hit_the_player() -> None:
+    """Frozen is not harmless: touching one still costs a life."""
+    session = make_session(CONFIG, GridBoard(CORRIDOR))[0]
+    session.use_cheat(Cheat.FREEZE)
+    events = play(session, Direction.LEFT, 2.0)
+    assert LifeLost(2) in events
+
+
+def test_fast_the_player_moves_faster() -> None:
+    """The step is FAST_FACTOR times longer."""
+    session = make_session()[0]
+    session.use_cheat(Cheat.FAST)
+    play(session, Direction.LEFT, 0.05)
+    progress = session.snapshot().player_progress
+    assert progress == pytest.approx(0.05 * PLAYER_SPEED * FAST_FACTOR)
+
+
+def test_the_player_is_fast_again_on_the_next_level() -> None:
+    """A new level builds a new player: it keeps the trick."""
+    session = make_session(TWO_LEVELS)[0]
+    session.use_cheat(Cheat.FAST)
+    play(session, Direction.LEFT, ONE_CELL)
+    play(session, Direction.RIGHT, TWO_CELLS)
+    assert session.snapshot().level == 2
+    play(session, Direction.LEFT, 0.05)
+    progress = session.snapshot().player_progress
+    assert progress == pytest.approx(0.05 * PLAYER_SPEED * FAST_FACTOR)
+
+
+def test_an_extra_life_is_given_at_once() -> None:
+    """The lives go up by one."""
+    session = make_session()[0]
+    session.use_cheat(Cheat.EXTRA_LIFE)
+    assert session.snapshot().lives == CONFIG.lives + 1
+    session.use_cheat(Cheat.EXTRA_LIFE)
+    assert session.snapshot().lives == CONFIG.lives + 2
+
+
+def test_skipping_a_level_wins_it_on_the_next_update() -> None:
+    """The next level starts, and the pacgums of the old one do not count."""
+    session = make_session(TWO_LEVELS)[0]
+    session.use_cheat(Cheat.SKIP_LEVEL)
+    assert session.update(STEP, None) == [LevelWon(1)]
+    snapshot = session.snapshot()
+    assert snapshot.level == 2
+    assert snapshot.score == 0
+    assert len(snapshot.pacgums) == 2
+
+
+def test_skipping_the_last_level_is_victory() -> None:
+    """The game ends as if the last level had been cleared."""
+    session = make_session()[0]
+    session.use_cheat(Cheat.SKIP_LEVEL)
+    assert session.update(STEP, None) == [LevelWon(1), Victory()]
+    assert session.update(STEP, None) == []
+
+
+def test_a_level_is_skipped_only_once() -> None:
+    """The next update plays normally."""
+    session = make_session(TWO_LEVELS)[0]
+    session.use_cheat(Cheat.SKIP_LEVEL)
+    session.update(STEP, None)
+    assert session.update(STEP, None) == []
+    assert session.snapshot().level == 2
+
+
+def test_the_cheats_do_nothing_after_the_game_ended() -> None:
+    """A finished game cannot be changed."""
+    config = replace(CONFIG, lives=1)
+    session = make_session(config, GridBoard(CORRIDOR))[0]
+    play(session, None, GHOST_ARRIVAL)
+    session.use_cheat(Cheat.EXTRA_LIFE)
+    snapshot = session.snapshot()
+    assert snapshot.lives == 0
+    assert not snapshot.cheated
+
+
+def walled_session() -> Session:
+    """Build a session on a maze with a wall left of the start cell.
+
+    The ghosts are frozen, so they cannot reach the player.
+
+    Returns:
+        The session, with the freeze cheat on.
+    """
+    config = replace(CONFIG, levels=(LevelConfig(3, 3),))
+    session = make_session(config, GridBoard(WALLED))[0]
+    session.use_cheat(Cheat.FREEZE)
+    return session
+
+
+def test_a_wall_stops_the_player() -> None:
+    """Without the cheat the player cannot go left from the start."""
+    session = walled_session()
+    play(session, Direction.LEFT, ONE_CELL)
+    assert session.snapshot().player == Position(1, 1)
+
+
+def test_through_walls_the_player_crosses_the_wall() -> None:
+    """With the cheat the player reaches the cell behind the wall."""
+    session = walled_session()
+    session.use_cheat(Cheat.THROUGH_WALLS)
+    assert Cheat.THROUGH_WALLS in session.snapshot().cheats
+    play(session, Direction.LEFT, ONE_CELL)
+    assert session.snapshot().player == Position(1, 0)
+
+
+def test_the_player_goes_through_walls_again_on_the_next_level() -> None:
+    """A new level builds a new player: it keeps the trick."""
+    session = make_session(TWO_LEVELS)[0]
+    session.use_cheat(Cheat.THROUGH_WALLS)
+    session.use_cheat(Cheat.SKIP_LEVEL)
+    session.update(STEP, None)
+    assert session.snapshot().level == 2
+    assert session._player.through_walls

@@ -25,6 +25,9 @@ class GridMover:
 
     Attributes:
         speed: Cells that the entity crosses in one second.
+        through_walls: When True the walls are ignored: the entity can go
+            from a cell to any walkable cell next to it. It still cannot
+            leave the maze or enter the closed cells of the "42".
     """
 
     def __init__(self, board: Board, start: Position, speed: float) -> None:
@@ -44,6 +47,7 @@ class GridMover:
         if start not in board.walkable_cells():
             raise ValueError(f"start {start} is not a walkable cell")
         self.speed = speed
+        self.through_walls = False
         self._board = board
         self._cell = start
         self._direction: Direction | None = None
@@ -132,6 +136,21 @@ class GridMover:
             self._decide(heading)
         return reached
 
+    def _can_go(self, cell: Position, direction: Direction) -> bool:
+        """Tell whether the entity can step from a cell in a direction.
+
+        Args:
+            cell: The cell to leave.
+            direction: Where to go.
+
+        Returns:
+            True if the step is allowed. With ``through_walls`` the walls
+            are ignored, but the next cell must still be a walkable one.
+        """
+        if self.through_walls:
+            return cell.moved(direction) in self._board.walkable_cells()
+        return self._board.can_move(cell, direction)
+
     def _decide(self, heading: Direction | None) -> None:
         """Choose where to go from the centre of a cell.
 
@@ -144,12 +163,10 @@ class GridMover:
                 stopped.
         """
         queued = self._queued
-        if queued is not None and self._board.can_move(self._cell, queued):
+        if queued is not None and self._can_go(self._cell, queued):
             self._direction = queued
             self._queued = None
-        elif heading is not None and self._board.can_move(
-            self._cell, heading
-        ):
+        elif heading is not None and self._can_go(self._cell, heading):
             self._direction = heading
         else:
             self._direction = None
@@ -169,7 +186,7 @@ class GridMover:
         else:
             origin = self._cell.moved(heading)
             progress = 1.0 - self._progress
-        if self._board.can_move(origin, self._queued):
+        if self._can_go(origin, self._queued):
             self._cell = origin
             self._direction = self._queued
             self._progress = progress
