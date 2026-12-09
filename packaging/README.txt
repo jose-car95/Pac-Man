@@ -29,6 +29,7 @@ Main menu      Up/Down or W/S    select an option
                ESC               quit
 Game           Arrows or WASD    move Pac-Man
                ESC               pause
+               1 2 3 4 5 6       cheats (see CHEAT MODE below)
 Pause          Up/Down or W/S    Resume or Main menu
                ENTER             choose it
                ESC               resume
@@ -39,6 +40,23 @@ Victory        SPACE
                ESC               back to the menu without saving
 Highscores /   ENTER             back to the menu
 Instructions
+
+
+CHEAT MODE
+----------
+
+For testing the game. The keys work during a game:
+
+    1  invincible: ghosts cannot take a life (press again to turn it off)
+    2  skip level: clears the level at once
+    3  freeze: ghosts do not move (press again to turn it off)
+    4  extra life: one more life each time
+    5  fast: the player moves faster (press again to turn it off)
+    6  through walls: the player ignores the walls (press again to turn
+       it off)
+
+The top of the window shows the cheats that are on. A game that used any
+cheat is not saved in the highscores, but its end screen is shown.
 
 
 GOAL

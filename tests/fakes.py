@@ -138,9 +138,9 @@ class FakeFactory:
         self.built.append("new game")
         return Marker("new game")
 
-    def finished(self, text: str, score: int) -> Any:
+    def finished(self, text: str, score: int, cheated: bool) -> Any:
         """Return a marker with the title and the score of the end screen."""
-        name = f"{text} {score}"
+        name = f"{text} {score}" + (" cheated" if cheated else "")
         self.built.append(name)
         return Marker(name)
 

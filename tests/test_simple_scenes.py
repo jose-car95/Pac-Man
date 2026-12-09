@@ -185,7 +185,8 @@ def test_the_factory_builds_each_screen() -> None:
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
-    assert isinstance(factory.finished("VICTORY", 5400), NameEntryScene)
+    screen = factory.finished("VICTORY", 5400, False)
+    assert isinstance(screen, NameEntryScene)
 
 
 def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
@@ -194,8 +195,24 @@ def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
         GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
     renderer = RecordingRenderer()
-    factory.finished("GAME OVER", 1230).draw(renderer)
+    factory.finished("GAME OVER", 1230, False).draw(renderer)
     assert renderer.texts[1:3] == ["GAME OVER", "SCORE 1230"]
+
+
+def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name() -> None:
+    """The title, the score and a note: nothing is typed or saved."""
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+    )
+    screen = factory.finished("VICTORY", 0, True)
+    assert isinstance(screen, MessageScene)
+    renderer = RecordingRenderer()
+    screen.draw(renderer)
+    assert renderer.texts[:3] == [
+        "VICTORY",
+        "SCORE 0",
+        "CHEATS USED: THE SCORE IS NOT SAVED",
+    ]
 
 
 def test_the_highscores_screen_lists_the_loaded_scores() -> None:

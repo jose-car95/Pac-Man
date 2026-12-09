@@ -1,5 +1,6 @@
 """Central key declaration for all scene actions."""
 
+from pacman.game.contracts import Cheat
 from pacman.shared.types import Direction
 from pacman.ui.backend.renderer import LETTERS_AND_DIGITS, Key
 
@@ -14,6 +15,16 @@ DIRECTIONS: dict[Key, Direction] = {
     Key.D: Direction.RIGHT
 }
 """The arrow and WASD keys and the direction each one asks for."""
+
+CHEAT_KEYS: dict[Key, Cheat] = {
+    Key.N1: Cheat.INVINCIBLE,
+    Key.N2: Cheat.SKIP_LEVEL,
+    Key.N3: Cheat.FREEZE,
+    Key.N4: Cheat.EXTRA_LIFE,
+    Key.N5: Cheat.FAST,
+    Key.N6: Cheat.THROUGH_WALLS
+}
+"""In a game, the number keys and the cheat each one uses."""
 
 PAUSE_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
 """Keys that open the pause screen during a game."""

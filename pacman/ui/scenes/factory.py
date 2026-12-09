@@ -23,6 +23,10 @@ from pacman.ui.views.instructions import instruction_lines
 from pacman.ui.views.sprites import SpriteSheet
 
 
+CHEATED_NOTE = "CHEATS USED: THE SCORE IS NOT SAVED"
+"""Shown on the end screen of a game that used cheats."""
+
+
 class GameSceneFactory:
     """Builds the screens of this game, all sharing the same navigator."""
 
@@ -65,16 +69,24 @@ class GameSceneFactory:
         view = GameView(self._sprites)
         return PlayingScene(self._navigator, self, session, view)
 
-    def finished(self, text: str, score: int) -> Scene:
+    def finished(self, text: str, score: int, cheated: bool) -> Scene:
         """Return the screen shown when a game ends.
+
+        A game that used cheats does not go in the highscores, so it does
+        not ask for a name.
 
         Args:
             text: The title of the screen, such as "GAME OVER".
             score: The final points of the game.
+            cheated: True if the game used any cheat.
 
         Returns:
-            The end screen, where the player types a name for the score.
+            The end screen. It lets the player type a name for the score,
+            or says that the score is not saved when there were cheats.
         """
+        if cheated:
+            lines = [text, f"SCORE {score}", CHEATED_NOTE]
+            return MessageScene(self._navigator, self, lines)
         return NameEntryScene(self._navigator, self, text, score)
 
     def highscores(self) -> Scene:
