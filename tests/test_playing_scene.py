@@ -7,7 +7,8 @@ from fakes import FakeFactory, FakeNavigator, Marker, RecordingRenderer
 
 from pacman.game.contracts import GameSnapshot
 from pacman.game.events import GameEvent, GameOver, LevelWon, Victory
-from pacman.shared.types import Direction
+from pacman.maze.board import GridBoard
+from pacman.shared.types import Direction, Position
 from pacman.ui.backend.renderer import Key
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
@@ -23,6 +24,7 @@ class FakeSession:
     updates: list[tuple[float, Direction | None]] = field(default_factory=list)
     pauses: int = 0
     resumes: int = 0
+    score: int = 0
 
     def update(self, dt: float, action: Direction | None) -> list[GameEvent]:
         """Record the step and return the next scripted events."""
@@ -38,8 +40,21 @@ class FakeSession:
         self.resumes += 1
 
     def snapshot(self) -> GameSnapshot:
-        """Not used: these tests do not draw."""
-        raise AssertionError("not used by these tests")
+        """Give a small game whose only meaningful value is the score."""
+        return GameSnapshot(
+            board=GridBoard([[9, 1, 3], [8, 0, 2], [12, 4, 6]]),
+            player=Position(1, 1),
+            player_direction=None,
+            player_progress=0.0,
+            ghosts=(),
+            pacgums=frozenset(),
+            super_pacgums=frozenset(),
+            score=self.score,
+            lives=0,
+            level=1,
+            time_left=0.0,
+            paused=False,
+        )
 
 
 def make_scene(
@@ -102,20 +117,20 @@ def test_escape_opens_the_pause_screen_which_pauses_the_session() -> None:
     assert session.pauses == 1
 
 
-def test_game_over_leads_to_the_end_screen() -> None:
-    """The end of the game asks for the game over screen."""
-    session = FakeSession(script=[[GameOver()]])
+def test_game_over_leads_to_the_end_screen_with_the_score() -> None:
+    """The end of the game asks for the game over screen and its score."""
+    session = FakeSession(script=[[GameOver()]], score=1230)
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
-    assert navigator.targets[0].name == "GAME OVER"
+    assert navigator.targets[0].name == "GAME OVER 1230"
 
 
-def test_victory_leads_to_the_victory_screen() -> None:
-    """Clearing the last level asks for the victory screen."""
-    session = FakeSession(script=[[LevelWon(1), Victory()]])
+def test_victory_leads_to_the_victory_screen_with_the_score() -> None:
+    """Clearing the last level asks for the victory screen and its score."""
+    session = FakeSession(script=[[LevelWon(1), Victory()]], score=5400)
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
-    assert navigator.targets[0].name == "VICTORY"
+    assert navigator.targets[0].name == "VICTORY 5400"
 
 
 def test_a_cleared_level_keeps_playing() -> None:

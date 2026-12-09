@@ -64,16 +64,26 @@ class SceneFactory(Protocol):
         """Return the playing screen of a new game."""
         ...
 
-    def finished(self, text: str) -> Scene:
+    def finished(self, text: str, score: int) -> Scene:
         """Return the screen shown when a game ends.
 
         Args:
             text: The title of the screen, such as "GAME OVER".
+            score: The final points of the game.
         """
         ...
 
     def highscores(self) -> Scene:
         """Return the screen that lists the best scores."""
+        ...
+
+    def save_score(self, name: str, points: int) -> Scene:
+        """Add a score to the best scores, save them and return their list.
+
+        Args:
+            name: The valid name the player typed.
+            points: The final points of the game.
+        """
         ...
 
     def instructions(self) -> Scene:

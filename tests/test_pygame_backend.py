@@ -1,6 +1,7 @@
 """Tests for the pygame adapter, run with a dummy video driver."""
 
 import os
+import string
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -112,12 +113,12 @@ def test_drawing_before_opening_the_window_is_a_clear_error() -> None:
 
 
 def test_key_presses_reach_the_callback(renderer: PygameRenderer) -> None:
-    """A key press event is delivered as the matching Key."""
+    """A known key arrives as its Key; an unknown one (F1) is dropped."""
     received: list[Key] = []
     renderer.on_key_down(received.append)
     renderer.on_frame(lambda dt: renderer.stop())
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_LEFT))
-    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_q))
+    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1))
     renderer.run()
     assert received == [Key.LEFT]
 
@@ -133,6 +134,29 @@ def test_wasd_presses_reach_the_callback_as_letters(
         pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=code))
     renderer.run()
     assert received == [Key["W"], Key["A"], Key["S"], Key["D"]]
+
+
+def test_letters_digits_and_space_reach_the_callback(
+    renderer: PygameRenderer,
+) -> None:
+    """The name entry needs every letter, every digit and the space."""
+    received: list[Key] = []
+    renderer.on_key_down(received.append)
+    renderer.on_frame(lambda dt: renderer.stop())
+    codes = (pygame.K_b, pygame.K_z, pygame.K_0, pygame.K_7, pygame.K_SPACE)
+    for code in codes:
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=code))
+    renderer.run()
+    assert received == [
+        Key["B"], Key["Z"], Key["N0"], Key["N7"], Key["SPACE"]
+    ]
+
+
+def test_every_letter_and_digit_is_a_key() -> None:
+    """A to Z, N0 to N9 and SPACE exist, each one a different key."""
+    names = [*string.ascii_uppercase, *(f"N{d}" for d in string.digits)]
+    keys = {Key[name] for name in [*names, "SPACE"]}
+    assert len(keys) == 37
 
 
 def test_letters_are_their_own_keys_not_aliases_of_the_arrows() -> None:

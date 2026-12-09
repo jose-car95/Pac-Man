@@ -7,7 +7,6 @@ from pacman.highscore.ranking import (
     Score,
     add_score,
     is_valid_name,
-    qualifies,
 )
 
 
@@ -72,24 +71,6 @@ def test_the_same_name_can_be_in_the_table_twice() -> None:
     """Each game is one row: a player can hold several places."""
     result = add_score([Score("ABEL", 300)], Score("ABEL", 200))
     assert result == [Score("ABEL", 300), Score("ABEL", 200)]
-
-
-@pytest.mark.parametrize(
-    ("table", "points", "expected"),
-    [
-        ([], 0, True),
-        (full_table(), 40, False),
-        (full_table(), 50, False),
-        (full_table(), 60, True),
-    ],
-)
-def test_qualifies_tells_if_a_score_would_enter(
-    table: list[Score], points: int, expected: bool
-) -> None:
-    """The answer matches what ``add_score`` would do with those points."""
-    new = Score("NEW", points)
-    assert qualifies(table, points) is expected
-    assert (new in add_score(table, new)) is expected
 
 
 @pytest.mark.parametrize(

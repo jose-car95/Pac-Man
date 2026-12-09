@@ -5,14 +5,17 @@ the concrete game session.
 """
 
 from collections.abc import Sequence
+from pathlib import Path
 
 from pacman.config.models import GameConfig
 from pacman.game.session import Session
-from pacman.highscore.ranking import Score
+from pacman.highscore.ranking import Score, add_score
+from pacman.highscore.store import save_scores
 from pacman.maze.contracts import MazeProvider
 from pacman.ui.scenes.contracts import Navigator, Scene
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
+from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.highscores import highscore_lines
@@ -62,22 +65,23 @@ class GameSceneFactory:
         view = GameView(self._sprites)
         return PlayingScene(self._navigator, self, session, view)
 
-    def finished(self, text: str) -> Scene:
+    def finished(self, text: str, score: int) -> Scene:
         """Return the screen shown when a game ends.
 
         Args:
             text: The title of the screen, such as "GAME OVER".
+            score: The final points of the game.
 
         Returns:
-            The end screen, which goes on to the menu.
+            The end screen, where the player types a name for the score.
         """
-        return MessageScene(self._navigator, self, [text])
+        return NameEntryScene(self._navigator, self, text, score)
 
     def highscores(self) -> Scene:
         """Build the screen of the best scores.
 
-        It lists the table loaded at the start, or says that there are no
-        scores yet.
+        It lists the table loaded at the start, with the scores saved since
+        then, or says that there are no scores yet.
 
         Returns:
             The highscores screen, which goes back to the menu.
@@ -85,6 +89,23 @@ class GameSceneFactory:
         return MessageScene(
             self._navigator, self, highscore_lines(self._scores)
         )
+
+    def save_score(self, name: str, points: int) -> Scene:
+        """Add a score to the best scores, save them and return their list.
+
+        A score that is not good enough for the table leaves it as it was.
+        If the file cannot be written, the table still changes for this run.
+
+        Args:
+            name: The valid name the player typed.
+            points: The final points of the game.
+
+        Returns:
+            The highscores screen, with the new table.
+        """
+        self._scores = add_score(self._scores, Score(name, points))
+        save_scores(Path(self._config.highscore_filename), self._scores)
+        return self.highscores()
 
     def instructions(self) -> Scene:
         """Build the screen that explains the controls and the rules.

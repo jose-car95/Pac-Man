@@ -13,7 +13,7 @@ from typing import cast
 import pygame
 
 from pacman.ui.backend.errors import BackendError
-from pacman.ui.backend.renderer import Color, Image, Key
+from pacman.ui.backend.renderer import LETTERS_AND_DIGITS, Color, Image, Key
 
 FRAME_RATE = 60
 """Frames per second that the loop aims at."""
@@ -30,12 +30,15 @@ KEY_CODES: dict[int, Key] = {
     pygame.K_KP_ENTER: Key.ENTER,
     pygame.K_ESCAPE: Key.ESCAPE,
     pygame.K_BACKSPACE: Key.BACKSPACE,
-    pygame.K_w: Key.W,
-    pygame.K_s: Key.S,
-    pygame.K_a: Key.A,
-    pygame.K_d: Key.D
-}
-"""The keys the game uses, by their pygame code."""
+    ord(" "): Key.SPACE,
+} | {ord(character): Key(character) for character in LETTERS_AND_DIGITS}
+"""The keys the game uses, by their pygame code.
+
+The code of a letter, a digit or the space is its ASCII code, in pygame
+(``pygame.K_a == ord("a")``) and in the X11 keysyms that MLX reports. So
+those keys are found with ``ord``, and ``Key(character)`` gives the key
+whose value is that character.
+"""
 
 
 class PygameRenderer:

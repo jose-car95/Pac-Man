@@ -62,22 +62,6 @@ def add_score(scores: Sequence[Score], new: Score) -> list[Score]:
     return table[:MAX_SCORES]
 
 
-def qualifies(scores: Sequence[Score], points: int) -> bool:
-    """Tell if a score would get into the table.
-
-    Args:
-        scores: The current table, best first.
-        points: The final score of a game.
-
-    Returns:
-        True if ``add_score`` would keep it: there is room left, or it
-        beats the worst score. A tie with the worst one is not enough.
-    """
-    if len(scores) < MAX_SCORES:
-        return True
-    return points > scores[-1].points
-
-
 def is_valid_name(name: str) -> bool:
     """Check a player name against the rules of the subject.
 

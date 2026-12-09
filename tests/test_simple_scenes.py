@@ -1,5 +1,9 @@
 """Tests for the text helper and the simple screens: menu, end, error."""
 
+import json
+from pathlib import Path
+from typing import Any
+
 import pytest
 from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 
@@ -11,6 +15,7 @@ from pacman.ui.scenes.error import ERROR_SECONDS, ErrorScene
 from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
+from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.text import LINE_HEIGHT, MARGIN, draw_lines
 
@@ -180,7 +185,17 @@ def test_the_factory_builds_each_screen() -> None:
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
-    assert isinstance(factory.finished("VICTORY"), MessageScene)
+    assert isinstance(factory.finished("VICTORY", 5400), NameEntryScene)
+
+
+def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
+    """GAME OVER or VICTORY, then the points the player made."""
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+    )
+    renderer = RecordingRenderer()
+    factory.finished("GAME OVER", 1230).draw(renderer)
+    assert renderer.texts[1:3] == ["GAME OVER", "SCORE 1230"]
 
 
 def test_the_highscores_screen_lists_the_loaded_scores() -> None:
@@ -220,3 +235,72 @@ def test_the_instructions_screen_shows_the_controls_and_the_rules() -> None:
     assert renderer.texts[0] == "INSTRUCTIONS"
     assert "A ghost catches you: you lose a life (7 lives)." in renderer.texts
     assert renderer.texts[-1] == "ENTER: continue"
+
+
+def saved_file(folder: Path) -> Any:
+    """Read the highscore file that the game wrote.
+
+    Args:
+        folder: The folder the game was run from.
+
+    Returns:
+        The JSON content of ``highscores.json``.
+    """
+    text = (folder / "highscores.json").read_text(encoding="utf-8")
+    return json.loads(text)
+
+
+def test_saving_a_score_writes_the_file_and_shows_the_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The new score goes to its place, in the file and on the screen."""
+    monkeypatch.chdir(tmp_path)
+    factory = GameSceneFactory(
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        [Score("ANA", 300)],
+    )
+    screen = factory.save_score("ABEL", 1230)
+    renderer = RecordingRenderer()
+    screen.draw(renderer)
+    assert renderer.texts == [
+        "HIGHSCORES",
+        " 1. ABEL  1230",
+        " 2. ANA  300",
+        "ENTER: continue",
+    ]
+    assert saved_file(tmp_path) == [
+        {"name": "ABEL", "points": 1230},
+        {"name": "ANA", "points": 300},
+    ]
+
+
+def test_a_saved_score_is_in_the_list_of_the_menu_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The table in memory changes, not only the file."""
+    monkeypatch.chdir(tmp_path)
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+    )
+    factory.save_score("ABEL", 1230)
+    renderer = RecordingRenderer()
+    factory.highscores().draw(renderer)
+    assert " 1. ABEL  1230" in renderer.texts
+
+
+def test_a_score_below_a_full_table_does_not_enter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The list and the file stay as they were."""
+    monkeypatch.chdir(tmp_path)
+    full = [Score(f"P{place}", 1000 - place) for place in range(10)]
+    factory = GameSceneFactory(
+        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), full
+    )
+    factory.save_score("ABEL", 5)
+    renderer = RecordingRenderer()
+    factory.highscores().draw(renderer)
+    assert not any("ABEL" in text for text in renderer.texts)
+    assert len(saved_file(tmp_path)) == 10
