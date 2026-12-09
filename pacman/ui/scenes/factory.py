@@ -13,6 +13,7 @@ from pacman.maze.contracts import MazeProvider
 from pacman.ui.scenes.contracts import Navigator, Scene
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
+from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.highscores import highscore_lines
@@ -70,11 +71,9 @@ class GameSceneFactory:
             score: The final points of the game.
 
         Returns:
-            The end screen, with the title and the score, which goes on to
-            the menu.
+            The end screen, where the player types a name for the score.
         """
-        lines = [text, f"SCORE {score}"]
-        return MessageScene(self._navigator, self, lines)
+        return NameEntryScene(self._navigator, self, text, score)
 
     def highscores(self) -> Scene:
         """Build the screen of the best scores.

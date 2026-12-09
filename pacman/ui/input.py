@@ -1,7 +1,7 @@
 """Central key declaration for all scene actions."""
 
 from pacman.shared.types import Direction
-from pacman.ui.backend.renderer import Key
+from pacman.ui.backend.renderer import LETTERS_AND_DIGITS, Key
 
 DIRECTIONS: dict[Key, Direction] = {
     Key.UP: Direction.UP,
@@ -35,3 +35,17 @@ MENU_DOWN_KEYS: frozenset[Key] = frozenset({Key.DOWN, Key.S})
 
 CHOOSE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """In a menu, choose the selected option."""
+
+NAME_CHARACTERS_BY_KEY: dict[Key, str] = {
+    Key(character): character.upper() for character in LETTERS_AND_DIGITS
+} | {Key.SPACE: " "}
+"""In the name entry, the character each key writes: letters in capitals."""
+
+NAME_DELETE_KEYS: frozenset[Key] = frozenset({Key.BACKSPACE})
+"""In the name entry, delete the last character."""
+
+SAVE_NAME_KEYS: frozenset[Key] = frozenset({Key.ENTER})
+"""In the name entry, save the name if it is valid."""
+
+SKIP_NAME_KEYS: frozenset[Key] = frozenset({Key.ESCAPE})
+"""In the name entry, leave for the menu without saving."""

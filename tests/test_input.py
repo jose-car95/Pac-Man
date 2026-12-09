@@ -2,6 +2,7 @@
 
 import ast
 import importlib
+import string
 from pathlib import Path
 from types import ModuleType
 
@@ -21,6 +22,9 @@ KEY_SETS = (
     "CHOOSE_KEYS",
     "QUIT_KEYS",
     "CONTINUE_KEYS",
+    "NAME_DELETE_KEYS",
+    "SAVE_NAME_KEYS",
+    "SKIP_NAME_KEYS",
 )
 """The names of the key sets that ``pacman.ui.input`` must define."""
 
@@ -71,6 +75,18 @@ def test_directions_live_in_the_input_module() -> None:
         Key.A: Direction.LEFT,
         Key.D: Direction.RIGHT,
     }
+
+
+def test_each_name_character_has_its_key() -> None:
+    """26 letters, 10 digits and the space; letters come in capitals."""
+    characters = load_input().NAME_CHARACTERS_BY_KEY
+    assert sorted(characters.values()) == sorted(
+        string.ascii_uppercase + string.digits + " "
+    )
+    assert characters[Key["B"]] == "B"
+    assert characters[Key["W"]] == "W"
+    assert characters[Key["N7"]] == "7"
+    assert characters[Key["SPACE"]] == " "
 
 
 @pytest.mark.parametrize("name", KEY_SETS)

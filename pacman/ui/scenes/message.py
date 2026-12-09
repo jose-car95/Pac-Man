@@ -1,7 +1,6 @@
 """A screen of text that goes back to the menu on ENTER.
 
-It shows the end of a game, the highscores and the instructions. The name
-entry at the end of a game comes with #23.
+It shows the highscores and the instructions.
 """
 
 from collections.abc import Sequence
@@ -13,7 +12,7 @@ from pacman.ui.input import CONTINUE_KEYS
 
 
 class MessageScene:
-    """Shows some lines, such as "GAME OVER", and goes to the menu on ENTER."""
+    """Shows some lines, such as a list of scores, and goes back on ENTER."""
 
     def __init__(
         self, navigator: Navigator, factory: SceneFactory, lines: Sequence[str]

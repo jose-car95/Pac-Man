@@ -6,7 +6,8 @@ Renderer. This module must not import pygame or mlx: only the adapters
 adapter with the same methods.
 """
 
-from enum import Enum
+import string
+from enum import Enum, unique
 from pathlib import Path
 from typing import Callable, NewType, Protocol
 
@@ -17,8 +18,17 @@ Image = NewType("Image", object)
 """An image loaded by the backend. Only the backend knows what is inside."""
 
 
+@unique
 class Key(Enum):
-    """A keyboard key the game cares about."""
+    """A keyboard key the game cares about.
+
+    Letters and digits are keys too, so a player can type a name. A digit
+    key is called ``N`` and its digit (``N7``), because a Python name cannot
+    start with a digit. The backend only says which key was pressed; each
+    screen decides what it means (``W`` moves up in a game and is a letter
+    in the name entry). ``@unique`` makes two keys with the same value an
+    error when the module is imported, instead of a silent alias.
+    """
 
     UP = "up"
     DOWN = "down"
@@ -27,10 +37,48 @@ class Key(Enum):
     ENTER = "enter"
     ESCAPE = "escape"
     BACKSPACE = "backspace"
-    W = "w"
-    S = "s"
+    SPACE = "space"
     A = "a"
+    B = "b"
+    C = "c"
     D = "d"
+    E = "e"
+    F = "f"
+    G = "g"
+    H = "h"
+    I = "i"  # noqa: E741
+    J = "j"
+    K = "k"
+    L = "l"
+    M = "m"
+    N = "n"
+    O = "o"  # noqa: E741
+    P = "p"
+    Q = "q"
+    R = "r"
+    S = "s"
+    T = "t"
+    U = "u"
+    V = "v"
+    W = "w"
+    X = "x"
+    Y = "y"
+    Z = "z"
+    N0 = "0"
+    N1 = "1"
+    N2 = "2"
+    N3 = "3"
+    N4 = "4"
+    N5 = "5"
+    N6 = "6"
+    N7 = "7"
+    N8 = "8"
+    N9 = "9"
+
+
+LETTERS_AND_DIGITS = string.ascii_lowercase + string.digits
+"""The characters of the letter and digit keys: each one is the value of
+its ``Key`` (``Key("b") is Key.B``)."""
 
 
 class Renderer(Protocol):

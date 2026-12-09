@@ -11,6 +11,7 @@ from pacman.ui.scenes.error import ERROR_SECONDS, ErrorScene
 from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.menu import MenuScene
 from pacman.ui.scenes.message import MessageScene
+from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.text import LINE_HEIGHT, MARGIN, draw_lines
 
@@ -180,7 +181,7 @@ def test_the_factory_builds_each_screen() -> None:
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
-    assert isinstance(factory.finished("VICTORY", 5400), MessageScene)
+    assert isinstance(factory.finished("VICTORY", 5400), NameEntryScene)
 
 
 def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
@@ -190,7 +191,7 @@ def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
     )
     renderer = RecordingRenderer()
     factory.finished("GAME OVER", 1230).draw(renderer)
-    assert renderer.texts == ["GAME OVER", "SCORE 1230", "ENTER: continue"]
+    assert renderer.texts[1:3] == ["GAME OVER", "SCORE 1230"]
 
 
 def test_the_highscores_screen_lists_the_loaded_scores() -> None:

@@ -37,7 +37,11 @@ Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 | Pause | ↑ ↓ or W S | Select *Resume* or *Main menu* |
 | Pause | ENTER | Choose the selected option |
 | Pause | ESC | Resume at once |
-| Game over / Victory / Highscores / Instructions | ENTER | Back to the main menu |
+| Game over / Victory | Letters, digits, SPACE | Type a name (capitals, up to 10 characters) |
+| Game over / Victory | BACKSPACE | Delete the last character |
+| Game over / Victory | ENTER | Save the name (an empty name shows a message) |
+| Game over / Victory | ESC | Back to the main menu without saving |
+| Highscores / Instructions | ENTER | Back to the main menu |
 
 All keys are declared in one place, `pacman/ui/input.py`: changing
 a key is one line there.
@@ -198,7 +202,7 @@ game.
 | `mlx_png_file_to_image` (the image it returns is in the MLX image format) | `Surface.convert_alpha()` right after `load` | Only when loading, see below |
 | `mlx_string_put` | `pygame.font.Font(None, SIZE).render(text, False, color)` + `blit` | One built-in font, one fixed size, no antialiasing |
 | `mlx_key_hook` / `mlx_hook` (KeyPress, KeyRelease) | `pygame.event.get()` → `KEYDOWN`, `KEYUP` | |
-| Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE`, `pygame.K_w`, `pygame.K_a`, `pygame.K_s`, `pygame.K_d` | Only the keys the game uses |
+| Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE`; letters, digits and space by their code, `ord("a")` … `ord("z")`, `ord("0")` … `ord("9")`, `ord(" ")` | Only the keys the game uses. The code of a letter, a digit or the space is its ASCII code in pygame and in the X11 keysyms of MLX. `event.unicode` is not used: MLX has no equivalent |
 | Event objects returned by the loop | `pygame.event.Event` | Type of the events read from `event.get` |
 | `mlx_hook` (DestroyNotify, window cross) | `pygame.event.get()` → `QUIT` | |
 | `mlx_loop_hook` + `mlx_loop` / `mlx_loop_exit` | Our own `while` loop calling the frame function / leaving the loop | |
