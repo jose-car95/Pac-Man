@@ -1,0 +1,7 @@
+# itch.io app manifest: how the itch app starts the game (issue #26).
+# The game needs exactly one argument, its config file.
+[[actions]]
+name = "play"
+path = "pac-man"
+args = ["config.json"]
+platform = "linux"
