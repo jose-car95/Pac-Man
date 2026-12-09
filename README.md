@@ -25,6 +25,14 @@ make run CONFIG=my.json # any other config file
 Other targets: `make debug`, `make lint`, `make lint-strict`, `make test`,
 `make clean`, `make fclean`.
 
+### Build
+
+`make build` rebuilds the game from scratch as one Linux executable with
+PyInstaller, following the spec at the root, `pac-man.spec`. It leaves
+`dist/pac-man-linux.zip` with the executable, the default `config.json` and
+`packaging/README.txt` (how to run it, controls and options). Unzip it and
+run `./pac-man config.json`; no Python is needed.
+
 ### Controls
 
 | Screen | Keys | Action |
