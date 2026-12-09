@@ -7,7 +7,10 @@ MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install run debug clean fclean re lint lint-strict test hooks
+PACKAGE := dist/pac-man-linux
+
+.PHONY: help install run debug clean fclean re lint lint-strict test hooks \
+	build
 
 help:
 	@echo "make install      Create .venv and install dependencies (uv)"
@@ -16,6 +19,7 @@ help:
 	@echo "make lint         flake8 + mypy (subject flags)"
 	@echo "make lint-strict  flake8 + mypy --strict"
 	@echo "make test         Run the test suite"
+	@echo "make build        Build the executable and $(PACKAGE).zip"
 	@echo "make clean        Remove caches"
 	@echo "make fclean       clean + remove .venv"
 
@@ -40,6 +44,15 @@ lint-strict:
 
 test:
 	$(UV) run pytest
+
+# Executable for Linux (D-019), rebuilt from scratch each time. The zip
+# holds the executable, the default config and the in-package instructions.
+build:
+	rm -rf build dist
+	$(UV) run pyinstaller --clean --noconfirm pac-man.spec
+	mkdir -p $(PACKAGE)
+	cp dist/pac-man config.json packaging/README.txt $(PACKAGE)/
+	cd dist && $(PYTHON) -m zipfile -c pac-man-linux.zip pac-man-linux
 
 # Versioned git hooks (.githooks/). Skipped outside a git checkout.
 hooks:

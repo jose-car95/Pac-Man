@@ -61,6 +61,10 @@ should run on any recent Linux.
 
 ## Things to remember for #25 and #26
 
+The real build is done in #25: `pac-man.spec` at the root and `make build`
+(see the README, section *Build*). The points below are handled there,
+except the upload with `butler`, left for #26.
+
 - `.gitignore` ignores `*.spec`. The subject asks for the packaging
   script or spec at the root of the repository, so that rule must change
   (or the spec must be forced in) when the real one is written.
