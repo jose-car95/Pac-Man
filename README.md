@@ -42,6 +42,7 @@ run `./pac-man config.json`; no Python is needed.
 | Main menu | ESC | Quit at once |
 | Game | Arrows or W A S D | Move Pac-Man |
 | Game | ESC | Pause |
+| Game | 1 2 3 4 5 6 | Use a cheat, see *Cheat mode* below |
 | Pause | ↑ ↓ or W S | Select *Resume* or *Main menu* |
 | Pause | ENTER | Choose the selected option |
 | Pause | ESC | Resume at once |
@@ -49,10 +50,34 @@ run `./pac-man config.json`; no Python is needed.
 | Game over / Victory | BACKSPACE | Delete the last character |
 | Game over / Victory | ENTER | Save the name (an empty name shows a message) |
 | Game over / Victory | ESC | Back to the main menu without saving |
+| Game over / Victory with cheats | ENTER | Back to the main menu: no name is asked |
 | Highscores / Instructions | ENTER | Back to the main menu |
 
 All keys are declared in one place, `pacman/ui/input.py`: changing
 a key is one line there.
+
+### Cheat mode
+
+The cheats are made for the peer review: they let a reviewer see every
+feature without playing every level. They are always available, and the
+*Instructions* screen lists them. The keys work during a game, and they do
+nothing on the other screens.
+
+| Key | Cheat | Effect |
+|---|---|---|
+| 1 | Invincible | The ghosts that are not edible cannot take a life. Edible ghosts can still be eaten. Running out of time still costs a life. Press again to turn it off |
+| 2 | Skip level | The level is cleared at once. On the last level it is *Victory* |
+| 3 | Freeze | The ghosts do not move. They can still hit the player. Press again to turn it off |
+| 4 | Extra life | One more life, every time the key is pressed |
+| 5 | Fast | The player moves 1.5 times faster. Press again to turn it off |
+| 6 | Through walls | The player ignores the walls of the maze, but cannot leave it. Press again to turn it off |
+
+The HUD writes `CHEATS:` and the names of the ones that are on. Once any
+cheat is used, `CHEATS USED` stays on the HUD for the rest of the game,
+and the score of that game is **not** saved in the highscores. The end
+screen still shows the title and the score, so the reviewer can see
+*Victory* by pressing `2` on every level. To check the highscores, lose a
+game without cheats, or delete the highscore file.
 
 ## Ghosts
 
@@ -142,7 +167,7 @@ The game keeps the 10 best games in a JSON file. Its name is
 `highscore_filename` in the config (`highscores.json` by default), and it is
 kept in the folder the game is run from. The table is loaded once, when the
 game starts, and *View Highscores* in the main menu lists it. It is saved at
-the end of a game.
+the end of a game, unless the game used cheats.
 
 The file is a list of rows, best first, and can be read by hand:
 

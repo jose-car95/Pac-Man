@@ -64,12 +64,13 @@ class SceneFactory(Protocol):
         """Return the playing screen of a new game."""
         ...
 
-    def finished(self, text: str, score: int) -> Scene:
+    def finished(self, text: str, score: int, cheated: bool) -> Scene:
         """Return the screen shown when a game ends.
 
         Args:
             text: The title of the screen, such as "GAME OVER".
             score: The final points of the game.
+            cheated: True if the game used any cheat.
         """
         ...
 

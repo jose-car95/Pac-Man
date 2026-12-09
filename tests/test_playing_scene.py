@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 import pytest
 from fakes import FakeFactory, FakeNavigator, Marker, RecordingRenderer
 
-from pacman.game.contracts import GameSnapshot
+from pacman.game.contracts import Cheat, GameSnapshot
 from pacman.game.events import GameEvent, GameOver, LevelWon, Victory
 from pacman.maze.board import GridBoard
 from pacman.shared.types import Direction, Position
@@ -25,6 +25,8 @@ class FakeSession:
     pauses: int = 0
     resumes: int = 0
     score: int = 0
+    cheats: list[Cheat] = field(default_factory=list)
+    cheated: bool = False
 
     def update(self, dt: float, action: Direction | None) -> list[GameEvent]:
         """Record the step and return the next scripted events."""
@@ -38,6 +40,10 @@ class FakeSession:
     def resume(self) -> None:
         """Count the resumes."""
         self.resumes += 1
+
+    def use_cheat(self, cheat: Cheat) -> None:
+        """Remember the tricks that were used."""
+        self.cheats.append(cheat)
 
     def snapshot(self) -> GameSnapshot:
         """Give a small game whose only meaningful value is the score."""
@@ -54,6 +60,7 @@ class FakeSession:
             level=1,
             time_left=0.0,
             paused=False,
+            cheated=self.cheated,
         )
 
 
@@ -131,6 +138,43 @@ def test_victory_leads_to_the_victory_screen_with_the_score() -> None:
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
     assert navigator.targets[0].name == "VICTORY 5400"
+
+
+def test_a_cheated_game_asks_for_the_end_screen_without_a_name() -> None:
+    """The scene tells the factory that cheats were used."""
+    session = FakeSession(script=[[GameOver()]], score=1230, cheated=True)
+    scene, navigator, _ = make_scene(session)
+    scene.update(0.05)
+    assert navigator.targets[0].name == "GAME OVER 1230 cheated"
+
+
+@pytest.mark.parametrize(
+    ("key", "cheat"),
+    [
+        (Key.N1, Cheat.INVINCIBLE),
+        (Key.N2, Cheat.SKIP_LEVEL),
+        (Key.N3, Cheat.FREEZE),
+        (Key.N4, Cheat.EXTRA_LIFE),
+        (Key.N5, Cheat.FAST),
+        (Key.N6, Cheat.THROUGH_WALLS),
+    ],
+)
+def test_each_number_key_uses_its_cheat(key: Key, cheat: Cheat) -> None:
+    """The scene passes the cheat of the key to the session."""
+    session = FakeSession()
+    scene, navigator, _ = make_scene(session)
+    scene.handle_key(key)
+    assert session.cheats == [cheat]
+    assert navigator.targets == []
+
+
+@pytest.mark.parametrize("key", [Key.N0, Key.N7, Key.N9, Key.Q, Key.SPACE])
+def test_other_keys_use_no_cheat(key: Key) -> None:
+    """Only the six keys of the cheats do something."""
+    session = FakeSession()
+    scene, _, _ = make_scene(session)
+    scene.handle_key(key)
+    assert session.cheats == []
 
 
 def test_a_cleared_level_keeps_playing() -> None:

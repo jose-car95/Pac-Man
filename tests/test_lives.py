@@ -38,3 +38,10 @@ def test_at_least_one_life_is_needed(count: int) -> None:
     """A player with no lives could not start."""
     with pytest.raises(ValueError, match="at least 1"):
         Lives(count)
+
+
+def test_adding_a_life_gives_one_more() -> None:
+    """The player can have more lives than at the start."""
+    lives = Lives(3)
+    lives.add()
+    assert lives.remaining == 4

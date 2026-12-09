@@ -24,6 +24,10 @@ class Lives:
         """Lives the player has left."""
         return self._remaining
 
+    def add(self) -> None:
+        """Give the player one more life."""
+        self._remaining += 1
+
     def lose(self) -> list[GameEvent]:
         """Take one life away.
 

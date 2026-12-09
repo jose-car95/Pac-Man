@@ -9,6 +9,7 @@ from pacman.game.collisions import check_collisions
 from pacman.game.contracts import (
     ChaseContext,
     ChaseStrategy,
+    Cheat,
     GameSnapshot,
     GhostView
 )
@@ -26,6 +27,9 @@ logger = logging.getLogger(__name__)
 
 PLAYER_SPEED = 4.0
 """Cells that the player crosses in one second."""
+
+FAST_FACTOR = 1.5
+"""How many times faster the player is with the ``FAST`` cheat."""
 
 MAX_DT = 0.05
 """Longest period, in seconds, that one update moves the game forward."""
@@ -79,6 +83,9 @@ class Session:
         self._index = 0
         self._paused = False
         self._finished = False
+        self._cheats: set[Cheat] = set()
+        self._cheated = False
+        self._skip_requested = False
         self._load_level(config.seed)
 
     def update(self, dt: float, action: Direction | None) -> list[GameEvent]:
@@ -102,6 +109,9 @@ class Session:
             raise ValueError("dt cannot be negative")
         if self._paused or self._finished:
             return []
+        if self._skip_requested:
+            self._skip_requested = False
+            return self._finish_level()
         dt = min(dt, MAX_DT)
         events: list[GameEvent] = []
         for cell in self._player.update(dt, action):
@@ -111,12 +121,13 @@ class Session:
                 if isinstance(eaten, SuperPacgumEaten):
                     self._frightened.start()
         self._frightened.update(dt)
-        self._move_ghosts(dt)
+        if Cheat.FREEZE not in self._cheats:
+            self._move_ghosts(dt)
         result = check_collisions(self._player.point, self._ghosts)
         for ghost_eaten in result.eaten:
             self._eat_ghost_at(ghost_eaten.position)
         events.extend(result.eaten)
-        if result.player_hit:
+        if result.player_hit and Cheat.INVINCIBLE not in self._cheats:
             events.extend(self._lose_life(restart_level=False))
         elif self._pacgums.cleared:
             events.extend(self._finish_level())
@@ -136,6 +147,30 @@ class Session:
         """Continue a paused game."""
         self._paused = False
 
+    def use_cheat(self, cheat: Cheat) -> None:
+        """Use a trick of the cheat mode.
+
+        The tricks that stay on are turned on, or off if they were on. A
+        level is skipped on the next update, and a life is given at once.
+        Once any trick has been used, the game counts as cheated for good.
+        After the game has ended, nothing happens.
+
+        Args:
+            cheat: The trick to use.
+        """
+        if self._finished:
+            return
+        self._cheated = True
+        if cheat is Cheat.EXTRA_LIFE:
+            self._lives.add()
+        elif cheat is Cheat.SKIP_LEVEL:
+            self._skip_requested = True
+        elif cheat in self._cheats:
+            self._cheats.remove(cheat)
+        else:
+            self._cheats.add(cheat)
+        self._apply_cheats_to_player()
+
     def snapshot(self) -> GameSnapshot:
         """Return the current state of the game, for drawing."""
         return GameSnapshot(
@@ -153,7 +188,9 @@ class Session:
             lives=self._lives.remaining,
             level=self._index + 1,
             time_left=self._time_left,
-            paused=self._paused
+            paused=self._paused,
+            cheats=frozenset(self._cheats),
+            cheated=self._cheated
         )
 
     def _load_level(self, seed: int) -> None:
@@ -175,6 +212,7 @@ class Session:
         self._player = GridMover(
             self._board, self._board.start_cell, PLAYER_SPEED
         )
+        self._apply_cheats_to_player()
         self._frightened.stop()
         self._time_left = float(self._config.level_max_time)
         self._ghosts = [
@@ -187,6 +225,17 @@ class Session:
             )
             for corner in self._board.corners()
         ]
+
+    def _apply_cheats_to_player(self) -> None:
+        """Give the player the speed and the walls of the cheats that are on.
+
+        A new level builds a new player, so this is called again for it.
+        """
+        if Cheat.FAST in self._cheats:
+            self._player.speed = PLAYER_SPEED * FAST_FACTOR
+        else:
+            self._player.speed = PLAYER_SPEED
+        self._player.through_walls = Cheat.THROUGH_WALLS in self._cheats
 
     def _move_ghosts(self, dt: float) -> None:
         """Move every ghost towards its target, or away from the player.

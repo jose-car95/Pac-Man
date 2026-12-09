@@ -8,14 +8,15 @@ from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud
-from pacman.ui.input import DIRECTIONS, PAUSE_KEYS
+from pacman.ui.input import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 
 
 class PlayingScene:
     """Shows a game session and sends the arrows and WASD to it.
 
-    ESC opens the pause screen. A game that ends shows the end screen,
-    with the title "GAME OVER" or "VICTORY" and the final score.
+    ESC opens the pause screen. The number keys use the cheats. A game
+    that ends shows the end screen, with the title "GAME OVER" or
+    "VICTORY" and the final score.
     """
 
     def __init__(
@@ -59,17 +60,22 @@ class PlayingScene:
         Args:
             title: The title of the end screen, such as "GAME OVER".
         """
-        score = self._session.snapshot().score
-        self._navigator.go_to(self._factory.finished(title, score))
+        snapshot = self._session.snapshot()
+        screen = self._factory.finished(
+            title, snapshot.score, snapshot.cheated
+        )
+        self._navigator.go_to(screen)
 
     def handle_key(self, key: Key) -> None:
-        """Turn with the arrows or WASD, pause with ESC.
+        """Turn with the arrows or WASD, use a cheat, pause with ESC.
 
         Args:
             key: The key that was pressed.
         """
         if key in DIRECTIONS:
             self._action = DIRECTIONS[key]
+        elif key in CHEAT_KEYS:
+            self._session.use_cheat(CHEAT_KEYS[key])
         elif key in PAUSE_KEYS:
             pause = PauseScene(
                 self._navigator, self._factory, self, self._session

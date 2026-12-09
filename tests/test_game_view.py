@@ -6,7 +6,7 @@ from pathlib import Path
 from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 
 from pacman.config.models import GameConfig
-from pacman.game.contracts import GameSnapshot, GhostState, GhostView
+from pacman.game.contracts import Cheat, GameSnapshot, GhostState, GhostView
 from pacman.game.session import Session
 from pacman.maze.board import GridBoard
 from pacman.maze.provider import MazeGeneratorProvider
@@ -181,6 +181,25 @@ def test_the_hud_shows_score_lives_level_and_time() -> None:
     assert hud_line(make_snapshot()) == (
         "SCORE 120   LIVES 2   LEVEL 3   TIME 42"
     )
+
+
+def test_the_hud_names_the_cheats_that_are_on() -> None:
+    """In the order of the cheats, after the time."""
+    snapshot = replace(
+        make_snapshot(),
+        cheats=frozenset({Cheat.THROUGH_WALLS, Cheat.INVINCIBLE}),
+        cheated=True,
+    )
+    assert hud_line(snapshot) == (
+        "SCORE 120   LIVES 2   LEVEL 3   TIME 42"
+        "   CHEATS: INVINCIBLE, THROUGH WALLS"
+    )
+
+
+def test_the_hud_reminds_that_a_cheat_was_used() -> None:
+    """With every trick off, the player still knows the score is lost."""
+    snapshot = replace(make_snapshot(), cheated=True)
+    assert hud_line(snapshot).endswith("TIME 42   CHEATS USED")
 
 
 INSTRUCTIONS = "ARROWS or WASD: move   ESC: pause / resume"

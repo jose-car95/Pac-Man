@@ -245,3 +245,56 @@ def test_place_needs_a_walkable_cell(cell: Position) -> None:
     mover = GridMover(CLOSED_CENTRE, Position(0, 0), 1.0)
     with pytest.raises(ValueError, match="not a walkable cell"):
         mover.place(cell)
+
+
+def test_through_walls_the_mover_crosses_a_wall() -> None:
+    """The wall between (1, 0) and (1, 1) does not stop it."""
+    mover = GridMover(WALL_BETWEEN, Position(1, 0), 1.0)
+    mover.through_walls = True
+    assert mover.update(1.0, Direction.RIGHT) == [Position(1, 1)]
+    assert mover.cell == Position(1, 1)
+
+
+def test_through_walls_is_off_in_a_new_mover() -> None:
+    """Only the cheat turns it on: the wall stops a normal mover."""
+    mover = GridMover(WALL_BETWEEN, Position(1, 0), 1.0)
+    assert not mover.through_walls
+    assert mover.update(1.0, Direction.RIGHT) == []
+    assert mover.direction is None
+
+
+def test_through_walls_the_mover_cannot_leave_the_maze() -> None:
+    """The border is not a cell that can be walked on."""
+    mover = GridMover(OPEN_3X3, Position(0, 0), 1.0)
+    mover.through_walls = True
+    assert mover.update(2.0, Direction.UP) == []
+    assert state(mover) == (Position(0, 0), None, 0.0)
+    assert mover.update(2.0, Direction.LEFT) == []
+    assert mover.cell == Position(0, 0)
+
+
+def test_through_walls_the_mover_cannot_enter_a_closed_cell() -> None:
+    """The closed cells of the "42" are not walkable."""
+    mover = GridMover(CLOSED_CENTRE, Position(0, 1), 1.0)
+    mover.through_walls = True
+    assert mover.update(1.0, Direction.DOWN) == []
+    assert mover.cell == Position(0, 1)
+
+
+def test_the_step_in_progress_ends_on_a_cell_when_it_is_turned_off() -> None:
+    """It is never left inside a wall, and it cannot go back through it."""
+    mover = GridMover(WALL_BETWEEN, Position(1, 0), 1.0)
+    mover.through_walls = True
+    mover.update(0.5, Direction.RIGHT)
+    mover.through_walls = False
+    assert mover.update(0.5, None) == [Position(1, 1)]
+    assert Position(1, 0) not in mover.update(2.0, Direction.LEFT)
+
+
+def test_through_walls_the_mover_can_turn_back_through_a_wall() -> None:
+    """Going back at once also ignores the walls."""
+    mover = GridMover(WALL_BETWEEN, Position(1, 1), 1.0)
+    mover.through_walls = True
+    mover.update(0.5, Direction.LEFT)
+    mover.update(0.25, Direction.RIGHT)
+    assert mover.direction is Direction.RIGHT

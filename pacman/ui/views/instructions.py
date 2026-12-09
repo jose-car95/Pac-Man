@@ -1,13 +1,15 @@
 """The text of the instructions screen: the controls and the rules."""
 
 from pacman.config.models import GameConfig
+from pacman.ui.input import CHEAT_KEYS
 
 
 def instruction_lines(config: GameConfig) -> list[str]:
     """Write the controls and the rules of the game, one line each.
 
     The numbers come from the settings, so the screen stays true when
-    ``config.json`` changes.
+    ``config.json`` changes. The keys of the cheats come from the key
+    mapping, so they cannot differ from the ones that work.
 
     Args:
         config: The settings of the game.
@@ -15,12 +17,16 @@ def instruction_lines(config: GameConfig) -> list[str]:
     Returns:
         The lines of the screen, from top to bottom.
     """
+    cheats = [
+        f"{key.value} {cheat.value}" for key, cheat in CHEAT_KEYS.items()
+    ]
     return [
         "INSTRUCTIONS",
-        "CONTROLS",
-        "ARROWS or WASD: move Pac-Man",
-        "ESC: pause / resume the game",
+        "ARROWS or WASD: move   ESC: pause / resume",
         "Menus: UP/DOWN or W/S select, ENTER chooses",
+        "CHEATS: " + "   ".join(cheats[:3]),
+        "   ".join(cheats[3:]),
+        "A game with cheats is not saved in the highscores.",
         "RULES",
         "Eat every pacgum to clear the level"
         f" ({len(config.levels)} levels).",

@@ -911,3 +911,50 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** WASD keys are letters on this screen, not moves. Only
   ASCII letters, digits and space can be typed, as `is_valid_name` already
   required. Saving with cheats on is left for #24.
+
+## D-038 — Cheat mode: always on, number keys, and no highscore after cheating
+
+- **Status:** Proposed (2026-12-10)
+- **Context:** Issue #24. The subject asks for a cheat mode that helps the
+  reviewer test all the features of the game easily, and suggests
+  invincibility, level skip, ghost freeze, extra lives and a faster player.
+  D-037 left saving a score after cheating for this issue.
+- **Options:**
+  - Turn the cheats on with a key or a setting first / always available.
+  - Letters / the number keys, which no screen of the game uses.
+  - Save the score of a cheated game / do not save it / save it only if
+    the cheat was not a level skip.
+  - A cheated game is marked by the game / by the screen.
+- **Decision:**
+  - The cheats are always available, with no setting and no first step. A
+    reviewer presses the key.
+  - Number keys `1` to `6`: invincible, skip level, freeze, extra life,
+    fast and through walls (a sixth one, to reach any pacgum). `Key` already
+    had the digits (D-037); the key of each cheat is in `CHEAT_KEYS` in
+    `ui/input.py`. They are digits on the name screen, and cheats in a game.
+  - `GameSession.use_cheat(cheat)` is the only way in. Invincible, freeze,
+    fast and through walls are turned on and off; skipping a level and
+    getting a life happen once. A level is skipped on the next update, so
+    its events (`LevelWon`, `Victory`) come out of `update` like any other.
+  - Invincible only stops the loss of a life by a ghost. The clock still
+    costs one, and edible ghosts can still be eaten. Frozen ghosts can
+    still hit the player.
+  - The snapshot has `cheats` (what is on) and `cheated` (a cheat was used,
+    even if it is off now). A game with `cheated` is not saved in the
+    highscores: the end screen shows the title and the score, without a
+    name and with a note. The reviewer can still see *Victory* with key `2`
+    on every level, and test the highscores by losing a game without
+    cheats, or by deleting the file.
+  - The HUD writes the cheats that are on, or `CHEATS USED` if none is on
+    but one was used. The *Instructions* screen builds its list of cheats
+    from `CHEAT_KEYS`.
+  - Through walls is `GridMover.through_walls`: the step is allowed to any
+    walkable cell next to the current one. The player never leaves the maze
+    and never stops inside a wall, because it always goes from the centre of
+    a cell to the centre of the next one.
+  - With the fast player, the rule of D-023 still holds: (4.0 * 1.5 + 3.5)
+    * 0.05 is below 1.
+- **Consequences:** The ranking cannot be filled with cheated games. The
+  *Instructions* screen lost its "CONTROLS" title to make room for the
+  cheats (the window has room for 14 lines). `SceneFactory.finished` has a
+  third parameter, `cheated`. The package `README.txt` lists the cheats.

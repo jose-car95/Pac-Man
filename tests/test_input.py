@@ -8,6 +8,7 @@ from types import ModuleType
 
 import pytest
 
+from pacman.game.contracts import Cheat
 from pacman.shared.types import Direction
 from pacman.ui.backend.renderer import Key
 
@@ -75,6 +76,15 @@ def test_directions_live_in_the_input_module() -> None:
         Key.A: Direction.LEFT,
         Key.D: Direction.RIGHT,
     }
+
+
+def test_each_cheat_has_one_number_key() -> None:
+    """Six number keys, one for each cheat, with no cheat twice."""
+    cheats = load_input().CHEAT_KEYS
+    assert sorted(key.value for key in cheats) == list("123456")
+    assert sorted(cheat.name for cheat in cheats.values()) == sorted(
+        cheat.name for cheat in Cheat
+    )
 
 
 def test_each_name_character_has_its_key() -> None:

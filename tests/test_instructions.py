@@ -3,16 +3,18 @@
 from dataclasses import replace
 
 from pacman.config.models import DEFAULT_LEVELS, GameConfig
+from pacman.ui.input import CHEAT_KEYS
 from pacman.ui.layout import WINDOW_HEIGHT
 from pacman.ui.views.instructions import instruction_lines
 from pacman.ui.views.text import LINE_HEIGHT, MARGIN
 
 DEFAULT_TEXT = [
     "INSTRUCTIONS",
-    "CONTROLS",
-    "ARROWS or WASD: move Pac-Man",
-    "ESC: pause / resume the game",
+    "ARROWS or WASD: move   ESC: pause / resume",
     "Menus: UP/DOWN or W/S select, ENTER chooses",
+    "CHEATS: 1 invincible   2 skip level   3 freeze",
+    "4 extra life   5 fast   6 through walls",
+    "A game with cheats is not saved in the highscores.",
     "RULES",
     "Eat every pacgum to clear the level (10 levels).",
     "Pacgum: 10 points. Super-pacgum: 50 points.",
@@ -28,6 +30,13 @@ DEFAULT_TEXT = [
 def test_the_default_settings_give_the_controls_and_the_rules() -> None:
     """Title, controls and rules, in this order."""
     assert instruction_lines(GameConfig()) == DEFAULT_TEXT
+
+
+def test_every_cheat_key_is_listed_with_its_cheat() -> None:
+    """The screen is built from the key mapping, so it cannot differ."""
+    text = " ".join(instruction_lines(GameConfig()))
+    for key, cheat in CHEAT_KEYS.items():
+        assert f"{key.value} {cheat.value}" in text
 
 
 def test_the_numbers_come_from_the_settings() -> None:
