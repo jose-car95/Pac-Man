@@ -126,6 +126,7 @@ class FakeFactory:
     """Builds markers, and counts how many screens were asked for."""
 
     built: list[str] = field(default_factory=list)
+    saved: list[tuple[str, int]] = field(default_factory=list)
 
     def menu(self) -> Any:
         """Return the menu marker."""
@@ -147,6 +148,11 @@ class FakeFactory:
         """Return the highscores marker."""
         self.built.append("highscores")
         return Marker("highscores")
+
+    def save_score(self, name: str, points: int) -> Any:
+        """Remember the saved score and return the highscores marker."""
+        self.saved.append((name, points))
+        return self.highscores()
 
     def instructions(self) -> Any:
         """Return the instructions marker."""

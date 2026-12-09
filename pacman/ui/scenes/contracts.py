@@ -77,6 +77,15 @@ class SceneFactory(Protocol):
         """Return the screen that lists the best scores."""
         ...
 
+    def save_score(self, name: str, points: int) -> Scene:
+        """Add a score to the best scores, save them and return their list.
+
+        Args:
+            name: The valid name the player typed.
+            points: The final points of the game.
+        """
+        ...
+
     def instructions(self) -> Scene:
         """Return the screen that explains the controls and the rules."""
         ...

@@ -117,19 +117,28 @@ def test_backspace_on_an_empty_name_does_nothing() -> None:
     assert name_line(scene) == "_"
 
 
-def test_enter_with_a_valid_name_goes_on() -> None:
-    """For now it goes to the menu; saving the score comes next."""
-    scene, navigator, _ = make_entry()
+def test_enter_with_a_valid_name_saves_it_and_shows_the_highscores() -> None:
+    """The name and the score go to the factory, which gives the list."""
+    scene, navigator, factory = make_entry()
     type_keys(scene, "A", "B", "ENTER")
-    assert [target.name for target in navigator.targets] == ["menu"]
+    assert factory.saved == [("AB", 1230)]
+    assert [target.name for target in navigator.targets] == ["highscores"]
+
+
+def test_spaces_at_the_end_of_the_name_are_not_saved() -> None:
+    """They cannot be seen, so "AB  " is saved as "AB"."""
+    scene, _, factory = make_entry()
+    type_keys(scene, "A", "B", "SPACE", "SPACE", "ENTER")
+    assert factory.saved == [("AB", 1230)]
 
 
 @pytest.mark.parametrize("typed", [[], ["SPACE", "SPACE"]])
 def test_enter_without_a_valid_name_shows_an_error(typed: list[str]) -> None:
     """An empty name or only spaces stay here, and the screen says why."""
-    scene, navigator, _ = make_entry()
+    scene, navigator, factory = make_entry()
     type_keys(scene, *typed, "ENTER")
     assert navigator.targets == []
+    assert factory.saved == []
     assert texts(scene)[-1] == ERROR
 
 
@@ -140,8 +149,9 @@ def test_typing_again_clears_the_error() -> None:
     assert ERROR not in texts(scene)
 
 
-def test_escape_leaves_for_the_menu() -> None:
+def test_escape_leaves_for_the_menu_without_saving() -> None:
     """The player can skip the name."""
-    scene, navigator, _ = make_entry()
+    scene, navigator, factory = make_entry()
     type_keys(scene, "A", "ESCAPE")
     assert [target.name for target in navigator.targets] == ["menu"]
+    assert factory.saved == []

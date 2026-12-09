@@ -80,13 +80,15 @@ class NameEntryScene:
             self._error = False
 
     def _save(self) -> None:
-        """Go on with a valid name, or show why it cannot be saved yet.
+        """Save the score with a valid name, or show why it cannot be saved.
 
-        Spaces at the end are removed first: they cannot be seen.
+        Spaces at the end are removed first: they cannot be seen. After the
+        save, the list of the best scores is shown.
         """
         name = self._name.rstrip()
         if is_valid_name(name):
-            self._navigator.go_to(self._factory.menu())
+            screen = self._factory.save_score(name, self._score)
+            self._navigator.go_to(screen)
         else:
             self._error = True
 
