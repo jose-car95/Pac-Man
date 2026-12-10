@@ -13,7 +13,7 @@ import pytest
 
 from pacman.maze.board import CLOSED, Wall
 from pacman.ui.backend.pygame_backend import PygameRenderer
-from tools.generate_sprites import SIZE
+from pacman.ui.layout import CELL
 from tools.png import SIGNATURE, Pixel, encode_png
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,9 +76,9 @@ def test_there_is_one_file_for_every_sprite() -> None:
 
 @pytest.mark.parametrize("name", EXPECTED)
 def test_every_sprite_is_one_cell_with_transparency(name: str) -> None:
-    """Each file is a 24x24 PNG with an alpha channel."""
+    """Each file is a PNG of one cell with an alpha channel."""
     content = (SPRITES / f"{name}.png").read_bytes()
-    assert read_header(content) == (SIZE, SIZE, 8, 6)
+    assert read_header(content) == (CELL, CELL, 8, 6)
 
 
 def test_the_renderer_can_load_every_sprite() -> None:
@@ -96,11 +96,11 @@ def test_the_renderer_can_load_every_sprite() -> None:
 def test_a_wall_tile_has_a_line_on_each_closed_side(walls: int) -> None:
     """The middle of a side is painted only if that side has a wall."""
     pixels = load_pixels(f"wall_{walls:02d}")
-    middle = SIZE // 2
+    middle = CELL // 2
     sides = {
         Wall.NORTH: (middle, 0),
-        Wall.EAST: (SIZE - 1, middle),
-        Wall.SOUTH: (middle, SIZE - 1),
+        Wall.EAST: (CELL - 1, middle),
+        Wall.SOUTH: (middle, CELL - 1),
         Wall.WEST: (0, middle),
     }
     for side, (column, row) in sides.items():
@@ -125,7 +125,7 @@ def test_corners_of_characters_are_transparent() -> None:
     for name in ("player_right_1", "ghost_red_up", "pacgum"):
         pixels = load_pixels(name)
         assert pixels[0][0][3] == 0, name
-        assert pixels[SIZE - 1][SIZE - 1][3] == 0, name
+        assert pixels[CELL - 1][CELL - 1][3] == 0, name
 
 
 @pytest.mark.parametrize(

@@ -58,5 +58,5 @@ def test_a_whole_cell_is_a_whole_number_of_sprites() -> None:
 
 def test_a_place_between_two_cells_is_drawn_between_them() -> None:
     """Half a cell is half a sprite: this makes the movement smooth."""
-    assert cell_to_pixels((0, 0), 0.0, 1.5) == (36, 0)
-    assert cell_to_pixels((0, 0), 0.25, 0.0) == (0, 6)
+    assert cell_to_pixels((0, 0), 0.0, 1.5) == (round(1.5 * CELL), 0)
+    assert cell_to_pixels((0, 0), 0.25, 0.0) == (0, CELL // 4)

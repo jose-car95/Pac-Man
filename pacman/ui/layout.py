@@ -6,14 +6,14 @@ it, centred in the space that is left.
 
 from pacman.maze.contracts import Board
 
-CELL = 24
+CELL = 36
 """Width and height of one maze cell, and of every sprite, in pixels."""
 
-WINDOW_WIDTH = 1000
-"""Width of the window, in pixels. The widest maze (40 cells) takes 960."""
+WINDOW_WIDTH = 1480
+"""Width of the window, in pixels. The widest maze (40 cells) takes 1440."""
 
-WINDOW_HEIGHT = 640
-"""Height of the window, in pixels. The tallest maze (22 cells) takes 528."""
+WINDOW_HEIGHT = 900
+"""Height of the window, in pixels. The tallest maze (22 cells) takes 792."""
 
 HUD_HEIGHT = 96
 """Height of the strip above the maze, with room for two lines of text."""
