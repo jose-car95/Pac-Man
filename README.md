@@ -569,3 +569,10 @@ panel of the menus (`panel_*.png`) were generated with an AI agent from a
 written specification of sizes and safe areas, and reviewed by the team.
 They were enlarged afterwards, once, to fit the 36 pixel cells; the game
 never scales an image while it runs.
+
+The end screens have their own pixel art too: a background and a big title
+for GAME OVER (`end_background_gameover.png`, `title_game_over.png`) and for
+VICTORY (`end_background_victory.png`, `title_victory.png`). They were drawn
+in Adobe Illustrator by an AI agent, from a specification and a pixel
+palette written for this game, and reviewed by the team. The titles are
+images because the game has only one font size.

@@ -1016,3 +1016,37 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   the new size. The name entry, the instructions and the highscores keep a
   black background for now. The images were made with an AI agent and keep
   its C2PA metadata; this is listed in the README *Resources* section.
+
+## D-041 — Own background and big title for each end screen
+
+- **Status:** Proposed (2026-12-10)
+- **Context:** The end screens (GAME OVER and VICTORY) were a black window
+  with the title written in the box, in the same font and size as every
+  other text. The game has one font at one size (MLX has no other), so a
+  bigger title cannot be written: it has to be an image. Images cannot be
+  scaled at runtime either (D-040), so each one is drawn at its final size.
+- **Options (title):** written in the box as before / drawn inside the
+  background / a separate PNG with transparency over the background.
+- **Decision:**
+  - Each ending has a background of the whole window (1480 x 900) and a
+    big title, both PNG files of `assets/sprites/`:
+    `end_background_gameover` and `title_game_over` (a black hole, as in the
+    42 Blackhole), `end_background_victory` and `title_victory` (a
+    "VALIDATED" seal with 125, confetti and Pac-Man). The art is pixel art
+    with hard edges and no partial alpha; the "42" is our own lettering.
+  - `end_art_names` in `pacman/ui/views/sprite_names.py` gives the two names
+    of a title (``"GAME OVER"`` or ``"VICTORY"``), or None for any other
+    text. `draw_end_art` in `pacman/ui/views/end_screen.py` draws the
+    background and then the title, centred with the width of its file.
+  - `NameEntryScene` and `MessageScene` (the screen of a game with cheats)
+    call it first. With art, the box under it only has the score and the
+    name; the box is lower (`BOX_TOP`) so it does not cover the picture, and
+    `draw_menu_box` takes a `top` and a number of `columns` for that.
+    Without art (another title), the screens look as before.
+  - `tests/test_sprites.py` checks the size of the four files, and
+    `tests/test_end_screen.py` checks that the widths used to centre the
+    titles are the widths of the files.
+- **Consequences:** If a title is redrawn with another width, `TITLE_WIDTHS`
+  changes with it (a test fails otherwise). Nothing changes in `game/` nor
+  in the `Renderer` port. This replaces the black background that D-040
+  left on the name entry; the instructions and the highscores keep it.
