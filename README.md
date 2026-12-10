@@ -2,15 +2,25 @@
 
 # Pac-Man
 
-> Work in progress. Sections marked *TODO* are filled in as the
-> corresponding milestone is completed.
-
 ## Description
 
 A Python recreation of the classic Pac-Man arcade game: procedurally
 generated mazes, four ghosts with their own behaviour, at least ten levels,
 scoring, a persistent top 10 and a graphical interface built with pygame,
 restricted to functions that have an MLX equivalent.
+
+The goal of the game is to eat every pacgum of a maze before the time runs
+out, without being caught by the ghosts, and to do it on every level:
+
+- A pacgum and a super-pacgum give points. A super-pacgum, in each of the
+  four corners, also makes the ghosts edible for a few seconds, and eating
+  one gives more points.
+- A ghost that is not edible takes a life when it touches the player, who
+  starts again in the middle of the maze.
+- When the time of a level runs out, the player loses a life and the level
+  starts again.
+- Clearing the last level is *Victory*; losing the last life is *Game over*.
+  In both cases the player can save a name and a score in the top 10.
 
 ## Instructions
 
@@ -169,6 +179,9 @@ kept in the folder the game is run from. The table is loaded once, when the
 game starts, and *View Highscores* in the main menu lists it. It is saved at
 the end of a game, unless the game used cheats.
 
+We chose a JSON file because it needs no extra dependency, it can be read
+and fixed by hand, and it is more than enough for 10 rows.
+
 The file is a list of rows, best first, and can be read by hand:
 
 ```json
@@ -207,9 +220,60 @@ the only module that reads or writes the file.
 
 ## Maze Generation
 
-Mazes come from the A-Maze-ing package assigned to us
-(`vendor/mazegenerator-2.1.0-py3-none-any.whl`), used as-is.
-*TODO* — how our adapter calls it and converts its output.
+Mazes come from the A-Maze-ing package assigned to us,
+`mazegenerator` 2.1.0. Its wheel is in `vendor/`, it is installed by
+`make install` and it is used without any change. Only one module of the
+game imports it, `pacman/maze/provider.py`, so a new version of the package
+would only affect that file.
+
+### How it is called
+
+```python
+generator = MazeGenerator(size=(cols, rows), perfect=False, seed=seed)
+walls = generator.maze  # list[list[int]], indexed walls[row][col]
+```
+
+- `size` is (width, height), taken from the level in the config.
+- `perfect=False` asks for a maze with loops, so the player has more than
+  one way to escape from a ghost.
+- `seed` is the `seed` of the config on the first level and a random one on
+  the next levels (see *Configuration*).
+
+### How the result is converted
+
+Each number of the grid says which sides of a cell have a wall, one bit per
+side: 1 north, 2 east, 4 south and 8 west. A cell with the four walls (15)
+cannot be entered; these cells draw the "42" in the middle of the maze.
+
+`GridBoard` (`pacman/maze/board.py`) turns the grid into a read-only board
+that answers the only questions the game has: which cells can be walked on,
+whether a step is possible, where the corners are and where the player
+starts. The rest of the game never sees the wall bits as the generator
+gives them.
+
+On that board the game places the super-pacgums and the ghosts in the four
+corners, the player on the open cell nearest to the centre (the centre
+itself can be part of the "42"), and the pacgums in the corridors.
+
+### What is checked
+
+We do not trust the result blindly. A maze is accepted only if:
+
+- it has the size that was asked for, and its values go from 0 to 15;
+- two neighbouring cells agree about the wall between them;
+- the four corners are open;
+- every open cell can be reached from the start cell.
+
+If the generator raises an exception or one of these checks fails, the game
+tries again with the next seed (`seed + 1`), up to 3 times. After that it
+shows an error screen, never a traceback.
+
+### Two quirks of the package
+
+- It prints its warnings with `print`. The output is captured and sent to
+  the log.
+- It reseeds the global `random` module. The game never uses that module:
+  it always creates its own `random.Random` objects.
 
 ## Graphics Library and MLX Equivalence
 
@@ -297,24 +361,202 @@ change.
 
 ## Implementation
 
-*TODO* — technical summary.
+Python 3.10+ with pygame. The code has type hints everywhere, Google-style
+docstrings, and passes `flake8` and `mypy`.
+
+**Game loop.** The rules always advance in steps of 1/60 of a second
+(`pacman/ui/game_loop.py`). The time of each frame is accumulated and spent
+in whole steps, and then the screen is drawn once, so the speed of the game
+does not depend on how fast the computer draws. A very long frame is cut, so
+nobody jumps through a wall or a ghost after a freeze of the window.
+
+**Movement.** The player and the ghosts move on the maze grid, from the
+centre of a cell to the centre of the next one (`GridMover`). A direction
+asked a little before a corner is remembered and taken at the next opening,
+and asking for the opposite direction turns back at once. The walls are
+checked on the grid, not on the pixels.
+
+**Ghosts.** Each time a ghost starts a step, it chooses the neighbour cell
+that is closest to its target, without turning back unless it is in a dead
+end. What changes between the four ghosts is only the target, given by a
+*chase strategy* of its own (see *Ghosts*). While it is edible, a ghost
+chooses the cell furthest from the player instead.
+
+**Collisions.** The player and a ghost touch when their centres are less
+than half a cell apart.
+
+**Between rules and screen.** The screen never changes the state of the
+game by itself. It sends the direction to `Session.update`, which returns
+*events* (pacgum eaten, life lost, level won...), and it draws a *snapshot*,
+a read-only copy of the state. This is why all the rules can be tested
+without opening a window.
+
+**Screens.** Each screen (menu, game, pause, name entry, message, error) is
+a *scene*, and a small state machine (`SceneManager`) keeps the current one.
+
+**Errors.** Each layer raises its own exception, all of them children of
+`PacmanError`. The entry point prints them as one line. An unexpected error
+inside a screen is logged and shown on an error screen.
+
+**Tests.** `make test` runs the pytest suite. The graphics library is
+replaced by a fake renderer, and some tests check the architecture itself:
+for example, they fail if pygame is imported outside its adapter or if a
+function without an MLX equivalent is used. GitHub Actions runs the lint and
+the tests on every pull request.
 
 ## General Software Architecture
 
-Layered architecture with ports and adapters at the external boundaries
-(rendering library and maze generator). *TODO* — diagram of modules and
-classes.
+A layered architecture. Each layer only imports the ones below it:
+
+```mermaid
+flowchart TD
+    main["pac-man.py<br/>entry point"] --> ui
+    ui["ui<br/>screens, drawing, keyboard"] --> game
+    game["game<br/>rules, ghosts, scoring"] --> maze
+    ui --> config
+    ui --> highscore
+    ui --> maze
+    game --> config["config<br/>load and validate"]
+    maze["maze<br/>board and generator adapter"] --> shared
+    highscore["highscore<br/>top 10 and its file"] --> shared
+    config --> shared["shared<br/>Position, Direction, PacmanError"]
+```
+
+| Package | Content | Main classes and modules |
+|---|---|---|
+| `pacman/ui/` | Everything the player sees and types | `GameLoop`, `SceneManager`, the scenes, `GameView`, `Renderer` |
+| `pacman/game/` | The rules, with no graphics | `Session`, `GridMover`, `Ghost`, `PacgumField`, `Lives`, `Score` |
+| `pacman/game/ai/` | How each ghost chases | `DirectChase`, `AmbushChase`, `ShyChase`, `UnpredictableChase` |
+| `pacman/maze/` | The maze of a level | `GridBoard`, `MazeGeneratorProvider` |
+| `pacman/config/` | The settings | `load_config`, `build_config`, `GameConfig` |
+| `pacman/highscore/` | The best scores | `ranking.py` (rules), `store.py` (file) |
+| `pacman/shared/` | Types used by every layer | `Position`, `Direction`, `PacmanError` |
+
+### Main classes
+
+The two external libraries, pygame and the maze generator, are behind an
+interface (a Python `Protocol`): the game depends on the interface, and one
+class, the *adapter*, implements it with the library.
+
+```mermaid
+classDiagram
+    class Renderer {
+        <<interface>>
+    }
+    class MazeProvider {
+        <<interface>>
+    }
+    class Board {
+        <<interface>>
+    }
+    class Scene {
+        <<interface>>
+    }
+    class ChaseStrategy {
+        <<interface>>
+    }
+
+    Renderer <|.. PygameRenderer
+    MazeProvider <|.. MazeGeneratorProvider
+    Board <|.. GridBoard
+    MazeProvider ..> Board : builds
+
+    GameLoop --> SceneManager
+    GameLoop --> Renderer
+    SceneManager --> Scene : current
+    Scene <|.. MenuScene
+    Scene <|.. PlayingScene
+    Scene <|.. PauseScene
+    Scene <|.. NameEntryScene
+    Scene <|.. MessageScene
+    Scene <|.. ErrorScene
+
+    PlayingScene --> Session
+    PlayingScene --> GameView
+    GameView ..> Renderer : draws with
+
+    Session --> MazeProvider
+    Session --> Board
+    Session *-- "1" GridMover : player
+    Session *-- "4" Ghost
+    Session *-- PacgumField
+    Session *-- Score
+    Session *-- Lives
+    Session *-- FrightenedTimer
+    Session --> "4" ChaseStrategy
+    Ghost *-- GridMover
+
+    ChaseStrategy <|.. DirectChase
+    ChaseStrategy <|.. AmbushChase
+    ChaseStrategy <|.. ShyChase
+    ChaseStrategy <|.. UnpredictableChase
+```
 
 ## Project Management
 
-See [`docs/project-management/`](docs/project-management/).
-*TODO* — short overview.
+We are two people and we worked with a Kanban board on GitHub Projects,
+grouping the work in six milestones: setup, config and maze, game rules,
+graphics and screens, ghosts with highscores and cheats, and packaging with
+documentation.
+
+- **One issue, one branch, one pull request.** Every change goes into `main`
+  through a pull request, merged only when the lint and the tests pass.
+- **Contracts first.** The interfaces between the layers were written before
+  the code, so each of us could work on a different part at the same time.
+- **Written decisions.** Design choices are recorded with the options we
+  considered and the reason for the one we took.
+- **Who did what.** *jose-car*: tooling, config, maze adapter, game rules,
+  ghosts, rendering, sprites and cheat mode. *amolina*: keyboard input,
+  menus, pause, highscores, end screens and packaging.
+
+The roadmap, the team organisation, the risk analysis, the decisions and the
+acceptance test plan are in
+[`docs/project-management/`](docs/project-management/).
 
 ## Resources
 
-*TODO* — references, and how AI was used (tasks and parts of the project).
+### References
 
-**Game sprites.** The sprites in `assets/sprites/` are original artwork for
+- [The Pac-Man Dossier](https://pacman.holenet.info/), Jamey Pittman: how
+  the original arcade game works.
+- [Understanding Pac-Man ghost behavior](https://gameinternals.com/understanding-pac-man-ghost-behavior),
+  Chad Birch: the targets of the four ghosts.
+- [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/),
+  Glenn Fiedler: the fixed time step of the game loop.
+- [Game Programming Patterns: State](https://gameprogrammingpatterns.com/state.html),
+  Robert Nystrom: the state machine of the screens.
+- [pygame documentation](https://www.pygame.org/docs/).
+- [Python `typing.Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol):
+  the interfaces between the layers.
+- [PEP 257](https://peps.python.org/pep-0257/) and the
+  [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html):
+  docstrings.
+- [PyInstaller](https://pyinstaller.org/en/stable/) and the
+  [itch.io app manifest](https://itch.io/docs/itch/integrating/manifest.html):
+  packaging.
+
+### How AI was used
+
+Both of us worked with **Claude Code** (Anthropic) as a programming
+assistant during the whole project.
+
+| Task | How AI was used |
+|---|---|
+| Planning | Splitting the subject into milestones and issues, and listing risks |
+| Design | Comparing options for the architecture and the rules; we chose, and the choice was written down |
+| Code | Drafting code in every package of `pacman/`, which we read, tried and changed before merging it |
+| Tests | Writing most of the pytest tests |
+| Review | Looking for bugs and for broken rules of the subject |
+| Documentation | Drafting the docstrings, this README and the project management documents |
+| Sprites | Driving Adobe Illustrator for the first version of the artwork (see below) |
+
+We asked the assistant to explain each change, because we have to be able to
+explain and modify any part of the code. Everything it produced went through
+the same lint, tests and pull requests as the rest.
+
+### Game sprites
+
+The sprites in `assets/sprites/` are original artwork for
 this project, made by the team in Adobe Illustrator. To save time, the first
 version was created with an AI agent driving Illustrator from a
 specification written for this game, and reviewed by the team. The team then
