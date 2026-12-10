@@ -13,16 +13,21 @@ import pytest
 
 from pacman.maze.board import CLOSED, Wall
 from pacman.ui.backend.pygame_backend import PygameRenderer
-from pacman.ui.layout import (
-    CELL,
-    HUD_HEIGHT,
-    WINDOW_HEIGHT,
-    WINDOW_WIDTH
+from pacman.ui.layout import CELL, WINDOW_HEIGHT, WINDOW_WIDTH
+from pacman.ui.views.menu_box import (
+    GAME_OVER_SCREEN,
+    HIGHSCORES_SCREEN,
+    LARGE_PANEL,
+    SMALL_PANEL,
+    VICTORY_SCREEN,
 )
 from tools.png import SIGNATURE, Pixel, encode_png
 
 ROOT = Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "assets" / "sprites"
+
+WALL_COLOR = (45, 95, 235, 255)
+FLOOR_COLOR = (10, 15, 44, 255)
 
 WAYS = ("up", "down", "left", "right")
 EXPECTED = sorted(
@@ -35,21 +40,27 @@ EXPECTED = sorted(
     ]
     + ["ghost_edible", "ghost_eyes", "pacgum", "super_pacgum"]
     + [
-        f"panel_{piece}"
-        for piece in (
-            "top_left", "top", "top_right",
-            "left", "center", "right",
-            "bottom_left", "bottom", "bottom_right",
+        f"shadow_{side}"
+        for side in (
+            "right_top", "right", "bottom_left", "bottom", "corner"
         )
     ]
 )
-"""The sprites of one maze cell; the panel of the menus has 9 (#70)."""
+"""The images of one maze cell: the sprites and the shadow of the maze."""
 
-BACKGROUNDS = {
-    "menu_background": (WINDOW_WIDTH, WINDOW_HEIGHT),
-    "hud_background": (WINDOW_WIDTH, HUD_HEIGHT),
+LARGE_IMAGES = {
+    "background": (WINDOW_WIDTH, WINDOW_HEIGHT),
+    SMALL_PANEL.name: (SMALL_PANEL.width, SMALL_PANEL.height),
+    LARGE_PANEL.name: (LARGE_PANEL.width, LARGE_PANEL.height),
 }
-"""The images that cover a whole area of the window, and their size (#70)."""
+"""The bigger images with transparency, and the size of each one."""
+
+SCREENS = [
+    screen.name
+    for screen in (VICTORY_SCREEN, GAME_OVER_SCREEN, HIGHSCORES_SCREEN)
+]
+"""The images of a whole screen. They cover the window, so they may be opaque.
+"""
 
 
 def read_header(content: bytes) -> tuple[int, int, int, int]:
@@ -87,19 +98,26 @@ def load_pixels(name: str) -> list[list[tuple[int, ...]]]:
 
 
 def test_there_is_one_file_for_every_sprite() -> None:
-    """The 57 cells and the backgrounds are there, and nothing else."""
+    """The 53 cells and the large images are there, and nothing else."""
     names = sorted(path.stem for path in SPRITES.glob("*.png"))
-    assert len(EXPECTED) == 57
-    assert names == sorted(EXPECTED + list(BACKGROUNDS))
+    assert len(EXPECTED) == 53
+    assert names == sorted(EXPECTED + list(LARGE_IMAGES) + SCREENS)
 
 
-@pytest.mark.parametrize(("name", "size"), BACKGROUNDS.items())
-def test_a_background_fills_its_area_exactly(
+@pytest.mark.parametrize(("name", "size"), LARGE_IMAGES.items())
+def test_a_large_image_has_the_size_the_code_expects(
     name: str, size: tuple[int, int]
 ) -> None:
-    """Drawn without scaling, it must have the exact size of its area."""
+    """Nothing is scaled, so the file must have the exact size."""
     content = (SPRITES / f"{name}.png").read_bytes()
     assert read_header(content) == (*size, 8, 6)
+
+
+@pytest.mark.parametrize("name", SCREENS)
+def test_a_screen_is_as_big_as_the_window(name: str) -> None:
+    """A screen of another size would leave a gap or be cut."""
+    content = (SPRITES / f"{name}.png").read_bytes()
+    assert read_header(content)[:2] == (WINDOW_WIDTH, WINDOW_HEIGHT)
 
 
 @pytest.mark.parametrize("name", EXPECTED)
@@ -114,7 +132,7 @@ def test_the_renderer_can_load_every_sprite() -> None:
     renderer = PygameRenderer()
     renderer.open_window(100, 100, "Sprites")
     try:
-        for name in EXPECTED + list(BACKGROUNDS):
+        for name in EXPECTED + list(LARGE_IMAGES) + SCREENS:
             renderer.load_image(SPRITES / f"{name}.png")
     finally:
         renderer.close_window()
@@ -122,7 +140,7 @@ def test_the_renderer_can_load_every_sprite() -> None:
 
 @pytest.mark.parametrize("walls", range(CLOSED))
 def test_a_wall_tile_has_a_line_on_each_closed_side(walls: int) -> None:
-    """The middle of a side is painted only if that side has a wall."""
+    """The middle of a side is the wall color only if it has a wall."""
     pixels = load_pixels(f"wall_{walls:02d}")
     middle = CELL // 2
     sides = {
@@ -132,13 +150,14 @@ def test_a_wall_tile_has_a_line_on_each_closed_side(walls: int) -> None:
         Wall.WEST: (0, middle),
     }
     for side, (column, row) in sides.items():
-        expected = 255 if walls & side else 0
-        assert pixels[row][column][3] == expected, side
+        expected = WALL_COLOR if walls & side else FLOOR_COLOR
+        assert pixels[row][column] == expected, side
 
 
-def test_a_closed_cell_is_filled() -> None:
-    """The cells of the "42" pattern are not see-through."""
-    pixels = load_pixels(f"wall_{int(CLOSED):02d}")
+@pytest.mark.parametrize("walls", range(CLOSED + 1))
+def test_a_wall_tile_hides_the_background(walls: int) -> None:
+    """Every pixel of a cell is opaque, so the maze stands out."""
+    pixels = load_pixels(f"wall_{walls:02d}")
     assert all(pixel[3] == 255 for row in pixels for pixel in row)
 
 

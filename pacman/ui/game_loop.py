@@ -6,6 +6,8 @@ connects the window to the scenes.
 
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.manager import SceneManager
+from pacman.ui.views.background import draw_background
+from pacman.ui.views.sprites import SpriteSheet
 
 STEP = 1.0 / 60.0
 """Seconds of game time in one step of the loop."""
@@ -15,7 +17,11 @@ MAX_FRAME = 0.25
 
 
 class GameLoop:
-    """Turns the time of each frame into fixed steps, then draws once."""
+    """Turns the time of each frame into fixed steps, then draws once.
+
+    Every frame starts with the background, and the current scene draws
+    over it.
+    """
 
     def __init__(self, manager: SceneManager, renderer: Renderer) -> None:
         """Create the loop.
@@ -26,6 +32,7 @@ class GameLoop:
         """
         self._manager = manager
         self._renderer = renderer
+        self._sprites = SpriteSheet()
         self._accumulator = 0.0
 
     def on_frame(self, dt: float) -> None:
@@ -39,6 +46,7 @@ class GameLoop:
             self._manager.update(STEP)
             self._accumulator -= STEP
         self._renderer.clear()
+        draw_background(self._renderer, self._sprites)
         self._manager.draw(self._renderer)
         self._renderer.present()
         if not self._manager.running:

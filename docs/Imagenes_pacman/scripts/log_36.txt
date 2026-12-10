@@ -1,0 +1,7 @@
+inicio export_36
+origen existe: true -> \\wsl.localhost\Ubuntu\home\jose\pacman\docs\sprites\pacman_sprites.ai
+mesas: 48
+nombres: player_up_0,player_up_1,player_up_2,player_down_0,player_down_1,player_down_2,player_left_0,player_left_1,player_left_2,player_right_0,player_right_1,player_right_2,ghost_red_up,ghost_red_down,ghost_red_left,ghost_red_right,ghost_pink_up,ghost_pink_down,ghost_pink_left,ghost_pink_right,ghost_cyan_up,ghost_cyan_down,ghost_cyan_left,ghost_cyan_right,ghost_orange_up,ghost_orange_down,ghost_orange_left,ghost_orange_right,ghost_edible,ghost_eyes,pacgum,super_pacgum,wall_00,wall_01,wall_02,wall_03,wall_04,wall_05,wall_06,wall_07,wall_08,wall_09,wall_10,wall_11,wall_12,wall_13,wall_14,wall_15
+mesa0 rect: 0,0,24,-24 modo: DocumentColorSpace.RGB
+copia guardada: C:\Users\josec\Desktop\Imagenes_pacman\sprites_36\pacman_sprites_36.ai
+fin ok

@@ -7,7 +7,6 @@ from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.layout import cell_to_pixels, maze_origin
-from pacman.ui.views.background import draw_background, draw_hud_background
 from pacman.ui.views.sprite_names import ghost_name, player_name, wall_name
 from pacman.ui.views.sprites import SpriteSheet
 
@@ -16,7 +15,7 @@ START_FACING = Direction.LEFT
 
 
 class GameView:
-    """Draws the walls, the pacgums, the player and the ghosts.
+    """Draws the maze with its shadow, the pacgums, the player and the ghosts.
 
     It only reads the snapshot and never changes the game. It remembers two
     things that help to draw: where the player looked last, and the wall
@@ -35,11 +34,10 @@ class GameView:
         self._walls: list[tuple[Position, str]] = []
 
     def draw(self, renderer: Renderer, snapshot: GameSnapshot) -> None:
-        """Draw the backgrounds, then the maze, centred, with everything on it.
+        """Draw the maze, centred, with everything on it.
 
-        Each thing is drawn over the ones before it: the background, the bar
-        of the HUD, the walls, then the pacgums, the player and, on top, the
-        ghosts.
+        Each thing is drawn over the ones before it: the shadow of the maze,
+        the walls, then the pacgums, the player and, on top, the ghosts.
 
         Args:
             renderer: The renderer to draw with.
@@ -48,9 +46,8 @@ class GameView:
         Raises:
             FileNotFoundError: If the file of a sprite does not exist.
         """
-        draw_background(renderer, self._sprites)
-        draw_hud_background(renderer, self._sprites)
         origin = maze_origin(snapshot.board)
+        self._draw_shadow(renderer, origin, snapshot.board)
         for cell, name in self._wall_tiles(snapshot.board):
             self._draw_at(renderer, origin, name, cell.row, cell.col)
         self._draw_cells(renderer, origin, "pacgum", snapshot.pacgums)
@@ -66,6 +63,28 @@ class GameView:
                 ghost.point.row,
                 ghost.point.col
             )
+
+    def _draw_shadow(
+        self, renderer: Renderer, origin: tuple[int, int], board: Board
+    ) -> None:
+        """Draw the shadow along the right and bottom sides of the maze.
+
+        It is made of pieces of one cell, just outside the maze, so it fits
+        a maze of any size. The first piece of each side fades in.
+
+        Args:
+            renderer: The renderer to draw with.
+            origin: The pixel of the top left corner of the maze.
+            board: The maze that casts the shadow.
+        """
+        right, bottom = board.cols, board.rows
+        self._draw_at(renderer, origin, "shadow_right_top", 0, right)
+        for row in range(1, board.rows):
+            self._draw_at(renderer, origin, "shadow_right", row, right)
+        self._draw_at(renderer, origin, "shadow_bottom_left", bottom, 0)
+        for col in range(1, board.cols):
+            self._draw_at(renderer, origin, "shadow_bottom", bottom, col)
+        self._draw_at(renderer, origin, "shadow_corner", bottom, right)
 
     def _wall_tiles(self, board: Board) -> list[tuple[Position, str]]:
         """Return the wall tile of every cell, found once for each maze.

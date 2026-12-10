@@ -1,0 +1,3 @@
+inicio v2 full
+sprites: 48
+fin ok

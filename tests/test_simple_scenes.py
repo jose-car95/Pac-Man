@@ -110,12 +110,13 @@ def test_a_screen_of_text_centres_its_title_and_its_block() -> None:
     title_x = text.centered_x("HIGHSCORES", 0, WINDOW_WIDTH)
     body_x = text.block_x(lines[1:], 0, WINDOW_WIDTH)
     placed = {line: (x, y) for line, x, y in renderer.placed}
-    assert placed["HIGHSCORES"] == (title_x, MARGIN)
-    assert placed[" 1. AB  10"] == (body_x, MARGIN + LINE_HEIGHT)
-    assert placed["10. ABCDEFGHIJ  5"] == (body_x, MARGIN + 2 * LINE_HEIGHT)
+    top = placed["HIGHSCORES"][1]
+    assert placed["HIGHSCORES"] == (title_x, top)
+    assert placed[" 1. AB  10"] == (body_x, top + LINE_HEIGHT)
+    assert placed["10. ABCDEFGHIJ  5"] == (body_x, top + 2 * LINE_HEIGHT)
     help_x, help_y = placed["ENTER: continue"]
     assert help_x == MARGIN
-    assert help_y > MARGIN + 2 * LINE_HEIGHT
+    assert help_y > top + 2 * LINE_HEIGHT
 
 
 MENU = [
@@ -170,14 +171,21 @@ class ImageRenderer(RecordingRenderer):
         self.images.append((str(image), x, y))
 
 
-def test_the_menu_draws_its_background_first() -> None:
-    """The background covers the window, then the box goes on top (#70)."""
+def test_the_menu_is_drawn_in_the_small_panel() -> None:
+    """One image, centred in the window."""
     menu, _, _ = make_menu()
     renderer = ImageRenderer()
     menu.draw(renderer)
-    assert renderer.images[0] == ("menu_background", 0, 0)
-    tiles = [name for name, _, _ in renderer.images[1:]]
-    assert tiles and all(name.startswith("panel_") for name in tiles)
+    left = (WINDOW_WIDTH - 408) // 2
+    top = (WINDOW_HEIGHT - 336) // 2
+    assert renderer.images == [("panel_small", left, top)]
+
+
+def test_a_screen_of_text_is_drawn_in_the_large_panel() -> None:
+    """The highscores and the instructions need more room."""
+    renderer = ImageRenderer()
+    MessageScene(FakeNavigator(), FakeFactory(), ["TITLE"]).draw(renderer)
+    assert [name for name, _, _ in renderer.images] == ["panel_large"]
 
 
 def test_the_menu_shows_its_four_options() -> None:
@@ -281,29 +289,54 @@ def test_the_factory_builds_each_screen() -> None:
     assert isinstance(screen, NameEntryScene)
 
 
-def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
-    """GAME OVER or VICTORY, then the points the player made."""
+def test_the_end_screen_shows_the_final_score() -> None:
+    """The points the player made; GAME OVER is drawn in the image."""
     factory = GameSceneFactory(
         GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
     renderer = RecordingRenderer()
     factory.finished("GAME OVER", 1230, False).draw(renderer)
-    assert renderer.texts[1:3] == ["GAME OVER", "SCORE 1230"]
+    assert renderer.texts[0] == "SCORE 1230"
+    assert "GAME OVER" not in renderer.texts
 
 
-def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name() -> None:
-    """The title, the score and a note: nothing is typed or saved."""
+class ImageNames(RecordingRenderer):
+    """Remembers the names of the images it draws."""
+
+    def __init__(self) -> None:
+        """Start with no images."""
+        super().__init__()
+        self.images: list[str] = []
+
+    def load_image(self, path: Path) -> Image:
+        """Give an image that remembers the name of its file."""
+        return Image(path.stem)
+
+    def draw_image(self, image: Image, x: int, y: int) -> None:
+        """Record the name of the image."""
+        self.images.append(str(image))
+
+
+@pytest.mark.parametrize(
+    ("title", "panel"),
+    [("VICTORY", "screen_victory"), ("GAME OVER", "screen_game_over")],
+)
+def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name(
+    title: str, panel: str
+) -> None:
+    """The end screen, the score and a note: nothing is typed or saved."""
     factory = GameSceneFactory(
         GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
-    screen = factory.finished("VICTORY", 0, True)
+    screen = factory.finished(title, 0, True)
     assert isinstance(screen, MessageScene)
-    renderer = RecordingRenderer()
+    renderer = ImageNames()
     screen.draw(renderer)
+    assert renderer.images == [panel]
     assert renderer.texts[:3] == [
-        "VICTORY",
         "SCORE 0",
-        "CHEATS USED: THE SCORE IS NOT SAVED",
+        "CHEATS USED",
+        "THE SCORE IS NOT SAVED",
     ]
 
 
@@ -319,7 +352,7 @@ def test_the_highscores_screen_lists_the_loaded_scores() -> None:
     renderer = RecordingRenderer()
     screen.draw(renderer)
     assert isinstance(screen, MessageScene)
-    assert renderer.texts == ["HIGHSCORES", " 1. ANA  300", "ENTER: continue"]
+    assert renderer.texts == [" 1. ANA  300", "ENTER: continue"]
 
 
 def test_the_highscores_screen_with_no_scores() -> None:
@@ -374,7 +407,6 @@ def test_saving_a_score_writes_the_file_and_shows_the_list(
     renderer = RecordingRenderer()
     screen.draw(renderer)
     assert renderer.texts == [
-        "HIGHSCORES",
         " 1. ABEL  1230",
         " 2. ANA  300",
         "ENTER: continue",

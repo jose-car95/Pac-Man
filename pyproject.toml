@@ -33,7 +33,7 @@ mlx = { path = "vendor/mlx-2.2-py3-none-any.whl" }
 
 [tool.mypy]
 python_version = "3.10"
-exclude = ["^\\.venv/", "^vendor/", "^build/", "^dist/"]
+exclude = ["^\\.venv/", "^vendor/", "^build/", "^dist/", "^docs/Imagenes_pacman/"]
 
 [[tool.mypy.overrides]]
 # Vendored packages ship without type information (no py.typed).

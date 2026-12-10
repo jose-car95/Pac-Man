@@ -556,16 +556,19 @@ the same lint, tests and pull requests as the rest.
 
 ### Game sprites
 
-The sprites in `assets/sprites/` are original artwork for
-this project, made by the team in Adobe Illustrator. To save time, the first
-version was created with an AI agent driving Illustrator from a
-specification written for this game, and reviewed by the team. The team then
-redesigned the player, the ghosts and the pacgums; the wall tiles and the
-ghost eyes are still the ones of the first version.
+The images in `assets/sprites/` are original artwork for this project, made
+with an AI agent driving Adobe Illustrator from specifications written for
+this game, and reviewed by the team. The team then redesigned the player,
+the ghosts and the pacgums by hand.
 
-The space background of the menu and the game (`menu_background.png`), the
-bar behind the HUD (`hud_background.png`) and the 9 pieces of the glass
-panel of the menus (`panel_*.png`) were generated with an AI agent from a
-written specification of sizes and safe areas, and reviewed by the team.
-They were enlarged afterwards, once, to fit the 36 pixel cells; the game
-never scales an image while it runs.
+Every screen is drawn in three layers: the space background
+(`background.png`), a shadow, and on top the maze or a panel with a dark
+navy fill. The two panels (`panel_small.png`, `panel_large.png`) have their
+shadow inside the image; the maze changes size with the level, so its
+shadow is built from five pieces (`shadow_*.png`). The shadows are only the
+transparency stored in the PNG files, and the game never scales an image
+while it runs.
+
+The two end screens and the highscores are whole images of the size of the
+window (`screen_*.png`), with the title already drawn and an empty frame
+where the game writes its text.

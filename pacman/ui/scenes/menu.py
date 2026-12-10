@@ -1,8 +1,7 @@
-"""The main menu: its options in a box over a background image."""
+"""The main menu: its options in a box in the middle of the window."""
 
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.background import draw_background
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.menu_box import draw_menu_box, menu_lines
 from pacman.ui.input import (
@@ -73,11 +72,10 @@ class MenuScene:
             self._navigator.quit()
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the background, then the options of the menu in a box.
+        """Draw the options of the menu in a box.
 
         Args:
             renderer: The renderer to draw with.
         """
-        draw_background(renderer, self._sprites)
         lines = menu_lines("PAC-MAN", MENU_OPTIONS, self._selected)
         draw_menu_box(renderer, self._sprites, lines)

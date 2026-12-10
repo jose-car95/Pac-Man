@@ -13,7 +13,6 @@ from pacman.maze.provider import MazeGeneratorProvider
 from pacman.shared.types import Direction, Point, Position
 from pacman.ui.backend.renderer import Color, Image
 from pacman.ui.layout import (
-    CELL,
     HUD_HEIGHT,
     WINDOW_HEIGHT,
     cell_to_pixels,
@@ -23,6 +22,7 @@ from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud, hud_line
+from pacman.ui.views.menu_box import SMALL_PANEL
 from pacman.ui.views.sprites import SpriteSheet
 
 OPEN_3X3 = GridBoard([[9, 1, 3], [8, 0, 2], [12, 4, 6]])
@@ -117,29 +117,35 @@ def place(name: str, row: float, col: float) -> tuple[str, int, int]:
 
 
 def test_everything_is_drawn_in_order() -> None:
-    """Backgrounds, walls, then the dots, the player and the ghosts on top."""
-    renderer = draw(make_snapshot(), GameView(SpriteSheet()))
-    assert renderer.names()[:2] == ["menu_background", "hud_background"]
-    assert renderer.names()[11:] == [
+    """Shadow, walls, then the dots, the player and the ghosts on top."""
+    names = draw(make_snapshot(), GameView(SpriteSheet())).names()
+    shadow, walls, rest = names[:7], names[7:16], names[16:]
+    assert all(name.startswith("shadow_") for name in shadow)
+    assert all(name.startswith("wall_") for name in walls)
+    assert rest == [
         "pacgum",
         "super_pacgum",
         "player_left_0",
         "ghost_red_down",
         "ghost_edible",
     ]
-    assert all(name.startswith("wall_") for name in renderer.names()[2:11])
 
 
-def test_the_background_covers_the_window_behind_the_maze() -> None:
-    """The same image as the menu, at the top left corner (#70)."""
+def test_the_shadow_goes_along_the_right_and_bottom_sides() -> None:
+    """One piece per cell just outside a 3x3 maze, and one in the corner."""
     renderer = draw(make_snapshot(), GameView(SpriteSheet()))
-    assert renderer.drawn[0] == ("menu_background", 0, 0)
-
-
-def test_the_hud_bar_goes_over_the_background_at_the_top() -> None:
-    """The bar fills the HUD strip, behind its text (#70)."""
-    renderer = draw(make_snapshot(), GameView(SpriteSheet()))
-    assert renderer.drawn[1] == ("hud_background", 0, 0)
+    shadow = [
+        item for item in renderer.drawn if item[0].startswith("shadow_")
+    ]
+    assert shadow == [
+        place("shadow_right_top", 0, 3),
+        place("shadow_right", 1, 3),
+        place("shadow_right", 2, 3),
+        place("shadow_bottom_left", 3, 0),
+        place("shadow_bottom", 3, 1),
+        place("shadow_bottom", 3, 2),
+        place("shadow_corner", 3, 3),
+    ]
 
 
 def test_each_thing_is_drawn_on_its_place() -> None:
@@ -185,7 +191,7 @@ def test_the_walls_are_asked_to_the_board_once_per_maze() -> None:
     assert first > 0
     assert len(asked) == first
     draw(make_snapshot(), view)
-    assert draw(snapshot, view).names()[2] == "wall_09"
+    assert "wall_09" in draw(snapshot, view).names()
     assert len(asked) > first
 
 
@@ -246,19 +252,16 @@ def test_the_playing_screen_draws_a_real_game() -> None:
     names = renderer.names()
     assert "player_left_0" in names
     assert sum(name.startswith("ghost_") for name in names) == 4
-    maze = [
-        y for name, _, y in renderer.drawn if not name.endswith("_background")
-    ]
-    assert min(maze) >= HUD_HEIGHT
+    assert min(y for _, _, y in renderer.drawn) >= HUD_HEIGHT
     assert renderer.written[0][0].startswith("SCORE 0")
 
 
 def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
     """On the biggest level too, no loose text is written over the maze.
 
-    The pause menu is drawn in a plain box centred over the board:
-    each text is either in the HUD or inside that box, and the box is
-    below the HUD and inside the window.
+    The pause menu is drawn in a panel centred over the board: each text
+    is either in the HUD or inside that panel, and the panel is below the
+    HUD and inside the window.
     """
     config = GameConfig()
     session = Session(config, MazeGeneratorProvider())
@@ -269,12 +272,8 @@ def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
     renderer = DrawingRenderer()
     pause.draw(renderer)
     assert "PAUSED" in [text for text, _ in renderer.written]
-    box = [
-        (x, y) for name, x, y in renderer.drawn if name.startswith("panel_")
-    ]
-    assert box
-    top = min(y for _, y in box)
-    bottom = max(y for _, y in box) + CELL
+    [top] = [y for name, _, y in renderer.drawn if name == SMALL_PANEL.name]
+    bottom = top + SMALL_PANEL.height
     assert top >= HUD_HEIGHT
     assert bottom <= WINDOW_HEIGHT
     line_height = 24
