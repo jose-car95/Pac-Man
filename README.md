@@ -562,3 +562,10 @@ version was created with an AI agent driving Illustrator from a
 specification written for this game, and reviewed by the team. The team then
 redesigned the player, the ghosts and the pacgums; the wall tiles and the
 ghost eyes are still the ones of the first version.
+
+The space background of the menu and the game (`menu_background.png`), the
+bar behind the HUD (`hud_background.png`) and the 9 pieces of the glass
+panel of the menus (`panel_*.png`) were generated with an AI agent from a
+written contract of sizes and safe areas, and reviewed by the team (D-040).
+They keep their C2PA *Content Credentials* metadata, which records that
+origin.
