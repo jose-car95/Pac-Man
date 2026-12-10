@@ -9,6 +9,7 @@ from pacman.ui.input import (
     SKIP_NAME_KEYS,
 )
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
+from pacman.ui.views.end_screen import BOX_TOP, draw_end_art
 from pacman.ui.views.menu_box import draw_menu_box
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.text import draw_help
@@ -93,13 +94,21 @@ class NameEntryScene:
             self._error = True
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the result and the name in a box, and the keys at the bottom.
+        """Draw the art, the score and the name in a box, and the keys.
+
+        A game that ends in a win or a loss has a background and a big
+        title, so the box only holds the score and the name. For any other
+        title, the box also writes the title as its first line.
 
         Args:
             renderer: The renderer to draw with.
         """
+        has_art = draw_end_art(renderer, self._sprites, self._title)
         draw_help(renderer, NAME_HELP)
-        lines = [self._title, f"SCORE {self._score}", self._name + CURSOR]
+        lines = [f"SCORE {self._score}", self._name + CURSOR]
         if self._error:
             lines.append(NAME_ERROR)
-        draw_menu_box(renderer, self._sprites, lines)
+        if has_art:
+            draw_menu_box(renderer, self._sprites, lines, top=BOX_TOP)
+        else:
+            draw_menu_box(renderer, self._sprites, [self._title, *lines])

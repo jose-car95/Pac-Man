@@ -59,15 +59,24 @@ def name_line(scene: NameEntryScene) -> str:
         scene: The screen to draw.
 
     Returns:
-        The fourth text of the screen, such as ``"ABE_"``.
+        The third text of the screen, such as ``"ABE_"``.
     """
-    return texts(scene)[3]
+    return texts(scene)[2]
 
 
-def test_the_screen_shows_the_help_the_title_the_score_and_a_cursor() -> None:
-    """The keys at the bottom; title, score and an empty name in a box."""
+def test_the_screen_shows_the_help_the_score_and_a_cursor() -> None:
+    """The keys at the bottom; score and an empty name in a box.
+
+    The title is not a text: it is an image with the art of the screen.
+    """
     scene, _, _ = make_entry()
-    assert texts(scene) == [HELP, "GAME OVER", "SCORE 1230", "_"]
+    assert texts(scene) == [HELP, "SCORE 1230", "_"]
+
+
+def test_a_title_without_art_is_written_in_the_box() -> None:
+    """Any other title keeps the plain look: the box has it as first line."""
+    scene = NameEntryScene(FakeNavigator(), FakeFactory(), "THE END", 90)
+    assert texts(scene) == [HELP, "THE END", "SCORE 90", "_"]
 
 
 def test_letters_are_written_in_capitals_before_the_cursor() -> None:

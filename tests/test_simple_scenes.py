@@ -245,14 +245,17 @@ def test_other_keys_in_the_menu_do_nothing(key: Key) -> None:
     assert menu_texts(menu) == MENU
 
 
-def test_the_end_screen_shows_its_title_and_goes_to_the_menu() -> None:
-    """The lines and the help line are drawn; ENTER builds a fresh menu."""
+def test_the_end_screen_shows_its_help_and_goes_to_the_menu() -> None:
+    """The help line is drawn; ENTER builds a fresh menu.
+
+    The title "GAME OVER" is an image, so it is not one of the texts.
+    """
     navigator = FakeNavigator()
     factory = FakeFactory()
     message = MessageScene(navigator, factory, ["GAME OVER"])
     renderer = RecordingRenderer()
     message.draw(renderer)
-    assert renderer.texts == ["GAME OVER", "ENTER: continue"]
+    assert renderer.texts == ["ENTER: continue"]
     assert factory.built == []
     message.handle_key(Key.ENTER)
     assert navigator.targets[0].name == "menu"
@@ -281,18 +284,18 @@ def test_the_factory_builds_each_screen() -> None:
     assert isinstance(screen, NameEntryScene)
 
 
-def test_the_end_screen_shows_the_title_and_the_final_score() -> None:
-    """GAME OVER or VICTORY, then the points the player made."""
+def test_the_end_screen_shows_the_final_score() -> None:
+    """The points the player made, after the help line."""
     factory = GameSceneFactory(
         GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
     renderer = RecordingRenderer()
     factory.finished("GAME OVER", 1230, False).draw(renderer)
-    assert renderer.texts[1:3] == ["GAME OVER", "SCORE 1230"]
+    assert renderer.texts[1] == "SCORE 1230"
 
 
 def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name() -> None:
-    """The title, the score and a note: nothing is typed or saved."""
+    """The help, the score and a note: nothing is typed or saved."""
     factory = GameSceneFactory(
         GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
     )
@@ -301,7 +304,7 @@ def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name() -> None:
     renderer = RecordingRenderer()
     screen.draw(renderer)
     assert renderer.texts[:3] == [
-        "VICTORY",
+        "ENTER: continue",
         "SCORE 0",
         "CHEATS USED: THE SCORE IS NOT SAVED",
     ]

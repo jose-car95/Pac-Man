@@ -48,8 +48,16 @@ EXPECTED = sorted(
 BACKGROUNDS = {
     "menu_background": (WINDOW_WIDTH, WINDOW_HEIGHT),
     "hud_background": (WINDOW_WIDTH, HUD_HEIGHT),
+    "end_background_gameover": (WINDOW_WIDTH, WINDOW_HEIGHT),
+    "end_background_victory": (WINDOW_WIDTH, WINDOW_HEIGHT),
 }
 """The images that cover a whole area of the window, and their size (#70)."""
+
+TITLES = {
+    "title_game_over": (756, 140),
+    "title_victory": (616, 140),
+}
+"""The big titles of the end screens, drawn at their size, and that size."""
 
 
 def read_header(content: bytes) -> tuple[int, int, int, int]:
@@ -90,7 +98,7 @@ def test_there_is_one_file_for_every_sprite() -> None:
     """The 57 cells and the backgrounds are there, and nothing else."""
     names = sorted(path.stem for path in SPRITES.glob("*.png"))
     assert len(EXPECTED) == 57
-    assert names == sorted(EXPECTED + list(BACKGROUNDS))
+    assert names == sorted(EXPECTED + list(BACKGROUNDS) + list(TITLES))
 
 
 @pytest.mark.parametrize(("name", "size"), BACKGROUNDS.items())
@@ -98,6 +106,15 @@ def test_a_background_fills_its_area_exactly(
     name: str, size: tuple[int, int]
 ) -> None:
     """Drawn without scaling, it must have the exact size of its area."""
+    content = (SPRITES / f"{name}.png").read_bytes()
+    assert read_header(content) == (*size, 8, 6)
+
+
+@pytest.mark.parametrize(("name", "size"), TITLES.items())
+def test_a_title_has_its_exact_size_and_an_alpha_channel(
+    name: str, size: tuple[int, int]
+) -> None:
+    """It is drawn without scaling, over a background, so it has alpha."""
     content = (SPRITES / f"{name}.png").read_bytes()
     assert read_header(content) == (*size, 8, 6)
 
@@ -114,7 +131,7 @@ def test_the_renderer_can_load_every_sprite() -> None:
     renderer = PygameRenderer()
     renderer.open_window(100, 100, "Sprites")
     try:
-        for name in EXPECTED + list(BACKGROUNDS):
+        for name in EXPECTED + list(BACKGROUNDS) + list(TITLES):
             renderer.load_image(SPRITES / f"{name}.png")
     finally:
         renderer.close_window()

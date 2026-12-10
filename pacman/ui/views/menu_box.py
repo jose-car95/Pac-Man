@@ -5,9 +5,9 @@ box is a grid of tiles made from 9 pieces (``panel_tile``): corners, edges
 and centre. Its look comes from those images only, so it can be retouched
 without changing this code.
 
-The width is fixed. The title is centred on its own and the options as
-one block, with an approximate width of the text; a line longer than the
-box would come out of its right edge.
+The width is fixed: ten tiles, unless a screen asks for more. The title is
+centred on its own and the options as one block, with an approximate width
+of the text; a line longer than the box would come out of its right edge.
 """
 
 import math
@@ -32,7 +32,11 @@ PADDING = CELL
 
 
 def draw_menu_box(
-    renderer: Renderer, sprites: SpriteSheet, lines: Sequence[str]
+    renderer: Renderer,
+    sprites: SpriteSheet,
+    lines: Sequence[str],
+    top: int | None = None,
+    columns: int = BOX_COLUMNS,
 ) -> None:
     """Draw the box in the middle of the window, with lines inside it.
 
@@ -46,15 +50,19 @@ def draw_menu_box(
         sprites: Where the pieces of the box come from.
         lines: The texts to write in the box, from top to bottom: a title
             and at least one more line.
+        top: Pixels from the top edge of the window to the box. By default
+            the box is centred vertically.
+        columns: Width of the box, in tiles. It is centred horizontally.
     """
     box_height = 2 * PADDING + len(lines) * LINE_HEIGHT
     rows = math.ceil(box_height / CELL)
-    box_width = BOX_COLUMNS * CELL
+    box_width = columns * CELL
     left = (WINDOW_WIDTH - box_width) // 2
-    top = (WINDOW_HEIGHT - rows * CELL) // 2
+    if top is None:
+        top = (WINDOW_HEIGHT - rows * CELL) // 2
     for row in range(rows):
-        for column in range(BOX_COLUMNS):
-            name = panel_tile(row, column, rows, BOX_COLUMNS)
+        for column in range(columns):
+            name = panel_tile(row, column, rows, columns)
             tile = sprites.image(renderer, name)
             renderer.draw_image(tile, left + column * CELL, top + row * CELL)
     options_x = block_x(lines[1:], left, box_width)

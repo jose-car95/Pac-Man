@@ -96,3 +96,23 @@ def panel_tile(row: int, column: int, rows: int, columns: int) -> str:
     )
     piece = "_".join(part for part in (vertical, horizontal) if part)
     return "panel_" + (piece or "center")
+
+
+END_ART = {
+    "GAME OVER": ("end_background_gameover", "title_game_over"),
+    "VICTORY": ("end_background_victory", "title_victory"),
+}
+"""The background and the big title of each end screen, by its text."""
+
+
+def end_art_names(title: str) -> tuple[str, str] | None:
+    """Name the images of an end screen.
+
+    Args:
+        title: How the game ended, such as "GAME OVER" or "VICTORY".
+
+    Returns:
+        The name of the background and the name of the big title, or None
+        when the text is not an end of the game and has no images.
+    """
+    return END_ART.get(title)
