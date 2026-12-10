@@ -566,6 +566,6 @@ ghost eyes are still the ones of the first version.
 The space background of the menu and the game (`menu_background.png`), the
 bar behind the HUD (`hud_background.png`) and the 9 pieces of the glass
 panel of the menus (`panel_*.png`) were generated with an AI agent from a
-written contract of sizes and safe areas, and reviewed by the team (D-040).
-They keep their C2PA *Content Credentials* metadata, which records that
-origin.
+written specification of sizes and safe areas, and reviewed by the team.
+They were enlarged afterwards, once, to fit the 36 pixel cells; the game
+never scales an image while it runs.
