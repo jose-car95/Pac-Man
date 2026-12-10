@@ -11,10 +11,10 @@ from pacman.ui.input import (
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.views.menu_box import draw_menu_box
 from pacman.ui.views.sprites import SpriteSheet
-from pacman.ui.views.text import draw_lines
+from pacman.ui.views.text import draw_help
 
 NAME_HELP = "TYPE YOUR NAME   BACKSPACE: delete   ENTER: save   ESC: skip"
-"""The keys of this screen, shown in the HUD."""
+"""The keys of this screen, shown at the bottom."""
 
 NAME_ERROR = "TYPE A NAME FIRST"
 """Shown in the box when ENTER is pressed without a valid name."""
@@ -93,12 +93,12 @@ class NameEntryScene:
             self._error = True
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the keys in the HUD, and the result and the name in a box.
+        """Draw the result and the name in a box, and the keys at the bottom.
 
         Args:
             renderer: The renderer to draw with.
         """
-        draw_lines(renderer, [NAME_HELP])
+        draw_help(renderer, NAME_HELP)
         lines = [self._title, f"SCORE {self._score}", self._name + CURSOR]
         if self._error:
             lines.append(NAME_ERROR)

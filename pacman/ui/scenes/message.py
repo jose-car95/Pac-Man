@@ -1,14 +1,27 @@
 """A screen of text that goes back to the menu on ENTER.
 
-It shows the highscores and the instructions.
+It shows the highscores and the instructions. Its first line is the title,
+centred in the window; the others are centred as one block, and the keys go
+at the bottom.
 """
 
 from collections.abc import Sequence
 
 from pacman.ui.backend.renderer import Key, Renderer
-from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.text import draw_lines
 from pacman.ui.input import CONTINUE_KEYS
+from pacman.ui.layout import WINDOW_WIDTH
+from pacman.ui.scenes.contracts import Navigator, SceneFactory
+from pacman.ui.views.text import (
+    MARGIN,
+    TEXT_COLOR,
+    block_x,
+    centered_x,
+    draw_help,
+    draw_lines,
+)
+
+CONTINUE_HELP = "ENTER: continue"
+"""The keys of this screen, shown at the bottom."""
 
 
 class MessageScene:
@@ -46,9 +59,16 @@ class MessageScene:
             self._navigator.go_to(self._factory.menu())
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the lines and, under them, the help line.
+        """Draw the title, the block of lines under it and the help line.
 
         Args:
             renderer: The renderer to draw with.
         """
-        draw_lines(renderer, list(self._lines) + ["ENTER: continue"])
+        title = self._lines[0]
+        title_x = centered_x(title, 0, WINDOW_WIDTH)
+        renderer.draw_text(title, title_x, MARGIN, TEXT_COLOR)
+        body = self._lines[1:]
+        if body:
+            body_x = block_x(body, 0, WINDOW_WIDTH)
+            draw_lines(renderer, body, first_line=1, x=body_x)
+        draw_help(renderer, CONTINUE_HELP)

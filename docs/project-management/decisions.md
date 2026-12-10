@@ -777,7 +777,8 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-034 — Menus in a plain box over the board, the HUD for instructions
 
-- **Status:** Proposed (2026-12-01)
+- **Status:** Proposed (2026-12-01). The `menu_box` tile is replaced by the
+  9-piece panel of D-040; the rest still holds.
 - **Context:** In #16 the pause menu went on one line of the HUD, because
   the HUD only has room for two lines and no text could be written over the
   maze. #18 adds a main menu with four options and an instructions screen,
@@ -958,3 +959,60 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   *Instructions* screen lost its "CONTROLS" title to make room for the
   cheats (the window has room for 14 lines). `SceneFactory.finished` has a
   third parameter, `cheated`. The package `README.txt` lists the cheats.
+
+## D-039 — Centred text with an approximate width
+
+- **Status:** Proposed (2026-12-10)
+- **Context:** Issue #70 centres the titles and the text of the menus and
+  of the screens of text. Centring needs the width of a text. pygame can
+  measure it (`Font.size`), but that function is not in the table of
+  functions with an MLX equivalent, and MiniLibX has no way to measure a
+  text.
+- **Options:** add `text_width` to the `Renderer` port (pygame `Font.size`;
+  in MLX, characters times the width of its fixed-width font) / guess the
+  width from the number of characters.
+- **Decision:**
+  - The width is guessed: `len(text) * CHARACTER_WIDTH`, with
+    `CHARACTER_WIDTH = 11` in `pacman/ui/views/text.py`. Measured on the
+    default font at size 24, a capital letter takes 10.7 px on average; on
+    the real titles the error is at most 9 px, so a centred title is off
+    by 4 or 5 px.
+  - `centered_x(text, left, width)` centres one line. `block_x(lines, left,
+    width)` centres a block by its longest line, and every line of the
+    block starts there, so a list keeps a straight left edge.
+  - Titles are centred alone. Menu options, highscore rows and the
+    instructions are centred as one block. Help lines (the keys of a
+    screen) go at the bottom left, with `draw_help`.
+- **Consequences:** No change to the `Renderer` port and nothing to
+  discuss for MLX, where the font has a fixed width and the guess would be
+  exact. If the font changes, only `CHARACTER_WIDTH` changes.
+
+## D-040 — Space background, HUD bar and a 9-piece panel for the menus
+
+- **Status:** Proposed (2026-12-10)
+- **Context:** Issue #70 polishes the look before the build goes to
+  itch.io (#26). The menus were a plain grey box over a black window. The
+  images cannot be scaled at runtime (`pygame.transform` has no MLX
+  equivalent), and the boxes change size: the name entry adds a line for
+  its error, and the menus have 3 or 5 lines.
+- **Options (panel):** one picture per screen / one 24x24 tile repeated (as
+  in D-034) / 9 pieces of 24x24: corners, edges and centre.
+- **Decision:**
+  - `assets/sprites/menu_background.png` (1000 x 640) is drawn at (0, 0)
+    behind the main menu and the game, so the pause shows it too.
+    `assets/sprites/hud_background.png` (1000 x 96) is drawn over it, behind
+    the text of the HUD. Both are drawn by `pacman/ui/views/background.py`.
+  - The menu box (main menu, pause, name entry) is built from 9 pieces,
+    `panel_top_left` to `panel_bottom_right` and `panel_center`, each one
+    cell (24 x 24). `panel_tile` in `pacman/ui/views/sprite_names.py` names
+    the piece of each tile, so the box can have any size in whole tiles.
+  - The art is fully opaque except outside the rounded corners: it is not
+    yet checked that MiniLibX blends partial alpha.
+  - The art follows a written contract (sizes, format, safe areas for the
+    text). `tests/test_sprites.py` checks every size against
+    `pacman/ui/layout.py`, so a wrong export fails `make test`.
+- **Consequences:** `menu_box.png` is gone. If the cell size or the window
+  changes, the panel pieces and the backgrounds must be exported again at
+  the new size. The name entry, the instructions and the highscores keep a
+  black background for now. The images were made with an AI agent and keep
+  its C2PA metadata; this is listed in the README *Resources* section.

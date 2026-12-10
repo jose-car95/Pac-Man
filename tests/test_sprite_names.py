@@ -1,5 +1,6 @@
 """Tests for the choice of sprites and for their loading."""
 
+import importlib
 from pathlib import Path
 
 import pytest
@@ -113,3 +114,25 @@ def test_each_sprite_is_loaded_only_once() -> None:
         SPRITES_DIR / "pacgum.png",
         SPRITES_DIR / "ghost_eyes.png",
     ]
+
+
+@pytest.mark.parametrize(
+    ("row", "column", "piece"),
+    [
+        (0, 0, "panel_top_left"),
+        (0, 4, "panel_top"),
+        (0, 9, "panel_top_right"),
+        (3, 0, "panel_left"),
+        (3, 4, "panel_center"),
+        (3, 9, "panel_right"),
+        (6, 0, "panel_bottom_left"),
+        (6, 4, "panel_bottom"),
+        (6, 9, "panel_bottom_right"),
+    ],
+)
+def test_each_tile_of_a_panel_is_one_of_nine_pieces(
+    row: int, column: int, piece: str
+) -> None:
+    """Corners, edges and centre of a panel of 7 rows and 10 columns (#70)."""
+    names = importlib.import_module("pacman.ui.views.sprite_names")
+    assert names.panel_tile(row, column, 7, 10) == piece

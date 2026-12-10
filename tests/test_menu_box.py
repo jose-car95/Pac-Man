@@ -34,6 +34,7 @@ class BoxRenderer(RecordingRenderer):
         """Start with nothing drawn."""
         super().__init__()
         self.tiles: list[tuple[int, int]] = []
+        self.pieces: dict[tuple[int, int], str] = {}
         self.lines: list[tuple[str, int, int]] = []
         self.order: list[str] = []
 
@@ -42,9 +43,9 @@ class BoxRenderer(RecordingRenderer):
         return Image(path.stem)
 
     def draw_image(self, image: Image, x: int, y: int) -> None:
-        """Record a tile of the box and its place."""
-        assert str(image) == "menu_box"
+        """Record a tile of the box, its place and which piece it is."""
         self.tiles.append((x, y))
+        self.pieces[(x, y)] = str(image)
         self.order.append("tile")
 
     def draw_text(self, text: str, x: int, y: int, color: Color) -> None:
@@ -116,13 +117,23 @@ def test_the_box_is_centred_in_the_window() -> None:
 
 
 def test_the_lines_are_written_one_under_the_other() -> None:
-    """Same column, top to bottom, in the order they were given."""
+    """Top to bottom, in the order given; the options share one column."""
     lines = draw(PAUSE).lines
     assert [text for text, _, _ in lines] == PAUSE
-    assert len({x for _, x, _ in lines}) == 1
+    assert len({x for _, x, _ in lines[1:]}) == 1
     heights = [y for _, _, y in lines]
     assert heights == sorted(heights)
     assert len(set(heights)) == len(heights)
+
+
+def test_the_title_is_centred_over_the_box() -> None:
+    """The title leaves the same room on its left and on its right (#70)."""
+    renderer = draw(MAIN_MENU)
+    left, _, right, _ = bounds(renderer.tiles)
+    title, x, _ = renderer.lines[0]
+    text = importlib.import_module("pacman.ui.views.text")
+    width = len(title) * text.CHARACTER_WIDTH
+    assert abs((x - left) - (right - (x + width))) <= 1
 
 
 def test_every_line_is_inside_the_box() -> None:
@@ -133,6 +144,37 @@ def test_every_line_is_inside_the_box() -> None:
     for _, x, y in renderer.lines:
         assert left < x < right
         assert top < y and y + text_height <= bottom
+
+
+def test_the_options_are_centred_as_one_block() -> None:
+    """All options start where the longest one is centred in the box."""
+    renderer = draw(MAIN_MENU)
+    left, _, right, _ = bounds(renderer.tiles)
+    text = importlib.import_module("pacman.ui.views.text")
+    expected = text.block_x(MAIN_MENU[1:], left, right - left)
+    assert {x for _, x, _ in renderer.lines[1:]} == {expected}
+
+
+def test_the_box_is_a_panel_of_nine_pieces() -> None:
+    """Corners at the corners, edges along the sides, centre inside (#70)."""
+    renderer = draw(PAUSE)
+    left, top, right, bottom = bounds(renderer.tiles)
+    last_x, last_y = right - CELL, bottom - CELL
+    pieces = renderer.pieces
+    assert pieces[(left, top)] == "panel_top_left"
+    assert pieces[(last_x, top)] == "panel_top_right"
+    assert pieces[(left, last_y)] == "panel_bottom_left"
+    assert pieces[(last_x, last_y)] == "panel_bottom_right"
+    assert pieces[(left + CELL, top)] == "panel_top"
+    assert pieces[(left + CELL, last_y)] == "panel_bottom"
+    assert pieces[(left, top + CELL)] == "panel_left"
+    assert pieces[(last_x, top + CELL)] == "panel_right"
+    inside = [
+        name
+        for (x, y), name in pieces.items()
+        if left < x < last_x and top < y < last_y
+    ]
+    assert inside and set(inside) == {"panel_center"}
 
 
 def test_the_text_is_drawn_over_the_tiles() -> None:

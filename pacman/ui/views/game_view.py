@@ -7,6 +7,7 @@ from pacman.maze.contracts import Board
 from pacman.shared.types import Direction, Position
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.layout import cell_to_pixels, maze_origin
+from pacman.ui.views.background import draw_background, draw_hud_background
 from pacman.ui.views.sprite_names import ghost_name, player_name, wall_name
 from pacman.ui.views.sprites import SpriteSheet
 
@@ -34,10 +35,11 @@ class GameView:
         self._walls: list[tuple[Position, str]] = []
 
     def draw(self, renderer: Renderer, snapshot: GameSnapshot) -> None:
-        """Draw the maze, centred, with everything on it.
+        """Draw the backgrounds, then the maze, centred, with everything on it.
 
-        Each thing is drawn over the ones before it: walls first, then the
-        pacgums, the player and, on top, the ghosts.
+        Each thing is drawn over the ones before it: the background, the bar
+        of the HUD, the walls, then the pacgums, the player and, on top, the
+        ghosts.
 
         Args:
             renderer: The renderer to draw with.
@@ -46,6 +48,8 @@ class GameView:
         Raises:
             FileNotFoundError: If the file of a sprite does not exist.
         """
+        draw_background(renderer, self._sprites)
+        draw_hud_background(renderer, self._sprites)
         origin = maze_origin(snapshot.board)
         for cell, name in self._wall_tiles(snapshot.board):
             self._draw_at(renderer, origin, name, cell.row, cell.col)
