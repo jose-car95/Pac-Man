@@ -1,0 +1,7 @@
+inicio ui
+fondo dibujado
+degradados ok
+paneles ok
+sombras ok
+guardado
+fin ok

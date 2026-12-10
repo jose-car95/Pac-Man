@@ -62,22 +62,19 @@ def block_x(lines: Sequence[str], left: int, width: int) -> int:
 def draw_lines(
     renderer: Renderer,
     lines: Sequence[str],
-    first_line: int = 0,
-    x: int = MARGIN,
+    first_line: int = 0
 ) -> None:
-    """Write lines of text, one under the other, from the top.
+    """Write lines of text, one under the other, from the top left.
 
     Args:
         renderer: The renderer to draw with.
         lines: The texts to write, from top to bottom.
         first_line: Number of the line where the first text goes, to write
             below other text that is already on the screen.
-        x: Pixels from the left edge to the start of every line. By default
-            the lines start on the left margin.
     """
     for number, line in enumerate(lines, start=first_line):
         y = MARGIN + number * LINE_HEIGHT
-        renderer.draw_text(line, x, y, TEXT_COLOR)
+        renderer.draw_text(line, MARGIN, y, TEXT_COLOR)
 
 
 def draw_help(renderer: Renderer, text: str) -> None:

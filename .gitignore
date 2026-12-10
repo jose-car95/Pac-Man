@@ -220,6 +220,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # --- Pac-Man project ---
+# Windows adds these files to what is copied into WSL
+*:Zone.Identifier
 # Runtime data written by the game
 highscores.json
 # Claude Code personal settings (shared settings live in .claude/settings.json)

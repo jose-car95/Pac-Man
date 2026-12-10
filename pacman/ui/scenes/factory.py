@@ -20,10 +20,11 @@ from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.highscores import highscore_lines
 from pacman.ui.views.instructions import instruction_lines
+from pacman.ui.views.menu_box import END_SCREENS, HIGHSCORES_SCREEN
 from pacman.ui.views.sprites import SpriteSheet
 
 
-CHEATED_NOTE = "CHEATS USED: THE SCORE IS NOT SAVED"
+CHEATED_NOTE = ("CHEATS USED", "THE SCORE IS NOT SAVED")
 """Shown on the end screen of a game that used cheats."""
 
 
@@ -76,7 +77,7 @@ class GameSceneFactory:
         not ask for a name.
 
         Args:
-            text: The title of the screen, such as "GAME OVER".
+            text: How the game ended: "GAME OVER" or "VICTORY".
             score: The final points of the game.
             cheated: True if the game used any cheat.
 
@@ -85,8 +86,9 @@ class GameSceneFactory:
             or says that the score is not saved when there were cheats.
         """
         if cheated:
-            lines = [text, f"SCORE {score}", CHEATED_NOTE]
-            return MessageScene(self._navigator, self, lines)
+            lines = [f"SCORE {score}", *CHEATED_NOTE]
+            screen = END_SCREENS[text]
+            return MessageScene(self._navigator, self, lines, screen)
         return NameEntryScene(self._navigator, self, text, score)
 
     def highscores(self) -> Scene:
@@ -98,9 +100,8 @@ class GameSceneFactory:
         Returns:
             The highscores screen, which goes back to the menu.
         """
-        return MessageScene(
-            self._navigator, self, highscore_lines(self._scores)
-        )
+        lines = highscore_lines(self._scores)
+        return MessageScene(self._navigator, self, lines, HIGHSCORES_SCREEN)
 
     def save_score(self, name: str, points: int) -> Scene:
         """Add a score to the best scores, save them and return their list.

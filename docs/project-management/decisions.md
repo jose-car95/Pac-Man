@@ -629,7 +629,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
     frames), 4 ghosts (4 directions), edible ghost, eyes, pacgum and
     super-pacgum. 48 files in `assets/sprites/`.
   - The game uses the set made with Adobe Illustrator. The editable file
-    is `docs/sprites/pacman_sprites.ai`.
+    is `docs/Imagenes_pacman/pacman_sprites.ai`.
   - A second set drawn by `tools/generate_sprites.py` is kept in
     `docs/sprites/png_script/` for reference. The game does not use it.
   - Text uses the default font of the backend. A bitmap font of our own
@@ -1016,3 +1016,36 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   the new size. The name entry, the instructions and the highscores keep a
   black background for now. The images were made with an AI agent and keep
   its C2PA metadata; this is listed in the README *Resources* section.
+
+## D-041 — One background, whole panels and a shadow for the maze
+
+- **Status:** Proposed (2026-12-10)
+- **Context:** With the cells at 36 pixels, the art of D-040 had a dark
+  rectangle in the middle of the background that showed behind the maze,
+  the HUD bar looked pasted on top, and the maze had no fill of its own, so
+  stars could be mistaken for pacgums. We wanted fewer images and less code.
+- **Options (menus):** the 9 pieces of D-040 / one whole image for each of
+  two sizes.
+- **Options (shadow of the maze):** none / one image per maze size, which
+  cannot cover the sizes a config can ask for / pieces of one cell along the
+  right and bottom sides.
+- **Decision:**
+  - One opaque image, `background.png`, as big as the window, with the dark
+    strip of the HUD as a gradient inside it. `GameLoop` draws it at the
+    start of every frame, so no scene has to.
+  - The wall tiles are opaque, with a dark navy fill: they are the floor of
+    the maze, with no extra code.
+  - Two panel images with border and shadow: `panel_small` for the menus
+    and `panel_large` for the instructions. `draw_menu_box` centres the
+    panel in the window and the text in it.
+  - VICTORY, GAME OVER and the highscores are one image each, as big as the
+    window (`screen_*.png`), with the title drawn in it and a frame where
+    the text goes.
+  - The shadow of the maze is five images of one cell, drawn by `GameView`
+    before the walls.
+- **Consequences:** This replaces the HUD bar and the 9-piece panel of
+  D-040, and the tiled box of D-034. `hud_background.png`, the nine
+  `panel_*` pieces and `panel_tile` are gone. A panel has a fixed size: a
+  longer screen of text needs a bigger image. The wall tiles can no longer
+  be told apart by transparency, so the test checks their colors.
+

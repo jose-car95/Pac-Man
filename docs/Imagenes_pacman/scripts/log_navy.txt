@@ -1,0 +1,6 @@
+inicio
+copia creada: pacman_sprites_navy.ai artboards=48
+rects navy añadidos: 16
+guardado navy
+exportado
+fin ok

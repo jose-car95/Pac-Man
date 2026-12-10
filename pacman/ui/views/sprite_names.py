@@ -72,27 +72,3 @@ def ghost_name(index: int, ghost: GhostView) -> str:
     if ghost.state is GhostState.EDIBLE:
         return "ghost_edible"
     return f"ghost_{GHOST_COLORS[index]}_{ghost.facing.name.lower()}"
-
-
-def panel_tile(row: int, column: int, rows: int, columns: int) -> str:
-    """Name the piece of a panel that goes in one of its tiles.
-
-    A panel is built from 9 pieces: the corners, the four edges, and the
-    centre, which fills the inside.
-
-    Args:
-        row: Row of the tile in the panel, from 0 at the top.
-        column: Column of the tile in the panel, from 0 on the left.
-        rows: Height of the panel, in tiles.
-        columns: Width of the panel, in tiles.
-
-    Returns:
-        A name from ``panel_top_left`` to ``panel_bottom_right``, or
-        ``panel_center``.
-    """
-    vertical = "top" if row == 0 else "bottom" if row == rows - 1 else ""
-    horizontal = (
-        "left" if column == 0 else "right" if column == columns - 1 else ""
-    )
-    piece = "_".join(part for part in (vertical, horizontal) if part)
-    return "panel_" + (piece or "center")

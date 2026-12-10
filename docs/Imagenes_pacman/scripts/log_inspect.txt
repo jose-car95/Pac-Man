@@ -1,0 +1,16 @@
+inicio inspect
+sprites.ai mesas=48 mesa0=0,0,24,-24 nombre0=player_up_0 color=DocumentColorSpace.RGB
+mesa47=224,-160,248,-184 wall_15
+assets existe: true
+pngs: 59
+panel_top.png artboard 1000x640 pt
+panel_bottom_right.png artboard 1000x640 pt
+panel_top_right.png artboard 1000x640 pt
+panel_left.png artboard 1000x640 pt
+panel_bottom_left.png artboard 1000x640 pt
+panel_right.png artboard 1000x640 pt
+panel_center.png artboard 1000x640 pt
+panel_top_left.png artboard 1000x640 pt
+panel_bottom.png artboard 1000x640 pt
+menu_background.png artboard 1000x640 pt
+fin

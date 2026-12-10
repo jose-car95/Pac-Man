@@ -9,7 +9,7 @@ from pacman.ui.input import (
     SKIP_NAME_KEYS,
 )
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.menu_box import draw_menu_box
+from pacman.ui.views.menu_box import END_SCREENS, draw_menu_box
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.text import draw_help
 
@@ -43,7 +43,7 @@ class NameEntryScene:
         Args:
             navigator: The state machine that switches the screens.
             factory: Builds the screen that comes next.
-            title: How the game ended, such as "GAME OVER".
+            title: How the game ended: "GAME OVER" or "VICTORY".
             score: The final points of the game.
         """
         self._navigator = navigator
@@ -93,13 +93,16 @@ class NameEntryScene:
             self._error = True
 
     def draw(self, renderer: Renderer) -> None:
-        """Draw the result and the name in a box, and the keys at the bottom.
+        """Draw the screen of the result, the score, the name and the keys.
+
+        The title is part of the image of the screen.
 
         Args:
             renderer: The renderer to draw with.
         """
-        draw_help(renderer, NAME_HELP)
-        lines = [self._title, f"SCORE {self._score}", self._name + CURSOR]
+        lines = [f"SCORE {self._score}", self._name + CURSOR]
         if self._error:
             lines.append(NAME_ERROR)
-        draw_menu_box(renderer, self._sprites, lines)
+        screen = END_SCREENS[self._title]
+        draw_menu_box(renderer, self._sprites, lines, screen)
+        draw_help(renderer, NAME_HELP)

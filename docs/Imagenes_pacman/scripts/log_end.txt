@@ -1,0 +1,7 @@
+inicio
+end_background_gameover 2872
+end_background_victory 2136
+title_game_over 273
+title_victory 233
+guardado
+fin ok

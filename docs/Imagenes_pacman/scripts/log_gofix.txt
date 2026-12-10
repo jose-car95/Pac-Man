@@ -1,0 +1,2 @@
+base 1480x900 pos 0,0
+fin ok

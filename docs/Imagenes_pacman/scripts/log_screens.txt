@@ -1,0 +1,3 @@
+inicio
+sprite pac_gameover_src.png 191.365351869648x191.365351869648
+fin ok

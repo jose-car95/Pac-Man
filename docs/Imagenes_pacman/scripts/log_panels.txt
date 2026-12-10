@@ -1,0 +1,5 @@
+inicio
+panel_victory ok
+panel_game_over ok
+guardado
+fin ok

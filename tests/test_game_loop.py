@@ -1,9 +1,11 @@
 """Tests for the fixed time step of the main loop."""
 
+from pathlib import Path
+
 import pytest
 from fakes import RecordingRenderer
 
-from pacman.ui.backend.renderer import Key, Renderer
+from pacman.ui.backend.renderer import Image, Key, Renderer
 from pacman.ui.game_loop import MAX_FRAME, STEP, GameLoop
 from pacman.ui.scenes.manager import SceneManager
 
@@ -72,6 +74,27 @@ def test_every_frame_draws_and_presents_once() -> None:
     assert scene.draws == 2
     assert renderer.clears == 2
     assert renderer.presents == 2
+
+
+def test_every_frame_starts_with_the_background() -> None:
+    """The background covers the window before the scene draws."""
+    calls: list[str] = []
+
+    class OrderRenderer(RecordingRenderer):
+        def load_image(self, path: Path) -> Image:
+            return Image(path.stem)
+
+        def draw_image(self, image: Image, x: int, y: int) -> None:
+            calls.append(f"{image} {x} {y}")
+
+    class MarkingScene(CountingScene):
+        def draw(self, renderer: Renderer) -> None:
+            calls.append("scene")
+
+    manager = SceneManager()
+    manager.start(MarkingScene())
+    GameLoop(manager, OrderRenderer()).on_frame(0.0)
+    assert calls == ["background 0 0", "scene"]
 
 
 def test_quit_stops_the_renderer_and_the_steps() -> None:
