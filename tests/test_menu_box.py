@@ -34,6 +34,7 @@ class BoxRenderer(RecordingRenderer):
         """Start with nothing drawn."""
         super().__init__()
         self.tiles: list[tuple[int, int]] = []
+        self.pieces: dict[tuple[int, int], str] = {}
         self.lines: list[tuple[str, int, int]] = []
         self.order: list[str] = []
 
@@ -42,9 +43,9 @@ class BoxRenderer(RecordingRenderer):
         return Image(path.stem)
 
     def draw_image(self, image: Image, x: int, y: int) -> None:
-        """Record a tile of the box and its place."""
-        assert str(image) == "menu_box"
+        """Record a tile of the box, its place and which piece it is."""
         self.tiles.append((x, y))
+        self.pieces[(x, y)] = str(image)
         self.order.append("tile")
 
     def draw_text(self, text: str, x: int, y: int, color: Color) -> None:
@@ -152,6 +153,28 @@ def test_the_options_are_centred_as_one_block() -> None:
     text = importlib.import_module("pacman.ui.views.text")
     expected = text.block_x(MAIN_MENU[1:], left, right - left)
     assert {x for _, x, _ in renderer.lines[1:]} == {expected}
+
+
+def test_the_box_is_a_panel_of_nine_pieces() -> None:
+    """Corners at the corners, edges along the sides, centre inside (#70)."""
+    renderer = draw(PAUSE)
+    left, top, right, bottom = bounds(renderer.tiles)
+    last_x, last_y = right - CELL, bottom - CELL
+    pieces = renderer.pieces
+    assert pieces[(left, top)] == "panel_top_left"
+    assert pieces[(last_x, top)] == "panel_top_right"
+    assert pieces[(left, last_y)] == "panel_bottom_left"
+    assert pieces[(last_x, last_y)] == "panel_bottom_right"
+    assert pieces[(left + CELL, top)] == "panel_top"
+    assert pieces[(left + CELL, last_y)] == "panel_bottom"
+    assert pieces[(left, top + CELL)] == "panel_left"
+    assert pieces[(last_x, top + CELL)] == "panel_right"
+    inside = [
+        name
+        for (x, y), name in pieces.items()
+        if left < x < last_x and top < y < last_y
+    ]
+    assert inside and set(inside) == {"panel_center"}
 
 
 def test_the_text_is_drawn_over_the_tiles() -> None:

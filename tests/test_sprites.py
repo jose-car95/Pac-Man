@@ -13,7 +13,7 @@ import pytest
 
 from pacman.maze.board import CLOSED, Wall
 from pacman.ui.backend.pygame_backend import PygameRenderer
-from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
+from pacman.ui.layout import HUD_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH
 from tools.generate_sprites import SIZE
 from tools.png import SIGNATURE, Pixel, encode_png
 
@@ -30,12 +30,22 @@ EXPECTED = sorted(
         for way in WAYS
     ]
     + ["ghost_edible", "ghost_eyes", "pacgum", "super_pacgum"]
-    + ["menu_box"]
+    + [
+        f"panel_{piece}"
+        for piece in (
+            "top_left", "top", "top_right",
+            "left", "center", "right",
+            "bottom_left", "bottom", "bottom_right",
+        )
+    ]
 )
-"""The sprites of one maze cell."""
+"""The sprites of one maze cell; the panel of the menus has 9 (#70)."""
 
-BACKGROUNDS = ["menu_background"]
-"""The images as big as the window (#70)."""
+BACKGROUNDS = {
+    "menu_background": (WINDOW_WIDTH, WINDOW_HEIGHT),
+    "hud_background": (WINDOW_WIDTH, HUD_HEIGHT),
+}
+"""The images that cover a whole area of the window, and their size (#70)."""
 
 
 def read_header(content: bytes) -> tuple[int, int, int, int]:
@@ -73,17 +83,19 @@ def load_pixels(name: str) -> list[list[tuple[int, ...]]]:
 
 
 def test_there_is_one_file_for_every_sprite() -> None:
-    """The 49 cells and the backgrounds are there, and nothing else."""
+    """The 57 cells and the backgrounds are there, and nothing else."""
     names = sorted(path.stem for path in SPRITES.glob("*.png"))
-    assert len(EXPECTED) == 49
-    assert names == sorted(EXPECTED + BACKGROUNDS)
+    assert len(EXPECTED) == 57
+    assert names == sorted(EXPECTED + list(BACKGROUNDS))
 
 
-@pytest.mark.parametrize("name", BACKGROUNDS)
-def test_a_background_is_as_big_as_the_window(name: str) -> None:
-    """Drawn at (0, 0) without scaling, it must fit the window exactly."""
+@pytest.mark.parametrize(("name", "size"), BACKGROUNDS.items())
+def test_a_background_fills_its_area_exactly(
+    name: str, size: tuple[int, int]
+) -> None:
+    """Drawn without scaling, it must have the exact size of its area."""
     content = (SPRITES / f"{name}.png").read_bytes()
-    assert read_header(content) == (WINDOW_WIDTH, WINDOW_HEIGHT, 8, 6)
+    assert read_header(content) == (*size, 8, 6)
 
 
 @pytest.mark.parametrize("name", EXPECTED)
@@ -98,7 +110,7 @@ def test_the_renderer_can_load_every_sprite() -> None:
     renderer = PygameRenderer()
     renderer.open_window(100, 100, "Sprites")
     try:
-        for name in EXPECTED + BACKGROUNDS:
+        for name in EXPECTED + list(BACKGROUNDS):
             renderer.load_image(SPRITES / f"{name}.png")
     finally:
         renderer.close_window()

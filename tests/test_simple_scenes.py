@@ -176,9 +176,8 @@ def test_the_menu_draws_its_background_first() -> None:
     renderer = ImageRenderer()
     menu.draw(renderer)
     assert renderer.images[0] == ("menu_background", 0, 0)
-    assert [name for name, _, _ in renderer.images[1:]] == (
-        ["menu_box"] * (len(renderer.images) - 1)
-    )
+    tiles = [name for name, _, _ in renderer.images[1:]]
+    assert tiles and all(name.startswith("panel_") for name in tiles)
 
 
 def test_the_menu_shows_its_four_options() -> None:

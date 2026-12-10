@@ -261,7 +261,9 @@ def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
     renderer = DrawingRenderer()
     pause.draw(renderer)
     assert "PAUSED" in [text for text, _ in renderer.written]
-    box = [(x, y) for name, x, y in renderer.drawn if name == "menu_box"]
+    box = [
+        (x, y) for name, x, y in renderer.drawn if name.startswith("panel_")
+    ]
     assert box
     top = min(y for _, y in box)
     bottom = max(y for _, y in box) + CELL

@@ -1,8 +1,9 @@
-"""The plain box that menus are written in, centred in the window.
+"""The panel that menus are written in, centred in the window.
 
-The pause menu and the main menu draw their options inside it. The box is
-a grid of ``menu_box`` tiles: its look comes from that image only, so it
-can be retouched later (a border, a shadow) without changing this code.
+The main menu, the pause and the name entry draw their lines inside it. The
+box is a grid of tiles made from 9 pieces (``panel_tile``): corners, edges
+and centre. Its look comes from those images only, so it can be retouched
+without changing this code.
 
 The width is fixed. The title is centred on its own and the options as
 one block, with an approximate width of the text; a line longer than the
@@ -14,6 +15,7 @@ from collections.abc import Sequence
 
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.layout import CELL, WINDOW_HEIGHT, WINDOW_WIDTH
+from pacman.ui.views.sprite_names import panel_tile
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.text import (
     LINE_HEIGHT,
@@ -21,9 +23,6 @@ from pacman.ui.views.text import (
     block_x,
     centered_x,
 )
-
-MENU_BOX = "menu_box"
-"""Name of the tile the box is made of."""
 
 BOX_COLUMNS = 10
 """Width of the box, in tiles. Enough for the longest option of a menu."""
@@ -44,11 +43,10 @@ def draw_menu_box(
 
     Args:
         renderer: The renderer to draw with.
-        sprites: Where the tile of the box comes from.
+        sprites: Where the pieces of the box come from.
         lines: The texts to write in the box, from top to bottom: a title
             and at least one more line.
     """
-    tile = sprites.image(renderer, MENU_BOX)
     box_height = 2 * PADDING + len(lines) * LINE_HEIGHT
     rows = math.ceil(box_height / CELL)
     box_width = BOX_COLUMNS * CELL
@@ -56,6 +54,8 @@ def draw_menu_box(
     top = (WINDOW_HEIGHT - rows * CELL) // 2
     for row in range(rows):
         for column in range(BOX_COLUMNS):
+            name = panel_tile(row, column, rows, BOX_COLUMNS)
+            tile = sprites.image(renderer, name)
             renderer.draw_image(tile, left + column * CELL, top + row * CELL)
     options_x = block_x(lines[1:], left, box_width)
     for number, line in enumerate(lines):
