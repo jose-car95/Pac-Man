@@ -62,8 +62,12 @@ should run on any recent Linux.
 ## Things to remember for #25 and #26
 
 The real build is done in #25: `pac-man.spec` at the root and `make build`
-(see the README, section *Build*). The points below are handled there,
-except the upload with `butler`, left for #26.
+(see the README, section *Build*). The points below are handled there.
+In #26 the zip was uploaded through the itch.io web page, without
+`butler`, as a restricted build. Its `.itch.toml` makes the itch app start
+the game with `config.json`; installed with the app and downloaded from the
+browser, the game starts and plays on a developer's machine (AT-40,
+2026-12-11). The school computers are still to check.
 
 - `.gitignore` ignores `*.spec`. The subject asks for the packaging
   script or spec at the root of the repository, so that rule must change

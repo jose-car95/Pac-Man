@@ -4,7 +4,7 @@ Probability and impact: Low / Medium / High.
 
 | ID | Risk | Prob. | Impact | Mitigation |
 |---|---|---|---|---|
-| R-01 | Packaging with PyInstaller for itch.io fails | Low | High | pygame is well supported by PyInstaller (D-009). Early spike in M1: package an empty pygame window and upload it to itch.io. Done on 2026-11-18, it works on Linux: see [packaging-spike.md](packaging-spike.md). Still to check with the real game, on the school computers. |
+| R-01 | Packaging with PyInstaller for itch.io fails | Low | High | pygame is well supported by PyInstaller (D-009). Early spike in M1: package an empty pygame window and upload it to itch.io. Done on 2026-11-18, it works on Linux: see [packaging-spike.md](packaging-spike.md). The real game was uploaded as a restricted build (#26) and installed from itch.io, with the itch app and as a zip from the browser: it starts and plays (AT-40, 2026-12-11, on a developer's machine). Still to check on the school computers. |
 | R-02 | Assigned maze generator misbehaves (tiny sizes, centre inside "42", global `random`) | High (known) | Medium | Adapter + validation + retries (D-004), integration tests against the real package. |
 | R-03 | A new version of the generator changes its interface during review | Low | Medium | Single adapter module; tests fail immediately if the interface changes. |
 | R-04 | Using a pygame function with no MLX equivalent | Medium | High | Allowed/forbidden table in the README; only `ui/backend/` imports pygame; review checklist; tests that fail if pygame is imported elsewhere or used outside the allowed list (issue #14). |
