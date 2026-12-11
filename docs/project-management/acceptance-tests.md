@@ -53,7 +53,7 @@ before the defense. Status: ⬜ not run, ✅ pass, ❌ fail (link the bug issue)
 
 | ID | Test | Expected | Status |
 |---|---|---|---|
-| AT-40 | Install from itch.io on a clean machine | Game starts and is fully playable | ⬜ |
+| AT-40 | Install from itch.io on a clean machine | Game starts and is fully playable | ✅ (itch app and browser download, on a developer's Linux machine, 2026-12-11; still to repeat on a school computer) |
 | AT-41 | Rebuild the package from the repository | Same result | ✅ (`make build`, 2026-12-09) |
 
 ## Bugs found and fixed
