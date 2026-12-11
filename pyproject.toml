@@ -11,7 +11,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Alternative rendering backend (see decision D-009): uv sync --extra mlx
+# Optional MiniLibX backend, the other graphics library the code supports
+# through the Renderer port: uv sync --extra mlx
 mlx = ["mlx"]
 
 [dependency-groups]

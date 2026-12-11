@@ -190,7 +190,7 @@ class PlacedRenderer(RecordingRenderer):
 
 
 def test_the_help_is_at_the_bottom_left() -> None:
-    """The keys go under everything else, on the left margin (#70)."""
+    """The keys go under everything else, on the left margin."""
     scene, _, _ = make_entry()
     renderer = PlacedRenderer()
     scene.draw(renderer)
