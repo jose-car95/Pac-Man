@@ -1,4 +1,4 @@
-# itch.io app manifest: how the itch app starts the game (issue #26).
+# itch.io app manifest: how the itch app starts the game.
 # The game needs exactly one argument, its config file.
 [[actions]]
 name = "play"

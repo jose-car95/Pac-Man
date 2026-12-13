@@ -69,7 +69,7 @@ def load_text() -> ModuleType:
 
 
 def test_a_centred_text_leaves_the_same_room_on_both_sides() -> None:
-    """Inside a space 400 px wide that starts at 100 (#70)."""
+    """Inside a space 400 px wide that starts at 100."""
     text = load_text()
     x = text.centered_x("HIGHSCORES", 100, 400)
     width = len("HIGHSCORES") * text.CHARACTER_WIDTH

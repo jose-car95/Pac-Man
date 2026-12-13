@@ -45,9 +45,10 @@ lint-strict:
 test:
 	$(UV) run pytest
 
-# Executable for Linux (D-019), rebuilt from scratch each time. The zip
-# holds the executable, the default config, the in-package instructions and
-# the itch.io manifest, all at its top level, where the itch app looks.
+# One executable for Linux, the system of the school, rebuilt from scratch.
+# The zip holds the executable, the default config, the in-package
+# instructions and the itch.io manifest, all at its top level, where the
+# itch app looks.
 PACKAGE_FILES := pac-man config.json README.txt .itch.toml
 
 build:

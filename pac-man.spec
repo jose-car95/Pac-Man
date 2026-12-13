@@ -1,4 +1,4 @@
-# PyInstaller spec of the game: one Linux executable (decision D-019).
+# PyInstaller spec of the game: one executable for Linux.
 # Build it with `make build`, which also makes the zip for itch.io.
 # PyInstaller runs this file as Python and gives it Analysis, PYZ and EXE.
 
