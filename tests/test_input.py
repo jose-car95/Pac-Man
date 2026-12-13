@@ -124,3 +124,31 @@ def file_name(path: Path) -> str:
 def test_scenes_name_no_keys(path: Path) -> None:
     """The scenes ask ``pacman.ui.input``; they never write ``Key.X``."""
     assert named_keys(path) == set()
+
+
+@pytest.mark.parametrize(
+    ("selected", "key", "expected"),
+    [
+        (0, Key.DOWN, 1),
+        (0, Key.S, 1),
+        (2, Key.UP, 1),
+        (2, Key.W, 1),
+        (3, Key.DOWN, 0),
+        (0, Key.UP, 3),
+        (1, Key.ENTER, 1),
+        (1, Key.LEFT, 1),
+    ],
+)
+def test_move_selection_in_a_menu_of_four(
+    selected: int, key: Key, expected: int
+) -> None:
+    """Down and up move one option and wrap; other keys keep the option."""
+    move_selection = load_input().move_selection
+    assert move_selection(selected, key, 4) == expected
+
+
+@pytest.mark.parametrize("name", ["menu.py", "pause.py"])
+def test_menus_move_the_selection_in_one_place(name: str) -> None:
+    """The menus do not compute the wrap-around themselves."""
+    text = (SCENES / name).read_text(encoding="utf-8")
+    assert "% len(" not in text

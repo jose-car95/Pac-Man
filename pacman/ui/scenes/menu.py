@@ -4,12 +4,7 @@ from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.menu_box import draw_menu_box, menu_lines
-from pacman.ui.input import (
-    MENU_UP_KEYS,
-    MENU_DOWN_KEYS,
-    CHOOSE_KEYS,
-    QUIT_KEYS
-)
+from pacman.ui.input import CHOOSE_KEYS, QUIT_KEYS, move_selection
 
 MENU_OPTIONS = ("Start Game", "View Highscores", "Instructions", "Exit")
 """The options of the main menu, top to bottom; ``_choose`` uses this order."""
@@ -50,12 +45,12 @@ class MenuScene:
         """
         if key in QUIT_KEYS:
             self._navigator.quit()
-        elif key in MENU_DOWN_KEYS:
-            self._selected = (self._selected + 1) % len(MENU_OPTIONS)
-        elif key in MENU_UP_KEYS:
-            self._selected = (self._selected - 1) % len(MENU_OPTIONS)
         elif key in CHOOSE_KEYS:
             self._choose()
+        else:
+            self._selected = move_selection(
+                self._selected, key, len(MENU_OPTIONS)
+            )
 
     def _choose(self) -> None:
         """Open the screen of the selected option, or close the game."""

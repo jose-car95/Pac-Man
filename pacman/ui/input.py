@@ -47,6 +47,28 @@ MENU_DOWN_KEYS: frozenset[Key] = frozenset({Key.DOWN, Key.S})
 CHOOSE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """In a menu, choose the selected option."""
 
+
+def move_selection(selected: int, key: Key, count: int) -> int:
+    """Give the option selected after a key in a menu.
+
+    Down and up move one option and wrap around the ends: down from the
+    last option goes to the first, and up from the first to the last.
+
+    Args:
+        selected: Index of the option selected now.
+        key: The key that was pressed.
+        count: Number of options of the menu.
+
+    Returns:
+        The index of the selected option; the same one for any other key.
+    """
+    if key in MENU_DOWN_KEYS:
+        return (selected + 1) % count
+    if key in MENU_UP_KEYS:
+        return (selected - 1) % count
+    return selected
+
+
 NAME_CHARACTERS_BY_KEY: dict[Key, str] = {
     Key(character): character.upper() for character in LETTERS_AND_DIGITS
 } | {Key.SPACE: " "}
