@@ -113,13 +113,7 @@ class Session:
             self._skip_requested = False
             return self._finish_level()
         dt = min(dt, MAX_DT)
-        events: list[GameEvent] = []
-        for cell in self._player.update(dt, action):
-            eaten = self._pacgums.eat(cell)
-            if eaten is not None:
-                events.append(eaten)
-                if isinstance(eaten, SuperPacgumEaten):
-                    self._frightened.start()
+        events = self._move_player(dt, action)
         self._frightened.update(dt)
         if Cheat.FREEZE not in self._cheats:
             self._move_ghosts(dt)
@@ -127,14 +121,7 @@ class Session:
         for ghost_eaten in result.eaten:
             self._eat_ghost_at(ghost_eaten.position)
         events.extend(result.eaten)
-        if result.player_hit and Cheat.INVINCIBLE not in self._cheats:
-            events.extend(self._lose_life(restart_level=False))
-        elif self._pacgums.cleared:
-            events.extend(self._finish_level())
-        else:
-            self._time_left -= dt
-            if self._time_left <= 0:
-                events.extend(self._lose_life(restart_level=True))
+        events.extend(self._end_of_step(dt, result.player_hit))
         for event in events:
             self._score.apply(event)
         return events
@@ -236,6 +223,52 @@ class Session:
         else:
             self._player.speed = PLAYER_SPEED
         self._player.through_walls = Cheat.THROUGH_WALLS in self._cheats
+
+    def _move_player(
+        self, dt: float, action: Direction | None
+    ) -> list[GameEvent]:
+        """Move the player and eat the pacgums on its way.
+
+        A super-pacgum makes the ghosts edible.
+
+        Args:
+            dt: Seconds of game time in this step.
+            action: Direction the player asks for, or None.
+
+        Returns:
+            One event for each pacgum eaten, in order.
+        """
+        events: list[GameEvent] = []
+        for cell in self._player.update(dt, action):
+            eaten = self._pacgums.eat(cell)
+            if eaten is not None:
+                events.append(eaten)
+                if isinstance(eaten, SuperPacgumEaten):
+                    self._frightened.start()
+        return events
+
+    def _end_of_step(self, dt: float, player_hit: bool) -> list[GameEvent]:
+        """Decide how the step ends: a life lost, a level won, or time.
+
+        Being caught by a ghost is checked first, then the end of the
+        pacgums, and only then the clock runs.
+
+        Args:
+            dt: Seconds of game time in this step.
+            player_hit: Whether a ghost caught the player in this step.
+
+        Returns:
+            The events of a life lost or of the end of the level, or an
+            empty list when the game just goes on.
+        """
+        if player_hit and Cheat.INVINCIBLE not in self._cheats:
+            return self._lose_life(restart_level=False)
+        if self._pacgums.cleared:
+            return self._finish_level()
+        self._time_left -= dt
+        if self._time_left <= 0:
+            return self._lose_life(restart_level=True)
+        return []
 
     def _move_ghosts(self, dt: float) -> None:
         """Move every ghost towards its target, or away from the player.
