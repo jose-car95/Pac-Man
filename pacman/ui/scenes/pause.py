@@ -5,12 +5,7 @@ from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
 from pacman.ui.views.menu_box import draw_menu_box, menu_lines
 from pacman.ui.views.sprites import SpriteSheet
-from pacman.ui.input import (
-    RESUME_KEYS,
-    MENU_UP_KEYS,
-    MENU_DOWN_KEYS,
-    CHOOSE_KEYS
-)
+from pacman.ui.input import CHOOSE_KEYS, RESUME_KEYS, move_selection
 
 PAUSE_OPTIONS = ("Resume", "Main menu")
 """Pause options to choose when pressing PAUSE_KEYS during a game."""
@@ -72,15 +67,15 @@ class PauseScene:
         """
         if key in RESUME_KEYS:
             self._resume()
-        elif key in MENU_DOWN_KEYS:
-            self._selected = (self._selected + 1) % len(PAUSE_OPTIONS)
-        elif key in MENU_UP_KEYS:
-            self._selected = (self._selected - 1) % len(PAUSE_OPTIONS)
         elif key in CHOOSE_KEYS:
             if self._selected == 0:
                 self._resume()
             else:
                 self._leave_game()
+        else:
+            self._selected = move_selection(
+                self._selected, key, len(PAUSE_OPTIONS)
+            )
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the game, and the pause menu in a box over the maze.
