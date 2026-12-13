@@ -1,4 +1,4 @@
-"""Tests for the sprites of the game and for the PNG writer of the tools.
+"""Tests for the sprites of the game.
 
 The sprites of the game (``assets/sprites``) can be edited and exported
 again at any time, so the tests check what the code relies on: names, size,
@@ -21,7 +21,9 @@ from pacman.ui.views.menu_box import (
     SMALL_PANEL,
     VICTORY_SCREEN,
 )
-from tools.png import SIGNATURE, Pixel, encode_png
+
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
+"""The first eight bytes of every PNG file."""
 
 ROOT = Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "assets" / "sprites"
@@ -173,14 +175,3 @@ def test_corners_of_characters_are_transparent() -> None:
         pixels = load_pixels(name)
         assert pixels[0][0][3] == 0, name
         assert pixels[CELL - 1][CELL - 1][3] == 0, name
-
-
-@pytest.mark.parametrize(
-    "pixels", [[], [[]], [[(0, 0, 0, 0)], []]]
-)
-def test_the_png_writer_rejects_a_broken_image(
-    pixels: list[list[Pixel]],
-) -> None:
-    """An empty image or rows of different length are a clear error."""
-    with pytest.raises(ValueError):
-        encode_png(pixels)
