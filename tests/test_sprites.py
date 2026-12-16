@@ -14,7 +14,7 @@ import pytest
 from pacman.maze.board import CLOSED, Wall
 from pacman.ui.backend.pygame_backend import PygameRenderer
 from pacman.ui.layout import CELL, WINDOW_HEIGHT, WINDOW_WIDTH
-from pacman.ui.views.menu_box import (
+from pacman.ui.views.panels import (
     GAME_OVER_SCREEN,
     HIGHSCORES_SCREEN,
     LARGE_PANEL,

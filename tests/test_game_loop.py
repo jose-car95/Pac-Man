@@ -8,6 +8,7 @@ from fakes import RecordingRenderer
 from pacman.ui.backend.renderer import Image, Key, Renderer
 from pacman.ui.game_loop import MAX_FRAME, STEP, GameLoop
 from pacman.ui.scenes.manager import SceneManager
+from pacman.ui.views.sprites import SpriteSheet
 
 
 class CountingScene:
@@ -40,7 +41,7 @@ def make_loop() -> tuple[GameLoop, CountingScene, RecordingRenderer]:
     scene = CountingScene()
     manager.start(scene)
     renderer = RecordingRenderer()
-    return GameLoop(manager, renderer), scene, renderer
+    return GameLoop(manager, renderer, SpriteSheet()), scene, renderer
 
 
 def test_a_frame_of_a_tenth_of_a_second_gives_six_steps() -> None:
@@ -93,7 +94,7 @@ def test_every_frame_starts_with_the_background() -> None:
 
     manager = SceneManager()
     manager.start(MarkingScene())
-    GameLoop(manager, OrderRenderer()).on_frame(0.0)
+    GameLoop(manager, OrderRenderer(), SpriteSheet()).on_frame(0.0)
     assert calls == ["background 0 0", "scene"]
 
 
@@ -111,7 +112,7 @@ def test_the_renderer_is_stopped_when_the_scenes_quit() -> None:
     manager = SceneManager()
     manager.start(CountingScene())
     renderer = RecordingRenderer()
-    loop = GameLoop(manager, renderer)
+    loop = GameLoop(manager, renderer, SpriteSheet())
     manager.quit()
     loop.on_frame(0.1)
     assert renderer.stopped
@@ -127,6 +128,6 @@ def test_keys_are_sent_to_the_current_scene() -> None:
             received.append(key)
 
     manager.start(KeyScene())
-    loop = GameLoop(manager, RecordingRenderer())
+    loop = GameLoop(manager, RecordingRenderer(), SpriteSheet())
     loop.on_key(Key.ENTER)
     assert received == [Key.ENTER]

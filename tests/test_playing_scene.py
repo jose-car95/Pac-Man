@@ -78,7 +78,7 @@ def make_scene(
     navigator = FakeNavigator()
     factory = FakeFactory()
     view = GameView(SpriteSheet())
-    scene = PlayingScene(navigator, factory, session, view)
+    scene = PlayingScene(navigator, factory, SpriteSheet(), session, view)
     return scene, navigator, factory
 
 
@@ -129,7 +129,7 @@ def test_game_over_leads_to_the_end_screen_with_the_score() -> None:
     session = FakeSession(script=[[GameOver()]], score=1230)
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
-    assert navigator.targets[0].name == "GAME OVER 1230"
+    assert navigator.targets[0].name == "screen_game_over 1230"
 
 
 def test_victory_leads_to_the_victory_screen_with_the_score() -> None:
@@ -137,7 +137,7 @@ def test_victory_leads_to_the_victory_screen_with_the_score() -> None:
     session = FakeSession(script=[[LevelWon(1), Victory()]], score=5400)
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
-    assert navigator.targets[0].name == "VICTORY 5400"
+    assert navigator.targets[0].name == "screen_victory 5400"
 
 
 def test_a_cheated_game_asks_for_the_end_screen_without_a_name() -> None:
@@ -145,7 +145,7 @@ def test_a_cheated_game_asks_for_the_end_screen_without_a_name() -> None:
     session = FakeSession(script=[[GameOver()]], score=1230, cheated=True)
     scene, navigator, _ = make_scene(session)
     scene.update(0.05)
-    assert navigator.targets[0].name == "GAME OVER 1230 cheated"
+    assert navigator.targets[0].name == "screen_game_over 1230 cheated"
 
 
 @pytest.mark.parametrize(
@@ -194,7 +194,7 @@ def make_pause() -> tuple[PauseScene, FakeSession, FakeNavigator, Marker]:
     session = FakeSession()
     navigator = FakeNavigator()
     game = Marker("game")
-    pause = PauseScene(navigator, FakeFactory(), game, session)
+    pause = PauseScene(navigator, FakeFactory(), SpriteSheet(), game, session)
     return pause, session, navigator, game
 
 
@@ -291,5 +291,11 @@ def test_other_keys_in_pause_do_nothing(key: Key) -> None:
 def test_the_menu_is_only_built_when_the_player_leaves() -> None:
     """Pausing does not build a menu that may never be shown."""
     factory = FakeFactory()
-    PauseScene(FakeNavigator(), factory, Marker("game"), FakeSession())
+    PauseScene(
+        FakeNavigator(),
+        factory,
+        SpriteSheet(),
+        Marker("game"),
+        FakeSession()
+    )
     assert factory.built == []

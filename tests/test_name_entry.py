@@ -8,12 +8,13 @@ from fakes import FakeFactory, FakeNavigator, RecordingRenderer
 from pacman.ui.backend.renderer import Color, Image, Key
 from pacman.ui.layout import WINDOW_HEIGHT
 from pacman.ui.scenes.name_entry import NameEntryScene
-from pacman.ui.views.menu_box import (
+from pacman.ui.views.panels import (
     GAME_OVER_SCREEN,
     VICTORY_SCREEN,
     Panel,
 )
 from pacman.ui.views.text import CHARACTER_WIDTH, LINE_HEIGHT, MARGIN
+from pacman.ui.views.sprites import SpriteSheet
 
 HELP = "TYPE YOUR NAME   BACKSPACE: delete   ENTER: save   ESC: skip"
 """The keys of the screen, shown at the bottom."""
@@ -36,7 +37,13 @@ def make_entry() -> tuple[NameEntryScene, FakeNavigator, FakeFactory]:
     """
     navigator = FakeNavigator()
     factory = FakeFactory()
-    scene = NameEntryScene(navigator, factory, "GAME OVER", 1230)
+    scene = NameEntryScene(
+        navigator,
+        factory,
+        SpriteSheet(),
+        GAME_OVER_SCREEN,
+        1230
+    )
     return scene, navigator, factory
 
 
@@ -217,17 +224,23 @@ class PanelRenderer(PlacedRenderer):
         self.images.append((str(image), x, y))
 
 
-def draw_end(title: str, error: bool = False) -> PanelRenderer:
+def draw_end(screen: Panel, error: bool = False) -> PanelRenderer:
     """Draw the end screen of a game with a title, and return what it drew.
 
     Args:
-        title: How the game ended.
+        screen: The image of the end.
         error: True to press ENTER first, so the error line is shown too.
 
     Returns:
         The renderer, with the images and the texts it was given.
     """
-    scene = NameEntryScene(FakeNavigator(), FakeFactory(), title, 1230)
+    scene = NameEntryScene(
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        screen,
+        1230
+    )
     if error:
         scene.handle_key(Key.ENTER)
     renderer = PanelRenderer()
@@ -243,15 +256,15 @@ def test_each_end_has_its_own_screen_and_no_title_text(
     title: str, screen: Panel
 ) -> None:
     """The title is drawn in the image, so it is not written again."""
-    renderer = draw_end(title)
+    renderer = draw_end(screen)
     assert renderer.images == [(screen.name, 0, 0)]
     assert title not in renderer.placed
 
 
-@pytest.mark.parametrize("title", ["VICTORY", "GAME OVER"])
-def test_the_text_fits_in_the_frame_of_the_end_screen(title: str) -> None:
+@pytest.mark.parametrize("screen", [VICTORY_SCREEN, GAME_OVER_SCREEN])
+def test_the_text_fits_in_the_frame_of_the_end_screen(screen: Panel) -> None:
     """Score, name and error stay in the free frame under the drawing."""
-    renderer = draw_end(title, error=True)
+    renderer = draw_end(screen, error=True)
     renderer.placed.pop(HELP)
     assert set(renderer.placed) == {"SCORE 1230", "_", ERROR}
     for text, (x, y) in renderer.placed.items():

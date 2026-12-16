@@ -21,6 +21,8 @@ from pacman.ui.scenes.name_entry import NameEntryScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
 from pacman.ui.views.text import LINE_HEIGHT, MARGIN, draw_lines
+from pacman.ui.views.sprites import SpriteSheet
+from pacman.ui.views.panels import GAME_OVER_SCREEN, VICTORY_SCREEN, Panel
 
 TEXT_HEIGHT = 24
 """Height of a line of text, in pixels (the size of the default font)."""
@@ -105,7 +107,12 @@ def test_a_screen_of_text_centres_its_title_and_its_block() -> None:
     """Title centred alone, the rest as one block, the help at the bottom."""
     renderer = PlacedRenderer()
     lines = ["HIGHSCORES", " 1. AB  10", "10. ABCDEFGHIJ  5"]
-    MessageScene(FakeNavigator(), FakeFactory(), lines).draw(renderer)
+    MessageScene(
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        lines
+    ).draw(renderer)
     text = load_text()
     title_x = text.centered_x("HIGHSCORES", 0, WINDOW_WIDTH)
     body_x = text.block_x(lines[1:], 0, WINDOW_WIDTH)
@@ -137,7 +144,7 @@ def make_menu() -> tuple[MenuScene, FakeNavigator, FakeFactory]:
     """
     navigator = FakeNavigator()
     factory = FakeFactory()
-    return MenuScene(navigator, factory), navigator, factory
+    return MenuScene(navigator, factory, SpriteSheet()), navigator, factory
 
 
 def menu_texts(menu: MenuScene) -> list[str]:
@@ -184,7 +191,12 @@ def test_the_menu_is_drawn_in_the_small_panel() -> None:
 def test_a_screen_of_text_is_drawn_in_the_large_panel() -> None:
     """The highscores and the instructions need more room."""
     renderer = ImageRenderer()
-    MessageScene(FakeNavigator(), FakeFactory(), ["TITLE"]).draw(renderer)
+    MessageScene(
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        ["TITLE"]
+    ).draw(renderer)
     assert [name for name, _, _ in renderer.images] == ["panel_large"]
 
 
@@ -257,7 +269,7 @@ def test_the_end_screen_shows_its_title_and_goes_to_the_menu() -> None:
     """The lines and the help line are drawn; ENTER builds a fresh menu."""
     navigator = FakeNavigator()
     factory = FakeFactory()
-    message = MessageScene(navigator, factory, ["GAME OVER"])
+    message = MessageScene(navigator, factory, SpriteSheet(), ["GAME OVER"])
     renderer = RecordingRenderer()
     message.draw(renderer)
     assert renderer.texts == ["GAME OVER", "ENTER: continue"]
@@ -281,21 +293,29 @@ def test_the_error_screen_shows_the_message_and_closes_by_itself() -> None:
 def test_the_factory_builds_each_screen() -> None:
     """Menu, new game and end screen come out of the real factory."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
     assert isinstance(factory.menu(), MenuScene)
     assert isinstance(factory.new_game(), PlayingScene)
-    screen = factory.finished("VICTORY", 5400, False)
+    screen = factory.finished(VICTORY_SCREEN, 5400, False)
     assert isinstance(screen, NameEntryScene)
 
 
 def test_the_end_screen_shows_the_final_score() -> None:
     """The points the player made; GAME OVER is drawn in the image."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
     renderer = RecordingRenderer()
-    factory.finished("GAME OVER", 1230, False).draw(renderer)
+    factory.finished(GAME_OVER_SCREEN, 1230, False).draw(renderer)
     assert renderer.texts[0] == "SCORE 1230"
     assert "GAME OVER" not in renderer.texts
 
@@ -318,20 +338,27 @@ class ImageNames(RecordingRenderer):
 
 
 @pytest.mark.parametrize(
-    ("title", "panel"),
-    [("VICTORY", "screen_victory"), ("GAME OVER", "screen_game_over")],
+    ("screen", "panel"),
+    [
+        (VICTORY_SCREEN, "screen_victory"),
+        (GAME_OVER_SCREEN, "screen_game_over")
+    ],
 )
 def test_a_cheated_game_shows_its_score_and_does_not_ask_for_a_name(
-    title: str, panel: str
+    screen: Panel, panel: str
 ) -> None:
     """The end screen, the score and a note: nothing is typed or saved."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
-    screen = factory.finished(title, 0, True)
-    assert isinstance(screen, MessageScene)
+    end = factory.finished(screen, 0, True)
+    assert isinstance(end, MessageScene)
     renderer = ImageNames()
-    screen.draw(renderer)
+    end.draw(renderer)
     assert renderer.images == [panel]
     assert renderer.texts[:3] == [
         "SCORE 0",
@@ -346,7 +373,7 @@ def test_the_highscores_screen_lists_the_loaded_scores() -> None:
         GameConfig(),
         MazeGeneratorProvider(),
         FakeNavigator(),
-        [Score("ANA", 300)],
+        SpriteSheet(), [Score("ANA", 300)],
     )
     screen = factory.highscores()
     renderer = RecordingRenderer()
@@ -358,7 +385,11 @@ def test_the_highscores_screen_lists_the_loaded_scores() -> None:
 def test_the_highscores_screen_with_no_scores() -> None:
     """An empty table still gives a screen, with a clear message."""
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
     renderer = RecordingRenderer()
     factory.highscores().draw(renderer)
@@ -368,7 +399,11 @@ def test_the_highscores_screen_with_no_scores() -> None:
 def test_the_instructions_screen_shows_the_controls_and_the_rules() -> None:
     """The real text, with the numbers of the settings, and the help line."""
     factory = GameSceneFactory(
-        GameConfig(lives=7), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(lives=7),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
     screen = factory.instructions()
     renderer = RecordingRenderer()
@@ -401,7 +436,7 @@ def test_saving_a_score_writes_the_file_and_shows_the_list(
         GameConfig(),
         MazeGeneratorProvider(),
         FakeNavigator(),
-        [Score("ANA", 300)],
+        SpriteSheet(), [Score("ANA", 300)],
     )
     screen = factory.save_score("ABEL", 1230)
     renderer = RecordingRenderer()
@@ -423,7 +458,11 @@ def test_a_saved_score_is_in_the_list_of_the_menu_too(
     """The table in memory changes, not only the file."""
     monkeypatch.chdir(tmp_path)
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), []
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        []
     )
     factory.save_score("ABEL", 1230)
     renderer = RecordingRenderer()
@@ -438,7 +477,11 @@ def test_a_score_below_a_full_table_does_not_enter(
     monkeypatch.chdir(tmp_path)
     full = [Score(f"P{place}", 1000 - place) for place in range(10)]
     factory = GameSceneFactory(
-        GameConfig(), MazeGeneratorProvider(), FakeNavigator(), full
+        GameConfig(),
+        MazeGeneratorProvider(),
+        FakeNavigator(),
+        SpriteSheet(),
+        full
     )
     factory.save_score("ABEL", 5)
     renderer = RecordingRenderer()

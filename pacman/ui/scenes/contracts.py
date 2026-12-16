@@ -7,6 +7,7 @@ gets the screens it needs from the factory at the moment it needs them.
 from typing import Protocol
 
 from pacman.ui.backend.renderer import Key, Renderer
+from pacman.ui.views.panels import Panel
 
 
 class Scene(Protocol):
@@ -64,11 +65,12 @@ class SceneFactory(Protocol):
         """Return the playing screen of a new game."""
         ...
 
-    def finished(self, text: str, score: int, cheated: bool) -> Scene:
+    def finished(self, screen: Panel, score: int, cheated: bool) -> Scene:
         """Return the screen shown when a game ends.
 
         Args:
-            text: The title of the screen, such as "GAME OVER".
+            screen: The image of the end, ``GAME_OVER_SCREEN`` or
+                ``VICTORY_SCREEN``.
             score: The final points of the game.
             cheated: True if the game used any cheat.
         """
