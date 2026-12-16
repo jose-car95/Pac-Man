@@ -1,13 +1,11 @@
 """The main menu: its options in a box in the middle of the window."""
 
 from pacman.ui.backend.renderer import Key, Renderer
-from pacman.ui.input import CHOOSE_KEYS, QUIT_KEYS, move_selection
+from pacman.ui.input import QUIT_KEYS
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.menu_box import draw_menu_box, menu_lines
+from pacman.ui.scenes.menu_selection import MenuSelection
+from pacman.ui.views.panels import draw_panel
 from pacman.ui.views.sprites import SpriteSheet
-
-MENU_OPTIONS = ("Start Game", "View Highscores", "Instructions", "Exit")
-"""The options of the main menu, top to bottom; ``_choose`` uses this order."""
 
 
 class MenuScene:
@@ -17,18 +15,29 @@ class MenuScene:
     game at once.
     """
 
-    def __init__(self, navigator: Navigator, factory: SceneFactory) -> None:
+    def __init__(
+        self,
+        navigator: Navigator,
+        factory: SceneFactory,
+        sprites: SpriteSheet
+    ) -> None:
         """Create the menu.
 
         Args:
             navigator: The state machine that switches the screens.
             factory: Builds the screen of each option: a new game, the
                 highscores and the instructions.
+            sprites: The images of the game, shared by every screen.
         """
         self._navigator = navigator
         self._factory = factory
-        self._selected: int = 0
-        self._sprites = SpriteSheet()
+        self._sprites = sprites
+        self._menu = MenuSelection([
+            ("Start Game", self._start_game),
+            ("View Highscores", self._show_highscores),
+            ("Instructions", self._show_instructions),
+            ("Exit", navigator.quit)
+        ])
 
     def update(self, dt: float) -> None:
         """Nothing moves in the menu.
@@ -45,12 +54,8 @@ class MenuScene:
         """
         if key in QUIT_KEYS:
             self._navigator.quit()
-        elif key in CHOOSE_KEYS:
-            self._choose()
         else:
-            self._selected = move_selection(
-                self._selected, key, len(MENU_OPTIONS)
-            )
+            self._menu.handle_key(key)
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the options of the menu in a box.
@@ -58,19 +63,16 @@ class MenuScene:
         Args:
             renderer: The renderer to draw with.
         """
-        lines = menu_lines("PAC-MAN", MENU_OPTIONS, self._selected)
-        draw_menu_box(renderer, self._sprites, lines)
+        draw_panel(renderer, self._sprites, self._menu.lines("PAC-MAN"))
 
-    def _choose(self) -> None:
-        """Open the screen of the selected option, or close the game."""
-        if self._selected == 0:
-            screen = self._factory.new_game()
-            self._navigator.go_to(screen)
-        elif self._selected == 1:
-            screen = self._factory.highscores()
-            self._navigator.go_to(screen)
-        elif self._selected == 2:
-            screen = self._factory.instructions()
-            self._navigator.go_to(screen)
-        else:
-            self._navigator.quit()
+    def _start_game(self) -> None:
+        """Start a new game."""
+        self._navigator.go_to(self._factory.new_game())
+
+    def _show_highscores(self) -> None:
+        """Open the screen of the best scores."""
+        self._navigator.go_to(self._factory.highscores())
+
+    def _show_instructions(self) -> None:
+        """Open the screen that explains the controls and the rules."""
+        self._navigator.go_to(self._factory.instructions())

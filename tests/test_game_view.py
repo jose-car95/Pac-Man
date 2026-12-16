@@ -22,7 +22,7 @@ from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud, hud_line
-from pacman.ui.views.menu_box import SMALL_PANEL
+from pacman.ui.views.panels import SMALL_PANEL
 from pacman.ui.views.sprites import SpriteSheet
 
 OPEN_3X3 = GridBoard([[9, 1, 3], [8, 0, 2], [12, 4, 6]])
@@ -245,7 +245,11 @@ def test_the_playing_screen_draws_a_real_game() -> None:
     """A real session gives a maze with four ghosts and the HUD above."""
     session = Session(GameConfig(), MazeGeneratorProvider())
     scene = PlayingScene(
-        FakeNavigator(), FakeFactory(), session, GameView(SpriteSheet())
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        session,
+        GameView(SpriteSheet())
     )
     renderer = DrawingRenderer()
     scene.draw(renderer)
@@ -266,9 +270,19 @@ def test_the_pause_text_is_in_the_hud_or_inside_its_box() -> None:
     config = GameConfig()
     session = Session(config, MazeGeneratorProvider())
     game = PlayingScene(
-        FakeNavigator(), FakeFactory(), session, GameView(SpriteSheet())
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        session,
+        GameView(SpriteSheet())
     )
-    pause = PauseScene(FakeNavigator(), FakeFactory(), game, session)
+    pause = PauseScene(
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        game,
+        session
+    )
     renderer = DrawingRenderer()
     pause.draw(renderer)
     assert "PAUSED" in [text for text, _ in renderer.written]

@@ -23,16 +23,22 @@ class GameLoop:
     over it.
     """
 
-    def __init__(self, manager: SceneManager, renderer: Renderer) -> None:
+    def __init__(
+        self,
+        manager: SceneManager,
+        renderer: Renderer,
+        sprites: SpriteSheet
+    ) -> None:
         """Create the loop.
 
         Args:
             manager: The state machine that holds the current scene.
             renderer: The renderer to draw with.
+            sprites: The images of the game, shared by every screen.
         """
         self._manager = manager
         self._renderer = renderer
-        self._sprites = SpriteSheet()
+        self._sprites = sprites
         self._accumulator = 0.0
 
     def on_frame(self, dt: float) -> None:

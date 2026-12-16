@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from pacman.ui.views.panels import Panel
 from pacman.ui.backend.renderer import Color, Image, Key, Renderer
 
 
@@ -138,9 +139,9 @@ class FakeFactory:
         self.built.append("new game")
         return Marker("new game")
 
-    def finished(self, text: str, score: int, cheated: bool) -> Any:
-        """Return a marker with the title and the score of the end screen."""
-        name = f"{text} {score}" + (" cheated" if cheated else "")
+    def finished(self, screen: Panel, score: int, cheated: bool) -> Any:
+        """Return a marker with the image and the score of the end screen."""
+        name = f"{screen.name} {score}" + (" cheated" if cheated else "")
         self.built.append(name)
         return Marker(name)
 

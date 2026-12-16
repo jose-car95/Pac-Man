@@ -6,7 +6,7 @@ from pacman.game.contracts import Cheat, GameSnapshot
 from pacman.ui.backend.renderer import Renderer
 from pacman.ui.views.text import draw_lines
 
-INSTRUCTIONS = "ARROWS or WASD: move   ESC: pause / resume"
+GAME_KEYS_HELP = "ARROWS or WASD: move   ESC: pause / resume"
 """The keys of the game, shown under the score line."""
 
 
@@ -57,4 +57,4 @@ def draw_hud(renderer: Renderer, snapshot: GameSnapshot) -> None:
         renderer: The renderer to draw with.
         snapshot: The state of the game.
     """
-    draw_lines(renderer, [hud_line(snapshot), INSTRUCTIONS])
+    draw_lines(renderer, [hud_line(snapshot), GAME_KEYS_HELP])

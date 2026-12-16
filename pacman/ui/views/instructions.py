@@ -2,6 +2,7 @@
 
 from pacman.config.models import GameConfig
 from pacman.ui.input import CHEAT_KEYS
+from pacman.ui.views.hud import GAME_KEYS_HELP
 
 
 def instruction_lines(config: GameConfig) -> list[str]:
@@ -22,7 +23,7 @@ def instruction_lines(config: GameConfig) -> list[str]:
     ]
     return [
         "INSTRUCTIONS",
-        "ARROWS or WASD: move   ESC: pause / resume",
+        GAME_KEYS_HELP,
         "Menus: UP/DOWN or W/S select, ENTER chooses",
         "CHEATS: " + "   ".join(cheats[:3]),
         "   ".join(cheats[3:]),

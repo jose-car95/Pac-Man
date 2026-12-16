@@ -2,13 +2,11 @@
 
 from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
-from pacman.ui.input import CHOOSE_KEYS, RESUME_KEYS, move_selection
+from pacman.ui.input import RESUME_KEYS
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
-from pacman.ui.views.menu_box import draw_menu_box, menu_lines
+from pacman.ui.scenes.menu_selection import MenuSelection
+from pacman.ui.views.panels import draw_panel
 from pacman.ui.views.sprites import SpriteSheet
-
-PAUSE_OPTIONS = ("Resume", "Main menu")
-"""Pause options to choose when pressing PAUSE_KEYS during a game."""
 
 
 class PauseScene:
@@ -23,6 +21,7 @@ class PauseScene:
         self,
         navigator: Navigator,
         factory: SceneFactory,
+        sprites: SpriteSheet,
         game: Scene,
         session: GameSession
     ) -> None:
@@ -31,6 +30,7 @@ class PauseScene:
         Args:
             navigator: The state machine that switches the screens.
             factory: Builds the menu if the player leaves the game.
+            sprites: The images of the game, shared by every screen.
             game: The screen of the paused game, to go back to and to draw
                 below the pause text.
             session: The paused game session.
@@ -40,8 +40,11 @@ class PauseScene:
         self._game = game
         self._session = session
         self._session.pause()
-        self._selected: int = 0
-        self._sprites = SpriteSheet()
+        self._sprites = sprites
+        self._menu = MenuSelection([
+            ("Resume", self._resume),
+            ("Main menu", self._leave_game)
+        ])
 
     def update(self, dt: float) -> None:
         """Nothing moves while paused.
@@ -58,15 +61,8 @@ class PauseScene:
         """
         if key in RESUME_KEYS:
             self._resume()
-        elif key in CHOOSE_KEYS:
-            if self._selected == 0:
-                self._resume()
-            else:
-                self._leave_game()
         else:
-            self._selected = move_selection(
-                self._selected, key, len(PAUSE_OPTIONS)
-            )
+            self._menu.handle_key(key)
 
     def draw(self, renderer: Renderer) -> None:
         """Draw the game, and the pause menu in a box over the maze.
@@ -75,8 +71,8 @@ class PauseScene:
             renderer: The renderer to draw with.
         """
         self._game.draw(renderer)
-        lines = menu_lines("PAUSED", PAUSE_OPTIONS, self._selected)
-        draw_menu_box(renderer, self._sprites, lines)
+        lines = self._menu.lines("PAUSED")
+        draw_panel(renderer, self._sprites, lines)
 
     def _resume(self) -> None:
         """Resume the session and go back to the game screen."""

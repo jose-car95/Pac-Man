@@ -9,7 +9,7 @@ from pacman.ui.input import (
     SKIP_NAME_KEYS
 )
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.menu_box import END_SCREENS, draw_menu_box
+from pacman.ui.views.panels import Panel, draw_panel
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.text import draw_help
 
@@ -35,7 +35,8 @@ class NameEntryScene:
         self,
         navigator: Navigator,
         factory: SceneFactory,
-        title: str,
+        sprites: SpriteSheet,
+        screen: Panel,
         score: int
     ) -> None:
         """Start with an empty name.
@@ -43,16 +44,18 @@ class NameEntryScene:
         Args:
             navigator: The state machine that switches the screens.
             factory: Builds the screen that comes next.
-            title: How the game ended: "GAME OVER" or "VICTORY".
+            sprites: The images of the game, shared by every screen.
+            screen: The image of the end, ``GAME_OVER_SCREEN`` or
+                ``VICTORY_SCREEN``.
             score: The final points of the game.
         """
         self._navigator = navigator
         self._factory = factory
-        self._title = title
+        self._screen = screen
         self._score = score
         self._name = ""
         self._error = False
-        self._sprites = SpriteSheet()
+        self._sprites = sprites
 
     def update(self, dt: float) -> None:
         """Nothing moves while the player types.
@@ -90,8 +93,7 @@ class NameEntryScene:
         lines = [f"SCORE {self._score}", self._name + CURSOR]
         if self._error:
             lines.append(NAME_ERROR)
-        screen = END_SCREENS[self._title]
-        draw_menu_box(renderer, self._sprites, lines, screen)
+        draw_panel(renderer, self._sprites, lines, self._screen)
         draw_help(renderer, NAME_HELP)
 
     def _save(self) -> None:

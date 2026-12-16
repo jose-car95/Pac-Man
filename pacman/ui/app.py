@@ -14,6 +14,7 @@ from pacman.ui.game_loop import GameLoop
 from pacman.ui.layout import WINDOW_HEIGHT, WINDOW_WIDTH
 from pacman.ui.scenes.factory import GameSceneFactory
 from pacman.ui.scenes.manager import SceneManager
+from pacman.ui.views.sprites import SpriteSheet
 
 WINDOW_TITLE = "Pac-Man"
 """Text shown in the title bar of the window."""
@@ -34,9 +35,10 @@ def run(
     """
     manager = SceneManager()
     scores = load_scores(Path(config.highscore_filename))
-    factory = GameSceneFactory(config, provider, manager, scores)
+    sprites = SpriteSheet()
+    factory = GameSceneFactory(config, provider, manager, sprites, scores)
     manager.start(factory.menu())
-    loop = GameLoop(manager, renderer)
+    loop = GameLoop(manager, renderer, sprites)
     try:
         renderer.open_window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
         renderer.on_key_down(loop.on_key)

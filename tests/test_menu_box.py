@@ -11,11 +11,11 @@ from pacman.ui.backend.renderer import Color, Image
 from pacman.ui.layout import HUD_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH
 from pacman.ui.scenes.message import MessageScene
 from pacman.ui.views.instructions import instruction_lines
-from pacman.ui.views.menu_box import (
+from pacman.ui.views.panels import (
     LARGE_PANEL,
     SMALL_PANEL,
     Panel,
-    draw_menu_box,
+    draw_panel,
     menu_lines
 )
 from pacman.ui.views.sprites import SpriteSheet
@@ -76,7 +76,7 @@ def draw(lines: list[str], panel: Panel = SMALL_PANEL) -> BoxRenderer:
         The renderer, with the images and texts it was given.
     """
     renderer = BoxRenderer()
-    draw_menu_box(renderer, SpriteSheet(), lines, panel)
+    draw_panel(renderer, SpriteSheet(), lines, panel)
     return renderer
 
 
@@ -140,7 +140,12 @@ def test_the_text_is_drawn_over_the_panel() -> None:
 def test_a_screen_with_only_a_title_is_drawn() -> None:
     """The empty highscores are a single line."""
     renderer = BoxRenderer()
-    scene = MessageScene(FakeNavigator(), FakeFactory(), ["NO HIGHSCORES"])
+    scene = MessageScene(
+        FakeNavigator(),
+        FakeFactory(),
+        SpriteSheet(),
+        ["NO HIGHSCORES"]
+    )
     scene.draw(renderer)
     assert "NO HIGHSCORES" in [text for text, _, _ in renderer.lines]
 

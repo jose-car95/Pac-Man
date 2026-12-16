@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from pacman.ui.backend.renderer import Key, Renderer
 from pacman.ui.input import CONTINUE_KEYS
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.menu_box import LARGE_PANEL, Panel, draw_menu_box
+from pacman.ui.views.panels import LARGE_PANEL, Panel, draw_panel
 from pacman.ui.views.sprites import SpriteSheet
 from pacman.ui.views.text import draw_help
 
@@ -25,6 +25,7 @@ class MessageScene:
         self,
         navigator: Navigator,
         factory: SceneFactory,
+        sprites: SpriteSheet,
         lines: Sequence[str],
         panel: Panel = LARGE_PANEL
     ) -> None:
@@ -33,6 +34,7 @@ class MessageScene:
         Args:
             navigator: The state machine that switches the screens.
             factory: Builds the menu when the player goes on.
+            sprites: The images of the game, shared by every screen.
             lines: The texts to show, from top to bottom.
             panel: The panel to write them in.
         """
@@ -40,7 +42,7 @@ class MessageScene:
         self._factory = factory
         self._lines = lines
         self._panel = panel
-        self._sprites = SpriteSheet()
+        self._sprites = sprites
 
     def update(self, dt: float) -> None:
         """Nothing moves in a message.
@@ -64,5 +66,5 @@ class MessageScene:
         Args:
             renderer: The renderer to draw with.
         """
-        draw_menu_box(renderer, self._sprites, self._lines, self._panel)
+        draw_panel(renderer, self._sprites, self._lines, self._panel)
         draw_help(renderer, CONTINUE_HELP)

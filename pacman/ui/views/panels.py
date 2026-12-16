@@ -78,11 +78,8 @@ HIGHSCORES_SCREEN = Panel(
 )
 """The best scores. Its frame is 560x470 pixels at (460, 220)."""
 
-END_SCREENS = {"VICTORY": VICTORY_SCREEN, "GAME OVER": GAME_OVER_SCREEN}
-"""The screen of each way a game can end, by its title."""
 
-
-def draw_menu_box(
+def draw_panel(
     renderer: Renderer,
     sprites: SpriteSheet,
     lines: Sequence[str],
@@ -147,7 +144,7 @@ def menu_lines(
         selected: The index of the selected option in ``options``.
 
     Returns:
-        The lines to give to ``draw_menu_box``.
+        The lines to give to ``draw_panel``.
     """
     lines = [title]
     for number, text in enumerate(options):
