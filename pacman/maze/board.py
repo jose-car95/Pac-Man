@@ -210,7 +210,15 @@ class GridBoard:
         centre_col = (self._cols - 1) / 2
 
         def distance_to_centre(cell: Position) -> tuple[float, int, int]:
-            """Sort key: squared distance, then row, then column."""
+            """Sort key: squared distance, then row, then column.
+
+            Args:
+                cell: A walkable cell.
+
+            Returns:
+                The squared distance to the centre, the row and the
+                column, so ties are broken in reading order.
+            """
             squared = (
                 (cell.row - centre_row) ** 2 + (cell.col - centre_col) ** 2
             )

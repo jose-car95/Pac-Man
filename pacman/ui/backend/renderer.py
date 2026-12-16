@@ -7,9 +7,10 @@ adapter with the same methods.
 """
 
 import string
+from collections.abc import Callable
 from enum import Enum, unique
 from pathlib import Path
-from typing import Callable, NewType, Protocol
+from typing import NewType, Protocol
 
 Color = tuple[int, int, int]
 """A color as (red, green, blue), each value from 0 to 255."""

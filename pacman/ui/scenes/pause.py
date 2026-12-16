@@ -2,10 +2,10 @@
 
 from pacman.game.contracts import GameSession
 from pacman.ui.backend.renderer import Key, Renderer
+from pacman.ui.input import CHOOSE_KEYS, RESUME_KEYS, move_selection
 from pacman.ui.scenes.contracts import Navigator, Scene, SceneFactory
 from pacman.ui.views.menu_box import draw_menu_box, menu_lines
 from pacman.ui.views.sprites import SpriteSheet
-from pacman.ui.input import CHOOSE_KEYS, RESUME_KEYS, move_selection
 
 PAUSE_OPTIONS = ("Resume", "Main menu")
 """Pause options to choose when pressing PAUSE_KEYS during a game."""
@@ -50,15 +50,6 @@ class PauseScene:
             dt: Seconds of game time in this step.
         """
 
-    def _resume(self) -> None:
-        """Resume the session and go back to the game screen."""
-        self._session.resume()
-        self._navigator.go_to(self._game)
-
-    def _leave_game(self) -> None:
-        """Leave the game and go back to the main menu."""
-        self._navigator.go_to(self._factory.menu())
-
     def handle_key(self, key: Key) -> None:
         """Move the selection, choose the selected option, or resume with ESC.
 
@@ -86,3 +77,12 @@ class PauseScene:
         self._game.draw(renderer)
         lines = menu_lines("PAUSED", PAUSE_OPTIONS, self._selected)
         draw_menu_box(renderer, self._sprites, lines)
+
+    def _resume(self) -> None:
+        """Resume the session and go back to the game screen."""
+        self._session.resume()
+        self._navigator.go_to(self._game)
+
+    def _leave_game(self) -> None:
+        """Leave the game and go back to the main menu."""
+        self._navigator.go_to(self._factory.menu())

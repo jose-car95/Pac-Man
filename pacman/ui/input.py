@@ -39,10 +39,10 @@ CONTINUE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """On a screen of text (highscores, instructions), go back to the menu."""
 
 MENU_UP_KEYS: frozenset[Key] = frozenset({Key.UP, Key.W})
-"""In a menu, navigate up selection."""
+"""In a menu, move the selection up."""
 
 MENU_DOWN_KEYS: frozenset[Key] = frozenset({Key.DOWN, Key.S})
-"""In a menu, navigate down selection."""
+"""In a menu, move the selection down."""
 
 CHOOSE_KEYS: frozenset[Key] = frozenset({Key.ENTER})
 """In a menu, choose the selected option."""

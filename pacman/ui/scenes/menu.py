@@ -1,10 +1,10 @@
 """The main menu: its options in a box in the middle of the window."""
 
 from pacman.ui.backend.renderer import Key, Renderer
-from pacman.ui.scenes.contracts import Navigator, SceneFactory
-from pacman.ui.views.sprites import SpriteSheet
-from pacman.ui.views.menu_box import draw_menu_box, menu_lines
 from pacman.ui.input import CHOOSE_KEYS, QUIT_KEYS, move_selection
+from pacman.ui.scenes.contracts import Navigator, SceneFactory
+from pacman.ui.views.menu_box import draw_menu_box, menu_lines
+from pacman.ui.views.sprites import SpriteSheet
 
 MENU_OPTIONS = ("Start Game", "View Highscores", "Instructions", "Exit")
 """The options of the main menu, top to bottom; ``_choose`` uses this order."""
@@ -52,6 +52,15 @@ class MenuScene:
                 self._selected, key, len(MENU_OPTIONS)
             )
 
+    def draw(self, renderer: Renderer) -> None:
+        """Draw the options of the menu in a box.
+
+        Args:
+            renderer: The renderer to draw with.
+        """
+        lines = menu_lines("PAC-MAN", MENU_OPTIONS, self._selected)
+        draw_menu_box(renderer, self._sprites, lines)
+
     def _choose(self) -> None:
         """Open the screen of the selected option, or close the game."""
         if self._selected == 0:
@@ -65,12 +74,3 @@ class MenuScene:
             self._navigator.go_to(screen)
         else:
             self._navigator.quit()
-
-    def draw(self, renderer: Renderer) -> None:
-        """Draw the options of the menu in a box.
-
-        Args:
-            renderer: The renderer to draw with.
-        """
-        lines = menu_lines("PAC-MAN", MENU_OPTIONS, self._selected)
-        draw_menu_box(renderer, self._sprites, lines)

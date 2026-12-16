@@ -4,11 +4,11 @@ from pacman.game.contracts import GameSession
 from pacman.game.events import GameOver, Victory
 from pacman.shared.types import Direction
 from pacman.ui.backend.renderer import Key, Renderer
+from pacman.ui.input import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.views.game_view import GameView
 from pacman.ui.views.hud import draw_hud
-from pacman.ui.input import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 
 
 class PlayingScene:
@@ -54,18 +54,6 @@ class PlayingScene:
                 self._end("VICTORY")
                 return
 
-    def _end(self, title: str) -> None:
-        """Go to the end screen with the final score of the game.
-
-        Args:
-            title: The title of the end screen, such as "GAME OVER".
-        """
-        snapshot = self._session.snapshot()
-        screen = self._factory.finished(
-            title, snapshot.score, snapshot.cheated
-        )
-        self._navigator.go_to(screen)
-
     def handle_key(self, key: Key) -> None:
         """Turn with the arrows or WASD, use a cheat, pause with ESC.
 
@@ -91,3 +79,15 @@ class PlayingScene:
         snapshot = self._session.snapshot()
         self._view.draw(renderer, snapshot)
         draw_hud(renderer, snapshot)
+
+    def _end(self, title: str) -> None:
+        """Go to the end screen with the final score of the game.
+
+        Args:
+            title: The title of the end screen, such as "GAME OVER".
+        """
+        snapshot = self._session.snapshot()
+        screen = self._factory.finished(
+            title, snapshot.score, snapshot.cheated
+        )
+        self._navigator.go_to(screen)
