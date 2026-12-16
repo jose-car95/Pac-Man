@@ -8,7 +8,7 @@ from fakes import FakeFactory, FakeNavigator, Marker, RecordingRenderer
 from pacman.game.contracts import Cheat, GameSnapshot
 from pacman.game.events import GameEvent, GameOver, LevelWon, Victory
 from pacman.maze.board import GridBoard
-from pacman.shared.types import Direction, Position
+from pacman.shared.types import Direction, Point, Position
 from pacman.ui.backend.renderer import Key
 from pacman.ui.scenes.pause import PauseScene
 from pacman.ui.scenes.playing import PlayingScene
@@ -52,6 +52,7 @@ class FakeSession:
             player=Position(1, 1),
             player_direction=None,
             player_progress=0.0,
+            player_point=Point(1.0, 1.0),
             ghosts=(),
             pacgums=frozenset(),
             super_pacgums=frozenset(),

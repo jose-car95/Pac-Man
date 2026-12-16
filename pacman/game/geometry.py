@@ -1,5 +1,6 @@
 """Small calculations with cells, shared by the ghosts and their strategies."""
 
+from pacman.game.contracts import ChaseContext
 from pacman.maze.contracts import Board
 from pacman.shared.types import Position
 
@@ -34,4 +35,29 @@ def clamp_to_board(board: Board, row: int, col: int) -> Position:
     return Position(
         min(max(row, 0), board.rows - 1),
         min(max(col, 0), board.cols - 1)
+    )
+
+
+def ahead_of_player(context: ChaseContext, cells: int) -> Position:
+    """Find the cell some steps in front of the player.
+
+    The result is not moved inside the maze: each strategy does that
+    itself, when it needs to.
+
+    Args:
+        context: What the ghost can know about the game.
+        cells: How many cells in front of the player.
+
+    Returns:
+        The cell ``cells`` in front of the player, in the direction the
+        player is moving, or the player's cell if the player is stopped.
+    """
+    player = context.player
+    direction = context.player_direction
+    if direction is None:
+        return player
+    row_step, col_step = direction.value
+    return Position(
+        player.row + row_step * cells,
+        player.col + col_step * cells
     )

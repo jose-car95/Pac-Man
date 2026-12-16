@@ -1,7 +1,7 @@
 """The ambush: aim a few cells ahead of the player."""
 
 from pacman.game.contracts import ChaseContext
-from pacman.game.geometry import clamp_to_board
+from pacman.game.geometry import ahead_of_player, clamp_to_board
 from pacman.shared.types import Position
 
 AHEAD = 4
@@ -27,11 +27,5 @@ class AmbushChase:
         Returns:
             A cell of the maze, ahead of the player or the player's cell.
         """
-        player = context.player
-        direction = context.player_direction
-        if direction is None:
-            return player
-        row_step, col_step = direction.value
-        row = player.row + row_step * AHEAD
-        col = player.col + col_step * AHEAD
-        return clamp_to_board(context.board, row, col)
+        ahead = ahead_of_player(context, AHEAD)
+        return clamp_to_board(context.board, ahead.row, ahead.col)

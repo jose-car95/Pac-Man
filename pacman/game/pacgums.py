@@ -7,11 +7,6 @@ from pacman.maze.contracts import Board
 from pacman.shared.types import Position
 
 
-def _by_row_then_col(cell: Position) -> tuple[int, int]:
-    """Sort key that puts the cells in reading order."""
-    return (cell.row, cell.col)
-
-
 def place_pacgums(
     board: Board, count: int | None, rng: random.Random
 ) -> frozenset[Position]:
@@ -31,9 +26,7 @@ def place_pacgums(
         The cells with a pacgum.
     """
     excluded = {board.start_cell, *board.corners()}
-    candidates = sorted(
-        board.walkable_cells() - excluded, key=_by_row_then_col
-    )
+    candidates = sorted(board.walkable_cells() - excluded)
     if count is None or count >= len(candidates):
         return frozenset(candidates)
     return frozenset(rng.sample(candidates, count))

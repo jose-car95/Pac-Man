@@ -119,19 +119,15 @@ class Ghost:
         """Send the ghost to its corner, out of play, to wait for its turn."""
         self._state = GhostState.EATEN
         self._wait = self._respawn_time
-        self._mover.place(self._corner)
-        self._plan = None
-        self._facing = START_FACING
+        self._go_home()
 
     def reset(self) -> None:
         """Put the ghost back in its corner, chasing, as at the start."""
         self._state = GhostState.CHASING
         self._mover.speed = self._chase_speed
-        self._mover.place(self._corner)
         self._wait = 0.0
         self._frightened_seen = False
-        self._plan = None
-        self._facing = START_FACING
+        self._go_home()
 
     def update(
         self,
@@ -166,9 +162,17 @@ class Ghost:
             return
         self._mover.update(dt, self._steer(target, player))
         if self._mover.direction is None:
+            # In a dead end the mover stops. Asking again, with no time
+            # passing, turns the ghost round in this same step.
             self._mover.update(0.0, self._steer(target, player))
         if self._mover.direction is not None:
             self._facing = self._mover.direction
+
+    def _go_home(self) -> None:
+        """Put the ghost in its corner, facing up, with no route planned."""
+        self._mover.place(self._corner)
+        self._plan = None
+        self._facing = START_FACING
 
     def _follow_frightened(self, frightened: bool) -> None:
         """Change between chasing and edible when the mode starts or ends.

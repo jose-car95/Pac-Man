@@ -68,11 +68,15 @@ def make_snapshot(
     Returns:
         A game on the open 3x3 maze, with two dots and two ghosts.
     """
+    row_step, col_step = (0, 0)
+    if player_direction is not None:
+        row_step, col_step = player_direction.value
     return GameSnapshot(
         board=OPEN_3X3,
         player=Position(1, 1),
         player_direction=player_direction,
         player_progress=progress,
+        player_point=Point(1 + row_step * progress, 1 + col_step * progress),
         ghosts=(
             GhostView(Point(0.0, 0.0), GhostState.CHASING, Direction.DOWN),
             GhostView(Point(0.0, 1.5), GhostState.EDIBLE, Direction.UP),

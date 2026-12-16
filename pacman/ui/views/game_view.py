@@ -142,15 +142,11 @@ class GameView:
             origin: The pixel of the top left corner of the maze.
             snapshot: The state of the game.
         """
-        row: float = snapshot.player.row
-        col: float = snapshot.player.col
         if snapshot.player_direction is not None:
             self._facing = snapshot.player_direction
-            row_step, col_step = snapshot.player_direction.value
-            row += row_step * snapshot.player_progress
-            col += col_step * snapshot.player_progress
         name = player_name(self._facing, snapshot.player_progress)
-        self._draw_at(renderer, origin, name, row, col)
+        point = snapshot.player_point
+        self._draw_at(renderer, origin, name, point.row, point.col)
 
     def _draw_at(
         self,

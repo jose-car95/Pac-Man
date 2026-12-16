@@ -4,6 +4,7 @@ import logging
 import random
 
 from pacman.config.models import GameConfig
+from pacman.config.validator import MAX_SEED
 from pacman.game.ai.roster import chase_strategies
 from pacman.game.collisions import check_collisions
 from pacman.game.contracts import (
@@ -19,8 +20,8 @@ from pacman.game.ghosts import Ghost
 from pacman.game.lives import Lives
 from pacman.game.movement import GridMover
 from pacman.game.pacgums import PacgumField
-from pacman.game.scoring import Score
-from pacman.maze.contracts import MazeProvider
+from pacman.game.scoring import ScoreCounter
+from pacman.maze.contracts import Board, MazeProvider
 from pacman.shared.types import Direction, Position
 
 logger = logging.getLogger(__name__)
@@ -33,13 +34,6 @@ FAST_FACTOR = 1.5
 
 MAX_DT = 0.05
 """Longest period, in seconds, that one update moves the game forward."""
-
-MAX_SEED = 1_000_000
-"""Seeds drawn for the mazes are below this number.
-
-It is the limit of ``seed`` in the config, so a seed from the log can be
-written there.
-"""
 
 
 class Session:
@@ -72,12 +66,18 @@ class Session:
         self._config = config
         self._provider = provider
         self._chasers: tuple[ChaseStrategy, ...] = chase_strategies()
-        self._ghosts: list[Ghost] = []
+        # Filled by _load_level at the start of each level.
+        self._board: Board
+        self._player: GridMover
+        self._pacgums: PacgumField
+        self._seed: int
+        self._time_left: float
+        self._ghosts: list[Ghost]
         self._rng = random.Random(config.seed)
         if level_seeds is None:
             level_seeds = random.Random()
         self._level_seeds = level_seeds
-        self._score = Score(config)
+        self._score = ScoreCounter(config)
         self._lives = Lives(config.lives)
         self._frightened = FrightenedTimer(config.frightened_time)
         self._index = 0
@@ -165,6 +165,7 @@ class Session:
             player=self._player.cell,
             player_direction=self._player.direction,
             player_progress=self._player.progress,
+            player_point=self._player.point,
             ghosts=tuple(
                 GhostView(ghost.point, ghost.state, ghost.facing)
                 for ghost in self._ghosts
@@ -282,9 +283,9 @@ class Session:
             player_direction=self._player.direction,
             ghosts=tuple(ghost.cell for ghost in self._ghosts)
         )
+        frightened = self._frightened.active
         for ghost, chaser in zip(self._ghosts, self._chasers):
             target = chaser.target(ghost.cell, context)
-            frightened = self._frightened.active
             ghost.update(dt, target, self._player.cell, frightened)
 
     def _eat_ghost_at(self, cell: Position) -> None:
