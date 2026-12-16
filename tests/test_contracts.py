@@ -92,6 +92,7 @@ class FakeGameSession:
             player=Position(1, 1),
             player_direction=Direction.RIGHT,
             player_progress=0.25,
+            player_point=Point(1.0, 1.25),
             ghosts=(
                 GhostView(Point(0.0, 0.0), GhostState.CHASING, Direction.UP),
             ),

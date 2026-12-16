@@ -22,9 +22,12 @@ class Direction(Enum):
     RIGHT = (0, 1)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, order=True)
 class Position:
     """A cell of the maze grid.
+
+    Cells compare by row first, then by column, so ``sorted()`` gives them
+    in reading order.
 
     Attributes:
         row: Row index, starting at 0 on the top row.

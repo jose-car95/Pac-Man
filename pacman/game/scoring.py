@@ -9,7 +9,7 @@ from pacman.game.events import (
 )
 
 
-class Score:
+class ScoreCounter:
     """Points of the player. They only go up.
 
     The points of each kind of event come from the configuration.

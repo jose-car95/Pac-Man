@@ -83,6 +83,7 @@ class GameSnapshot:
             between two cells the player is.
         player_progress: How far the player is from ``player`` to the next
             cell, from 0 to below 1.
+        player_point: Exact place of the player, between two cells.
         ghosts: The ghosts, with their exact place and state.
         pacgums: Cells that still have a pacgum.
         super_pacgums: Cells that still have a super-pacgum.
@@ -101,6 +102,7 @@ class GameSnapshot:
     player: Position
     player_direction: Direction | None
     player_progress: float
+    player_point: Point
     ghosts: tuple[GhostView, ...]
     pacgums: frozenset[Position]
     super_pacgums: frozenset[Position]

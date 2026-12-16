@@ -16,6 +16,11 @@ MIN_VALUE = 1
 MAX_VALUE = 1000
 MIN_SEED = 1
 MAX_SEED = 1_000_000
+"""Upper limit of ``seed`` in the config.
+
+The seeds that the game draws for each maze are below it too, so a seed
+from the log can be written in the config.
+"""
 MIN_LEVEL_TIME = 10
 MAX_LEVEL_TIME = 1000
 MIN_FRIGHTENED_TIME = 1
