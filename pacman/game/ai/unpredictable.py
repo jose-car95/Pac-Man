@@ -7,21 +7,21 @@ from pacman.shared.types import Position
 PIVOT_AHEAD = 2
 """Cells in front of the player where the pivot point is."""
 
-BLINKY_INDEX = 0
-"""Position of Blinky in ``ChaseContext.ghosts``, the first ghost."""
+RED_GHOST_INDEX = 0
+"""Position of the red ghost in ``ChaseContext.ghosts``, the first ghost."""
 
 
 class UnpredictableChase:
-    """Chase strategy that reflects Blinky's place across a point ahead.
+    """Chase strategy that reflects the red ghost across a point ahead.
 
     A pivot point is ``PIVOT_AHEAD`` cells in front of the player. The
-    target is the point on the other side of the pivot, as far from Blinky
-    as the pivot is. It is hard to predict for the player, and it is always
-    the same for the same positions. A target outside the maze is moved to
-    the nearest edge cell.
+    target is the point on the other side of the pivot, as far from the
+    red ghost as the pivot is. It is hard to predict for the player, and it
+    is always the same for the same positions. A target outside the maze is
+    moved to the nearest edge cell.
 
-    The ghost that uses this strategy is not Blinky, and Blinky must be the
-    ghost at ``BLINKY_INDEX`` in the context.
+    The ghost that uses this strategy is not the red one, and the red ghost
+    must be at ``RED_GHOST_INDEX`` in the context.
     """
 
     def target(self, ghost: Position, context: ChaseContext) -> Position:
@@ -30,15 +30,16 @@ class UnpredictableChase:
         Args:
             ghost: Cell of the ghost that is choosing.
             context: What the ghost can know about the game. Its ghosts
-                must have Blinky at ``BLINKY_INDEX``.
+                must have the red one at ``RED_GHOST_INDEX``.
 
         Returns:
-            A cell of the maze, the reflection of Blinky across the pivot.
+            A cell of the maze, the reflection of the red ghost across
+            the pivot.
         """
         pivot = self._pivot(context)
-        blinky = context.ghosts[BLINKY_INDEX]
-        row = 2 * pivot.row - blinky.row
-        col = 2 * pivot.col - blinky.col
+        red_ghost = context.ghosts[RED_GHOST_INDEX]
+        row = 2 * pivot.row - red_ghost.row
+        col = 2 * pivot.col - red_ghost.col
         return clamp_to_board(context.board, row, col)
 
     def _pivot(self, context: ChaseContext) -> Position:

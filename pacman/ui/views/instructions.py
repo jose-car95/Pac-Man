@@ -38,5 +38,5 @@ def instruction_lines(config: GameConfig) -> list[str]:
         f"A ghost catches you: you lose a life ({config.lives} lives).",
         f"Time runs out ({config.level_max_time} s):"
         " you lose a life and the level restarts.",
-        "The game ends when you win the last level or lose every life.",
+        "The game ends when you win the last level or lose every life."
     ]

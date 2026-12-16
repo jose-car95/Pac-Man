@@ -11,8 +11,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Optional MiniLibX backend, the other graphics library the code supports
-# through the Renderer port: uv sync --extra mlx
+# Optional MLX rendering backend: uv sync --extra mlx
 mlx = ["mlx"]
 
 [dependency-groups]
@@ -34,7 +33,7 @@ mlx = { path = "vendor/mlx-2.2-py3-none-any.whl" }
 
 [tool.mypy]
 python_version = "3.10"
-exclude = ["^\\.venv/", "^vendor/", "^build/", "^dist/", "^docs/Imagenes_pacman/"]
+exclude = ["^\\.venv/", "^vendor/", "^build/", "^dist/", "^docs/"]
 
 [[tool.mypy.overrides]]
 # Vendored packages ship without type information (no py.typed).

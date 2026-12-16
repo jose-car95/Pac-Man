@@ -31,7 +31,14 @@ MAX_HEIGHT = 22
 
 
 def _show(value: Any) -> str:
-    """Return a short text of a value, to put it in a log message."""
+    """Return a short text of a value, to put it in a log message.
+
+    Args:
+        value: Any value read from the config file.
+
+    Returns:
+        Its ``repr``, cut to 40 characters with "..." if it is longer.
+    """
     text = repr(value)
     return text if len(text) <= 40 else text[:37] + "..."
 
@@ -40,6 +47,12 @@ def _is_integer(value: Any) -> bool:
     """Tell whether a value is an integer.
 
     ``bool`` is a kind of ``int`` in Python, so ``True`` is rejected here.
+
+    Args:
+        value: Any value read from the config file.
+
+    Returns:
+        True if it is an ``int`` and not a ``bool``.
     """
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -163,7 +176,7 @@ def _read_level(entry: Any, index: int) -> LevelConfig:
     if not isinstance(entry, dict):
         logger.warning(
             "levels[%d] must be an object with width and height, got %s: "
-            "using: %dx%d",
+            "using %dx%d",
             index, _show(entry), fallback.width, fallback.height
         )
         return fallback

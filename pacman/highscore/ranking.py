@@ -63,7 +63,7 @@ def add_score(scores: Sequence[Score], new: Score) -> list[Score]:
 
 
 def is_valid_name(name: str) -> bool:
-    """Check a player name against the rules of the subject.
+    """Check that a player name is valid.
 
     Args:
         name: The name the player typed.

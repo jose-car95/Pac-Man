@@ -16,7 +16,7 @@ help:
 	@echo "make install      Create .venv and install dependencies (uv)"
 	@echo "make run          Run the game with $(CONFIG)"
 	@echo "make debug        Run the game under pdb"
-	@echo "make lint         flake8 + mypy (subject flags)"
+	@echo "make lint         flake8 + mypy (required flags)"
 	@echo "make lint-strict  flake8 + mypy --strict"
 	@echo "make test         Run the test suite"
 	@echo "make build        Build the executable and $(PACKAGE).zip"

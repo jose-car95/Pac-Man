@@ -242,20 +242,28 @@ class Ghost:
             if self._board.can_move(cell, direction)
         ]
         if heading is not None:
-            forward = [d for d in options if d is not OPPOSITE[heading]]
+            forward = [
+                direction
+                for direction in options
+                if direction is not OPPOSITE[heading]
+            ]
             options = forward or options
         if not options:
             return None
         if self._state is GhostState.EDIBLE:
             scores = {
-                d: -squared_distance(cell.moved(d), player) for d in options
+                direction: -squared_distance(cell.moved(direction), player)
+                for direction in options
             }
         else:
             scores = {
-                d: squared_distance(cell.moved(d), target) for d in options
+                direction: squared_distance(cell.moved(direction), target)
+                for direction in options
             }
         best = min(scores.values())
-        ties = [d for d in options if scores[d] == best]
+        ties = [
+            direction for direction in options if scores[direction] == best
+        ]
         if len(ties) == 1:
             return ties[0]
         return self._rng.choice(ties)

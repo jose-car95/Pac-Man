@@ -22,7 +22,7 @@ class GhostState(Enum):
 
 
 class Cheat(Enum):
-    """A trick that helps to test the game, for the peer review."""
+    """A trick that helps to test the game."""
 
     INVINCIBLE = "invincible"
     SKIP_LEVEL = "skip level"

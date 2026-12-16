@@ -6,7 +6,7 @@ from pacman.ui.input import (
     NAME_CHARACTERS_BY_KEY,
     NAME_DELETE_KEYS,
     SAVE_NAME_KEYS,
-    SKIP_NAME_KEYS,
+    SKIP_NAME_KEYS
 )
 from pacman.ui.scenes.contracts import Navigator, SceneFactory
 from pacman.ui.views.menu_box import END_SCREENS, draw_menu_box
@@ -36,7 +36,7 @@ class NameEntryScene:
         navigator: Navigator,
         factory: SceneFactory,
         title: str,
-        score: int,
+        score: int
     ) -> None:
         """Start with an empty name.
 
@@ -79,19 +79,6 @@ class NameEntryScene:
                 self._name += NAME_CHARACTERS_BY_KEY[key]
             self._error = False
 
-    def _save(self) -> None:
-        """Save the score with a valid name, or show why it cannot be saved.
-
-        Spaces at the end are removed first: they cannot be seen. After the
-        save, the list of the best scores is shown.
-        """
-        name = self._name.rstrip()
-        if is_valid_name(name):
-            screen = self._factory.save_score(name, self._score)
-            self._navigator.go_to(screen)
-        else:
-            self._error = True
-
     def draw(self, renderer: Renderer) -> None:
         """Draw the screen of the result, the score, the name and the keys.
 
@@ -106,3 +93,16 @@ class NameEntryScene:
         screen = END_SCREENS[self._title]
         draw_menu_box(renderer, self._sprites, lines, screen)
         draw_help(renderer, NAME_HELP)
+
+    def _save(self) -> None:
+        """Save the score with a valid name, or show why it cannot be saved.
+
+        Spaces at the end are removed first: they cannot be seen. After the
+        save, the list of the best scores is shown.
+        """
+        name = self._name.rstrip()
+        if is_valid_name(name):
+            screen = self._factory.save_score(name, self._score)
+            self._navigator.go_to(screen)
+        else:
+            self._error = True

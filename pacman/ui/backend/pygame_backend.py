@@ -1,8 +1,8 @@
 """Graphics backend with pygame: the only module that imports pygame.
 
-It uses only the pygame functions listed in the README section "Graphics
-Library and MLX Equivalence". The welcome message of pygame is hidden by
-the package (``__init__.py``) before pygame is imported.
+It uses only pygame functions that have an equivalent in MLX. The welcome
+message of pygame is hidden by the package (``__init__.py``) before pygame
+is imported.
 """
 
 import time
@@ -30,7 +30,7 @@ KEY_CODES: dict[int, Key] = {
     pygame.K_KP_ENTER: Key.ENTER,
     pygame.K_ESCAPE: Key.ESCAPE,
     pygame.K_BACKSPACE: Key.BACKSPACE,
-    ord(" "): Key.SPACE,
+    ord(" "): Key.SPACE
 } | {ord(character): Key(character) for character in LETTERS_AND_DIGITS}
 """The keys the game uses, by their pygame code.
 

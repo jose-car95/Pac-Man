@@ -17,7 +17,7 @@ def highscore_lines(scores: Sequence[Score]) -> list[str]:
     """
     if not scores:
         return ["NO HIGHSCORES YET"]
-    lines = []
-    for place, score in enumerate(scores, start=1):
-        lines.append(f"{place:>2}. {score.name}  {score.points}")
-    return lines
+    return [
+        f"{place:>2}. {score.name}  {score.points}"
+        for place, score in enumerate(scores, start=1)
+    ]
