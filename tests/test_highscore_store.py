@@ -141,3 +141,28 @@ def test_a_save_that_fails_only_logs_a_warning(
     save_scores(path, [Score("ANA", 300)])
     assert not path.exists()
     assert any("highscores.json" in message for message in warnings(caplog))
+
+
+CONFIG_TEXT = '# Pac-Man configuration.\n{\n    "lives": 3\n}\n'
+"""A config file, with a comment: not JSON and not a highscore table."""
+
+
+@pytest.mark.parametrize(
+    "content", [CONFIG_TEXT, '{"lives": 3}', "print('hello')\n"]
+)
+def test_a_save_never_overwrites_a_file_that_is_not_a_table(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, content: str
+) -> None:
+    """Pointing the highscores at the config keeps the config as it was."""
+    path = tmp_path / "config.json"
+    path.write_text(content, encoding="utf-8")
+    save_scores(path, [Score("ANA", 300)])
+    assert path.read_text(encoding="utf-8") == content
+    assert any("config.json" in message for message in warnings(caplog))
+
+
+def test_a_save_replaces_an_older_table(tmp_path: Path) -> None:
+    """A file that is a list of scores is ours, so it is written again."""
+    path = write(tmp_path / "highscores.json", [{"name": "BOB", "points": 9}])
+    save_scores(path, [Score("ANA", 300)])
+    assert load_scores(path) == [Score("ANA", 300)]
