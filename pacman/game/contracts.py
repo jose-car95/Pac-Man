@@ -91,7 +91,6 @@ class GameSnapshot:
         lives: Lives the player has left.
         level: Number of the current level.
         time_left: Seconds left to clear the level.
-        paused: True while the game is paused.
         cheats: The tricks that are on now. Skipping a level and getting
             a life are done once, so they never stay on.
         cheated: True once any trick has been used in this game, even if
@@ -110,7 +109,6 @@ class GameSnapshot:
     lives: int
     level: int
     time_left: float
-    paused: bool
     cheats: frozenset[Cheat] = frozenset()
     cheated: bool = False
 

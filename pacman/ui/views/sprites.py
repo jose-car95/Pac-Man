@@ -31,7 +31,7 @@ class SpriteSheet:
             The loaded image.
 
         Raises:
-            FileNotFoundError: If the file of the sprite does not exist.
+            BackendError: If the file of the sprite cannot be loaded.
         """
         if name not in self._images:
             path = self._directory / f"{name}.png"

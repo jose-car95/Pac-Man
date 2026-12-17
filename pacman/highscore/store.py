@@ -1,7 +1,9 @@
 """Save and load the top 10 in a JSON file.
 
 A missing or broken file gives an empty table and never an exception: the
-game always starts, and the next save writes a good file again.
+game always starts. A save only writes over a file that is a highscore
+table, so a highscore name that points to another file, such as the
+config, never destroys it.
 """
 
 import json
@@ -75,16 +77,40 @@ def load_scores(path: Path) -> list[Score]:
     return scores
 
 
+def _is_table(path: Path) -> bool:
+    """Tell whether an existing file holds a highscore table.
+
+    Args:
+        path: Location of a file that exists.
+
+    Returns:
+        True if the file is a JSON list. False if it cannot be read, is not
+        JSON or holds something else.
+    """
+    try:
+        with path.open(encoding="utf-8") as file:
+            content = json.load(file)
+    except (OSError, ValueError):
+        return False
+    return isinstance(content, list)
+
+
 def save_scores(path: Path, scores: Sequence[Score]) -> None:
     """Write the top 10 to its file, replacing what was there.
 
-    If the file cannot be written, a warning is logged and the game goes
-    on: losing the table must not stop the game.
+    A file that exists and is not a highscore table is left as it is. In
+    that case, or if the file cannot be written, a warning is logged and
+    the game goes on: losing the table must not stop the game.
 
     Args:
         path: Location of the highscore file.
         scores: The table to save, best first.
     """
+    if path.exists() and not _is_table(path):
+        logger.warning(
+            "%s is not a highscore file: it is not overwritten", path
+        )
+        return
     rows = [{"name": score.name, "points": score.points} for score in scores]
     try:
         with path.open("w", encoding="utf-8") as file:

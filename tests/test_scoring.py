@@ -31,9 +31,9 @@ def test_score_starts_at_zero() -> None:
 def test_each_event_gives_its_configured_points() -> None:
     """The points come from the configuration, not from the code."""
     score = ScoreCounter(CONFIG)
-    assert score.apply(PacgumEaten(CELL)) == 11
-    assert score.apply(SuperPacgumEaten(CELL)) == 51
-    assert score.apply(GhostEaten(CELL)) == 201
+    score.apply(PacgumEaten(CELL))
+    score.apply(SuperPacgumEaten(CELL))
+    score.apply(GhostEaten(CELL))
     assert score.value == 263
 
 
@@ -55,7 +55,7 @@ def test_events_without_points_leave_the_score_as_it_is(
     """Losing a life or winning a level is not worth points."""
     score = ScoreCounter(CONFIG)
     score.apply(PacgumEaten(CELL))
-    assert score.apply(event) == 0
+    score.apply(event)
     assert score.value == 11
 
 

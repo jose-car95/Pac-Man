@@ -40,15 +40,12 @@ class ScoreCounter:
         """Points of the player."""
         return self._value
 
-    def apply(self, event: GameEvent) -> int:
+    def apply(self, event: GameEvent) -> None:
         """Add the points that an event gives.
 
         Args:
             event: Something that happened in the game. The events that do
                 not give points leave the score as it is.
-
-        Returns:
-            The points added.
         """
         if isinstance(event, PacgumEaten):
             points = self._config.points_per_pacgum
@@ -59,4 +56,3 @@ class ScoreCounter:
         else:
             points = 0
         self._value += points
-        return points

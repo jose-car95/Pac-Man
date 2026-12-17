@@ -50,7 +50,6 @@ class PygameRenderer:
         self._font: pygame.font.Font | None = None
         self._running = False
         self._on_key_down: Callable[[Key], None] | None = None
-        self._on_key_up: Callable[[Key], None] | None = None
         self._on_quit: Callable[[], None] | None = None
         self._on_frame: Callable[[float], None] | None = None
 
@@ -91,11 +90,18 @@ class PygameRenderer:
             The loaded image.
 
         Raises:
-            FileNotFoundError: If the file does not exist.
+            BackendError: If the file does not exist, cannot be read or is
+                not a valid image.
         """
         if not path.is_file():
-            raise FileNotFoundError(f"no image at {path}")
-        return Image(pygame.image.load(str(path)).convert_alpha())
+            raise BackendError(f"no image at {path}")
+        try:
+            surface = pygame.image.load(str(path))
+        # A broken image raises pygame.error, which is a RuntimeError; a
+        # file that cannot be read raises an OSError.
+        except (OSError, RuntimeError) as error:
+            raise BackendError(f"cannot load image {path}: {error}") from error
+        return Image(surface.convert_alpha())
 
     def draw_image(self, image: Image, x: int, y: int) -> None:
         """Draw an image in the window.
@@ -137,15 +143,6 @@ class PygameRenderer:
                 replaces the previous one.
         """
         self._on_key_down = callback
-
-    def on_key_up(self, callback: Callable[[Key], None]) -> None:
-        """Call ``callback`` with the key every time a key is released.
-
-        Args:
-            callback: Function that receives the key. A new callback
-                replaces the previous one.
-        """
-        self._on_key_up = callback
 
     def on_quit(self, callback: Callable[[], None]) -> None:
         """Call ``callback`` when the player closes the window.
@@ -217,12 +214,8 @@ class PygameRenderer:
             if self._on_quit is not None:
                 self._on_quit()
             return
-        if event.type not in (pygame.KEYDOWN, pygame.KEYUP):
+        if event.type != pygame.KEYDOWN:
             return
         key = KEY_CODES.get(event.key)
-        if key is None:
-            return
-        if event.type == pygame.KEYDOWN and self._on_key_down is not None:
+        if key is not None and self._on_key_down is not None:
             self._on_key_down(key)
-        if event.type == pygame.KEYUP and self._on_key_up is not None:
-            self._on_key_up(key)

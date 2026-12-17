@@ -113,7 +113,8 @@ class Renderer(Protocol):
             The loaded image.
 
         Raises:
-            FileNotFoundError: If the file does not exist.
+            BackendError: If the file does not exist, cannot be read or is
+                not a valid image.
         """
         ...
 
@@ -144,10 +145,6 @@ class Renderer(Protocol):
 
     def on_key_down(self, callback: Callable[[Key], None]) -> None:
         """Call ``callback`` with the key every time a key is pressed."""
-        ...
-
-    def on_key_up(self, callback: Callable[[Key], None]) -> None:
-        """Call ``callback`` with the key every time a key is released."""
         ...
 
     def on_quit(self, callback: Callable[[], None]) -> None:

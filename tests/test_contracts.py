@@ -102,7 +102,6 @@ class FakeGameSession:
             lives=3,
             level=1,
             time_left=90.0,
-            paused=False,
         )
 
 
@@ -132,9 +131,6 @@ class FakeRenderer:
         """Do nothing."""
 
     def on_key_down(self, callback: Callable[[Key], None]) -> None:
-        """Do nothing."""
-
-    def on_key_up(self, callback: Callable[[Key], None]) -> None:
         """Do nothing."""
 
     def on_quit(self, callback: Callable[[], None]) -> None:
@@ -175,7 +171,6 @@ def test_fake_session_can_be_paused_and_resumed() -> None:
     snapshot = session.snapshot()
     assert snapshot.player_direction is Direction.RIGHT
     assert snapshot.player_progress == 0.25
-    assert not snapshot.paused
 
 
 def test_fake_renderer_satisfies_the_renderer_contract() -> None:

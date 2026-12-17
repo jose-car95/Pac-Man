@@ -176,7 +176,6 @@ class Session:
             lives=self._lives.remaining,
             level=self._index + 1,
             time_left=self._time_left,
-            paused=self._paused,
             cheats=frozenset(self._cheats),
             cheated=self._cheated
         )

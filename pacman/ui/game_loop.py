@@ -52,6 +52,9 @@ class GameLoop:
             self._manager.update(STEP)
             self._accumulator -= STEP
         self._renderer.clear()
+        # Outside the protection of the scenes on purpose: without the
+        # background not even the error screen can be drawn. A missing
+        # image raises BackendError, which pac-man.py prints as a message.
         draw_background(self._renderer, self._sprites)
         self._manager.draw(self._renderer)
         self._renderer.present()
