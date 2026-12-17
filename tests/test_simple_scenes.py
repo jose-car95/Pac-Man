@@ -54,13 +54,6 @@ def test_lines_are_written_one_under_the_other() -> None:
     ]
 
 
-def test_lines_can_start_below_other_text() -> None:
-    """The pause text goes under the line that the game already drew."""
-    renderer = PlacedRenderer()
-    draw_lines(renderer, ["below"], first_line=1)
-    assert renderer.placed == [("below", MARGIN, MARGIN + LINE_HEIGHT)]
-
-
 def load_text() -> ModuleType:
     """Import the text module inside each test that needs its new names.
 

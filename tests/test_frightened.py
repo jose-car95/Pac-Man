@@ -9,7 +9,6 @@ def test_timer_is_not_running_at_first() -> None:
     """The ghosts are not edible until a super-pacgum is eaten."""
     timer = FrightenedTimer(8.0)
     assert not timer.active
-    assert timer.time_left == 0.0
 
 
 def test_start_makes_the_ghosts_edible_for_the_whole_time() -> None:
@@ -17,7 +16,6 @@ def test_start_makes_the_ghosts_edible_for_the_whole_time() -> None:
     timer = FrightenedTimer(8.0)
     timer.start()
     assert timer.active
-    assert timer.time_left == 8.0
 
 
 def test_time_goes_down_with_update() -> None:
@@ -25,7 +23,6 @@ def test_time_goes_down_with_update() -> None:
     timer = FrightenedTimer(8.0)
     timer.start()
     timer.update(2.5)
-    assert timer.time_left == 5.5
     assert timer.active
 
 
@@ -37,7 +34,6 @@ def test_timer_ends_and_does_not_go_below_zero() -> None:
     assert timer.active
     timer.update(10.0)
     assert not timer.active
-    assert timer.time_left == 0.0
 
 
 def test_eating_another_super_pacgum_restarts_the_time() -> None:
@@ -46,7 +42,8 @@ def test_eating_another_super_pacgum_restarts_the_time() -> None:
     timer.start()
     timer.update(6.0)
     timer.start()
-    assert timer.time_left == 8.0
+    timer.update(7.5)
+    assert timer.active
 
 
 def test_stop_ends_the_mode_at_once() -> None:
@@ -62,7 +59,6 @@ def test_update_does_nothing_when_the_timer_is_not_running() -> None:
     timer = FrightenedTimer(8.0)
     timer.update(3.0)
     assert not timer.active
-    assert timer.time_left == 0.0
 
 
 def test_negative_time_is_rejected() -> None:

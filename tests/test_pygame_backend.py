@@ -10,6 +10,7 @@ from pathlib import Path
 import pygame
 import pytest
 
+from pacman.ui.backend.errors import BackendError
 from pacman.ui.backend.pygame_backend import FRAME_RATE, PygameRenderer
 from pacman.ui.backend.renderer import Key, Renderer
 
@@ -87,9 +88,19 @@ def test_loaded_image_is_drawn_at_the_position(
 def test_missing_image_is_a_clean_error(
     renderer: PygameRenderer, tmp_path: Path
 ) -> None:
-    """A file that does not exist gives FileNotFoundError."""
-    with pytest.raises(FileNotFoundError, match="no image at"):
+    """A file that does not exist gives BackendError."""
+    with pytest.raises(BackendError, match="no image at"):
         renderer.load_image(tmp_path / "missing.png")
+
+
+def test_broken_image_is_a_clean_error(
+    renderer: PygameRenderer, tmp_path: Path
+) -> None:
+    """A file that is not a valid PNG gives BackendError, not pygame.error."""
+    broken = tmp_path / "broken.png"
+    broken.write_bytes(b"not a png")
+    with pytest.raises(BackendError, match="cannot load image"):
+        renderer.load_image(broken)
 
 
 def test_text_changes_the_window(renderer: PygameRenderer) -> None:
@@ -165,16 +176,6 @@ def test_letters_are_their_own_keys_not_aliases_of_the_arrows() -> None:
     arrows = {Key.UP, Key.LEFT, Key.DOWN, Key.RIGHT}
     assert len(letters) == 4
     assert letters.isdisjoint(arrows)
-
-
-def test_key_releases_reach_their_callback(renderer: PygameRenderer) -> None:
-    """A key release is delivered to the key-up callback."""
-    received: list[Key] = []
-    renderer.on_key_up(received.append)
-    renderer.on_frame(lambda dt: renderer.stop())
-    pygame.event.post(pygame.event.Event(pygame.KEYUP, key=pygame.K_ESCAPE))
-    renderer.run()
-    assert received == [Key.ESCAPE]
 
 
 def test_closing_the_window_calls_the_quit_callback(

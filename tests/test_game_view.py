@@ -87,7 +87,6 @@ def make_snapshot(
         lives=2,
         level=3,
         time_left=41.2,
-        paused=False,
     )
 
 

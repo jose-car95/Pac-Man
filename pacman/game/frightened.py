@@ -26,11 +26,6 @@ class FrightenedTimer:
         """Whether the ghosts are edible now."""
         return self._time_left > 0
 
-    @property
-    def time_left(self) -> float:
-        """Seconds left of the mode, or 0 if it is not running."""
-        return self._time_left
-
     def start(self) -> None:
         """Start the mode, or start it again if it was already running."""
         self._time_left = self._duration

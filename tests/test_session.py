@@ -174,7 +174,6 @@ def test_game_starts_with_the_values_of_the_config() -> None:
     }
     assert (snapshot.score, snapshot.lives, snapshot.level) == (0, 5, 1)
     assert snapshot.time_left == 30
-    assert not snapshot.paused
     rows = sorted(g.point.row for g in snapshot.ghosts)
     assert rows == [0.0, 0.0, 2.0, 2.0]
     assert all(g.state is GhostState.CHASING for g in snapshot.ghosts)
@@ -328,11 +327,9 @@ def test_pause_stops_the_game_and_the_timer() -> None:
     play(session, Direction.LEFT, 0.05)
     before = session.snapshot()
     session.pause()
-    assert session.snapshot().paused
     assert play(session, Direction.LEFT, 1.0) == []
-    assert replace(session.snapshot(), paused=False) == before
+    assert session.snapshot() == before
     session.resume()
-    assert not session.snapshot().paused
     play(session, Direction.LEFT, 0.05)
     assert session.snapshot().player_progress > before.player_progress
 

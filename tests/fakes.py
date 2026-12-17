@@ -66,9 +66,6 @@ class RecordingRenderer:
         """Keep the key callback."""
         self.key_down = callback
 
-    def on_key_up(self, callback: Callable[[Key], None]) -> None:
-        """Do nothing with key releases."""
-
     def on_quit(self, callback: Callable[[], None]) -> None:
         """Keep the quit callback."""
         self.quit_callback = callback

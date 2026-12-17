@@ -44,7 +44,7 @@ class GameView:
             snapshot: The state of the game.
 
         Raises:
-            FileNotFoundError: If the file of a sprite does not exist.
+            BackendError: If the file of a sprite cannot be loaded.
         """
         origin = maze_origin(snapshot.board)
         self._draw_shadow(renderer, origin, snapshot.board)
