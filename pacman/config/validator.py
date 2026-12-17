@@ -250,65 +250,35 @@ def build_config(raw: Mapping[str, Any]) -> GameConfig:
     defaults = GameConfig()
     return GameConfig(
         highscore_filename=_read_highscore_filename(
-            raw,
-            defaults.highscore_filename
+            raw, defaults.highscore_filename
         ),
-        lives=_read_int(
-            raw,
-            "lives",
-            defaults.lives,
-            MIN_VALUE,
-            MAX_VALUE
-        ),
+        lives=_read_int(raw, "lives", defaults.lives, MIN_VALUE, MAX_VALUE),
         points_per_pacgum=_read_int(
-            raw,
-            "points_per_pacgum",
-            defaults.points_per_pacgum,
-            MIN_VALUE,
-            MAX_VALUE
+            raw, "points_per_pacgum", defaults.points_per_pacgum,
+            MIN_VALUE, MAX_VALUE
         ),
         points_per_super_pacgum=_read_int(
-            raw,
-            "points_per_super_pacgum",
-            defaults.points_per_super_pacgum,
-            MIN_VALUE,
-            MAX_VALUE
+            raw, "points_per_super_pacgum", defaults.points_per_super_pacgum,
+            MIN_VALUE, MAX_VALUE
         ),
         points_per_ghost=_read_int(
-            raw,
-            "points_per_ghost",
-            defaults.points_per_ghost,
-            MIN_VALUE,
-            MAX_VALUE
+            raw, "points_per_ghost", defaults.points_per_ghost,
+            MIN_VALUE, MAX_VALUE
         ),
         seed=_read_int(
-            raw,
-            "seed",
-            defaults.seed,
-            MIN_SEED,
-            MAX_SEED,
-            clamp=False
+            raw, "seed", defaults.seed, MIN_SEED, MAX_SEED, clamp=False
         ),
         level_max_time=_read_int(
-            raw,
-            "level_max_time",
-            defaults.level_max_time,
-            MIN_LEVEL_TIME,
-            MAX_LEVEL_TIME
+            raw, "level_max_time", defaults.level_max_time,
+            MIN_LEVEL_TIME, MAX_LEVEL_TIME
         ),
         frightened_time=_read_int(
-            raw,
-            "frightened_time",
-            defaults.frightened_time,
-            MIN_FRIGHTENED_TIME,
-            MAX_FRIGHTENED_TIME
+            raw, "frightened_time", defaults.frightened_time,
+            MIN_FRIGHTENED_TIME, MAX_FRIGHTENED_TIME
         ),
         ghost_respawn_time=_read_int(
-            raw,
-            "ghost_respawn_time",
-            defaults.ghost_respawn_time,
-            MIN_GHOST_RESPAWN_TIME,
-            MAX_GHOST_RESPAWN_TIME
+            raw, "ghost_respawn_time", defaults.ghost_respawn_time,
+            MIN_GHOST_RESPAWN_TIME, MAX_GHOST_RESPAWN_TIME
         ),
         pacgum=_read_pacgum(raw),
         levels=_read_levels(raw)
