@@ -144,15 +144,29 @@ class Renderer(Protocol):
         ...
 
     def on_key_down(self, callback: Callable[[Key], None]) -> None:
-        """Call ``callback`` with the key every time a key is pressed."""
+        """Call ``callback`` with the key every time a key is pressed.
+
+        Args:
+            callback: Function that receives the key. A new callback
+                replaces the previous one.
+        """
         ...
 
     def on_quit(self, callback: Callable[[], None]) -> None:
-        """Call ``callback`` when the player closes the window."""
+        """Call ``callback`` when the player closes the window.
+
+        Args:
+            callback: Function with no arguments.
+        """
         ...
 
     def on_frame(self, callback: Callable[[float], None]) -> None:
-        """Call ``callback`` every frame, with the seconds since the last."""
+        """Call ``callback`` every frame, with the seconds since the last.
+
+        Args:
+            callback: Function that receives the seconds since the
+                previous frame.
+        """
         ...
 
     def run(self) -> None:

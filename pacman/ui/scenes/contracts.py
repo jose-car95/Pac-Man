@@ -58,11 +58,19 @@ class SceneFactory(Protocol):
     """Builds the screens, so that a scene can open another one."""
 
     def menu(self) -> Scene:
-        """Return a new main menu."""
+        """Return a new main menu.
+
+        Returns:
+            The menu screen.
+        """
         ...
 
     def new_game(self) -> Scene:
-        """Return the playing screen of a new game."""
+        """Return the playing screen of a new game.
+
+        Returns:
+            A playing screen with a session that starts on level 1.
+        """
         ...
 
     def finished(self, screen: Panel, score: int, cheated: bool) -> Scene:
@@ -73,11 +81,19 @@ class SceneFactory(Protocol):
                 ``VICTORY_SCREEN``.
             score: The final points of the game.
             cheated: True if the game used any cheat.
+
+        Returns:
+            The end screen: it asks for a name, or says that a game with
+            cheats is not saved.
         """
         ...
 
     def highscores(self) -> Scene:
-        """Return the screen that lists the best scores."""
+        """Return the screen that lists the best scores.
+
+        Returns:
+            The highscores screen.
+        """
         ...
 
     def save_score(self, name: str, points: int) -> Scene:
@@ -86,9 +102,16 @@ class SceneFactory(Protocol):
         Args:
             name: The valid name the player typed.
             points: The final points of the game.
+
+        Returns:
+            The highscores screen, with the new table.
         """
         ...
 
     def instructions(self) -> Scene:
-        """Return the screen that explains the controls and the rules."""
+        """Return the screen that explains the controls and the rules.
+
+        Returns:
+            The instructions screen.
+        """
         ...

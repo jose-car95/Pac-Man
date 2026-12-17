@@ -159,7 +159,12 @@ class Session:
         self._apply_cheats_to_player()
 
     def snapshot(self) -> GameSnapshot:
-        """Return the current state of the game, for drawing."""
+        """Return the current state of the game, for drawing.
+
+        Returns:
+            A read-only copy of the state: changing it does not change the
+            game.
+        """
         return GameSnapshot(
             board=self._board,
             player=self._player.cell,

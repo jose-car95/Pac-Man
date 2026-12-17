@@ -129,7 +129,11 @@ class GridBoard:
         return self._start_cell
 
     def walkable_cells(self) -> frozenset[Position]:
-        """Return every cell that can be walked on."""
+        """Return every cell that can be walked on.
+
+        Returns:
+            The cells that are not closed on all four sides.
+        """
         return self._walkable
 
     def can_move(self, position: Position, direction: Direction) -> bool:
