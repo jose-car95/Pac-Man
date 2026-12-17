@@ -41,7 +41,11 @@ class Board(Protocol):
         ...
 
     def walkable_cells(self) -> frozenset[Position]:
-        """Return every cell that can be walked on."""
+        """Return every cell that can be walked on.
+
+        Returns:
+            The cells that are not closed on all four sides.
+        """
         ...
 
     def corners(self) -> tuple[Position, Position, Position, Position]:

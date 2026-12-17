@@ -186,5 +186,10 @@ class GameSession(Protocol):
         ...
 
     def snapshot(self) -> GameSnapshot:
-        """Return the current state of the game, for drawing."""
+        """Return the current state of the game, for drawing.
+
+        Returns:
+            A read-only copy of the state: changing it does not change the
+            game.
+        """
         ...
