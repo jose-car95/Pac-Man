@@ -17,8 +17,8 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   already used it in A-Maze-ing. All drawing goes through a `Renderer`
   port, so switching to another library only means writing a new adapter
   in `pacman/ui/backend/`.
-- **Consequences:** Linux-only build; packaging risk (R-01) handled with an
-  early spike.
+- **Consequences:** Linux-only build; packaging risk (R-01 in
+  [roadmap.md](roadmap.md#risks)) handled with an early spike.
 
 ## D-002 — Architecture: layers with ports and adapters at the edges
 
@@ -45,8 +45,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 ## D-004 — Integration of the assigned maze generator
 
 - **Status:** Accepted (2026-11-12)
-- **Context:** See [maze-generator-notes.md](../maze-generator-notes.md).
-  The generator breaks below 2 cells and does not draw the "42" pattern
+- **Context:** The generator breaks below 2 cells and does not draw the "42" pattern
   below 14x10.
 - **Options (size):** minimum 10x10 (some levels without "42" and a console
   warning) / minimum 14x10.
@@ -77,9 +76,9 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 ## D-006 — Kanban and milestones, no sprints
 
 - **Status:** Accepted (2026-11-11)
-- **Context:** No deadline, one developer may join later.
+- **Context:** No deadline.
 - **Decision:** Kanban board (Backlog, Ready, In progress, In review, Done)
-  and six milestones; planned vs. actual dates in
+  and six milestones; the plan and the actual dates are in
   [roadmap.md](roadmap.md).
 
 ## D-007 — Tooling: uv and vendored wheels
@@ -97,8 +96,8 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Status:** Accepted (2026-11-11)
 - **Decision:** No AI attribution lines in commits, PRs or issues
   (disabled in `.claude/settings.json`, rejected by the `commit-msg` hook).
-  How AI was used is documented once, in the README *Resources* section,
-  as the subject requires.
+  The use of AI is documented in the README *Resources* section, as the
+  subject requires.
 
 ## D-009 — Graphics library: pygame within MLX limits
 
@@ -114,7 +113,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   Writing `mlx_backend.py` with the same methods and running
   `uv sync --extra mlx` is enough; the MLX wheel stays in `vendor/`.
 - **Consequences:** Less risk on packaging (R-01), more risk of using a
-  forbidden function (R-04), covered by the table, the review checklist and
+  forbidden function (R-04, see [roadmap.md](roadmap.md#risks)), covered by the table, the review checklist and
   automated tests.
 
 ## D-010 — Documentation format
@@ -306,8 +305,8 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   on itch.io as a zip that holds the executable and a `README.txt`. Windows
   and a web version are left out: PyInstaller cannot build for another
   system, and `pygbag` needs `pygame-ce` and changes the main loop.
-- **Consequences:** The spike ([packaging-spike.md](packaging-spike.md))
-  shows that it works. The real build and its upload are issues #25 and
+- **Consequences:** An early spike (#8) showed that it works: one
+  executable that runs without Python, uploaded to itch.io and run again. The real build and its upload are issues #25 and
   #26, and must be tested on a school computer. If the target changes, the
   build is repeated on the new system; the code does not change.
 
@@ -513,7 +512,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-026 — Keep the way to a browser version open, without building it
 
-- **Status:** Proposed (2026-11-24)
+- **Status:** Accepted (2026-11-24)
 - **Context:** A browser version of the game (with `pygbag`) is possible but
   optional. It needs an async main loop, `pygame-ce`, and a different place
   to keep the highscores. The subject asks for a complete game first, and the
@@ -638,6 +637,10 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
   their size and transparency, and the lines of each wall tile, so the
   sprites can be edited and exported again safely. `GhostView` does not
   say where a ghost looks: #17 has to add it to choose its image.
+- **Update (2026-12-10), bigger cells:** a cell is now **36x36 pixels**
+  (#74), so the biggest level takes 1440x792 pixels. With the background,
+  the panels, the full screens and the shadow of D-041, `assets/sprites/`
+  has 59 images.
 
 ## D-030 — Drawing the game: views that only read the snapshot
 
@@ -676,6 +679,9 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** The game can be seen and played. The speeds and the
   level time can now be tested with the game in front of us; they are
   adjusted in a later issue.
+- **Update (2026-12-10), bigger cells:** `ui/layout.py` now has cells of
+  36 px and a window of 1480x900. The strip above the maze is still 96 px
+  (#74).
 
 ## D-031 — Difficulty curve and level time
 
@@ -708,7 +714,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-032 — Keyboard: the backend reports raw keys, the scenes give them meaning
 
-- **Status:** Proposed (2026-11-30)
+- **Status:** Accepted (2026-11-30)
 - **Context:** Issue #16 adds WASD to move the player. Until now the
   backend only knew the arrows, ENTER, ESC and BACKSPACE. Issue #23 will
   need the same letters as text, to type the player's name.
@@ -737,7 +743,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-033 — Key mapping of every screen in `ui/input.py`, one set per use
 
-- **Status:** Proposed (2026-11-30)
+- **Status:** Accepted (2026-11-30)
 - **Context:** Issue #16 asks for the key mapping in one place. Each scene
   had its own keys (`DIRECTIONS` in `playing.py`, `if key is Key.ESCAPE` in
   `pause.py`, `menu.py` and `message.py`), and ESC means a different thing
@@ -777,8 +783,8 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-034 — Menus in a plain box over the board, the HUD for instructions
 
-- **Status:** Proposed (2026-12-01). The `menu_box` tile is replaced by the
-  9-piece panel of D-040; the rest still holds.
+- **Status:** Accepted (2026-12-01). The box of `menu_box` tiles was later
+  replaced by the panels of D-041; the rest still holds.
 - **Context:** In #16 the pause menu went on one line of the HUD, because
   the HUD only has room for two lines and no text could be written over the
   maze. #18 adds a main menu with four options and an instructions screen,
@@ -813,7 +819,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-035 — Highscores: rules of the table and a file that never stops the game
 
-- **Status:** Proposed (2026-12-04)
+- **Status:** Accepted (2026-12-04)
 - **Context:** The subject asks for a persistent top 10 with names of at
   most 10 "alphanumeric and spaces only" characters and non-negative
   scores, robust to file errors. It does not say what happens on a tie,
@@ -849,7 +855,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-036 — Random mazes after the first level, and their seeds in the log
 
-- **Status:** Proposed (2026-12-09)
+- **Status:** Accepted (2026-12-09)
 - **Context:** Issue #64. The subject asks for a fixed seed on the first
   level and a randomly generated maze on each next level. D-004 said the
   seeds of the next levels would be drawn by us and shown in the log, and
@@ -884,7 +890,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-037 — End screens: the player always types a name, read from key codes
 
-- **Status:** Proposed (2026-12-09)
+- **Status:** Accepted (2026-12-09)
 - **Context:** Issue #23. After game over or victory the subject asks for
   the final score and a way to enter the player's name for the
   highscores. The backend only gives raw keys (D-032), and every function
@@ -915,7 +921,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-038 — Cheat mode: always on, number keys, and no highscore after cheating
 
-- **Status:** Proposed (2026-12-10)
+- **Status:** Accepted (2026-12-10)
 - **Context:** Issue #24. The subject asks for a cheat mode that helps the
   reviewer test all the features of the game easily, and suggests
   invincibility, level skip, ghost freeze, extra lives and a faster player.
@@ -962,7 +968,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-039 — Centred text with an approximate width
 
-- **Status:** Proposed (2026-12-10)
+- **Status:** Accepted (2026-12-10)
 - **Context:** Issue #70 centres the titles and the text of the menus and
   of the screens of text. Centring needs the width of a text. pygame can
   measure it (`Font.size`), but that function is not in the table of
@@ -989,7 +995,7 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 
 ## D-040 — Space background, HUD bar and a 9-piece panel for the menus
 
-- **Status:** Proposed (2026-12-10)
+- **Status:** Superseded by D-041 (2026-12-10)
 - **Context:** Issue #70 polishes the look before the build goes to
   itch.io (#26). The menus were a plain grey box over a black window. The
   images cannot be scaled at runtime (`pygame.transform` has no MLX
@@ -1014,12 +1020,11 @@ Status: **Proposed** (waiting for both of us) or **Accepted**.
 - **Consequences:** `menu_box.png` is gone. If the cell size or the window
   changes, the panel pieces and the backgrounds must be exported again at
   the new size. The name entry, the instructions and the highscores keep a
-  black background for now. The images were made with an AI agent and keep
-  its C2PA metadata; this is listed in the README *Resources* section.
+  black background for now.
 
 ## D-041 — One background, whole panels and a shadow for the maze
 
-- **Status:** Proposed (2026-12-10)
+- **Status:** Accepted (2026-12-10). Supersedes D-040.
 - **Context:** With the cells at 36 pixels, the art of D-040 had a dark
   rectangle in the middle of the background that showed behind the maze,
   the HUD bar looked pasted on top, and the maze had no fill of its own, so

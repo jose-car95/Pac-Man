@@ -324,7 +324,7 @@ It is not a drawing feature. It is the second half of loading an image, and
   order of the window (B, G, R, A on our machine) and keeps the alpha of
   each pixel. `load` followed by `convert_alpha()` is therefore the
   equivalent of `mlx_png_file_to_image`.
-- **The picture does not change.** We compared the 48 sprites of the game
+- **The picture does not change.** We compared the 59 images of the game
   before and after the conversion: no pixel is different. Nothing is
   scaled, rotated, blended or recoloured, and no transparency is added: only
   the one stored in the PNG file is used.
@@ -335,7 +335,7 @@ It is not a drawing feature. It is the second half of loading an image, and
   the dummy video driver of SDL).
 
 It is used in a single place, `load_image` in
-`pacman/ui/backend/pygame_backend.py`, once per sprite. This does not allow
+`pacman/ui/backend/pygame_backend.py`, once per image. This does not allow
 `Surface.set_alpha` or blend flags, which change how an image is mixed with
 what is behind it and stay forbidden.
 
@@ -505,13 +505,14 @@ documentation.
   the code, so each of us could work on a different part at the same time.
 - **Written decisions.** Design choices are recorded with the options we
   considered and the reason for the one we took.
-- **Who did what.** *jose-car*: tooling, config, maze adapter, game rules,
-  ghosts, rendering, sprites and cheat mode. *amolina*: keyboard input,
-  menus, pause, highscores, end screens and packaging.
+- **Planned split.** We split the work by layers at the start. *jose-car*:
+  tooling, config, maze adapter, game rules, ghosts, sprites and cheat mode.
+  *amolina*: pygame backend, game loop and scenes, keyboard input, HUD,
+  menus, highscores, end screens and packaging. Whoever was free took the
+  next task.
 
-The roadmap, the team organisation, the risk analysis, the decisions and the
-acceptance test plan are in
-[`docs/project-management/`](docs/project-management/).
+The roadmap (with the risk analysis), the team organisation and the
+decisions are in [`docs/project-management/`](docs/project-management/).
 
 ## Resources
 
