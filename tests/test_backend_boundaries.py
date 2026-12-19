@@ -22,7 +22,6 @@ ALLOWED = {
     "event.Event",
     "QUIT",
     "KEYDOWN",
-    "KEYUP",
     "K_UP",
     "K_DOWN",
     "K_LEFT",

@@ -96,10 +96,10 @@ of chasing the player.
 
 | Ghost | Corner | Strategy |
 |---|---|---|
-| Blinky | top-left | Chases the player directly |
-| Pinky | top-right | Ambushes: aims four cells ahead of the player |
-| Clyde | bottom-left | Shy: chases from afar, goes to its corner when closer than 8 cells |
-| Inky | bottom-right | Unpredictable: reflects Blinky's position across a point two cells ahead of the player |
+| Red | top-left | Chases the player directly |
+| Pink | top-right | Ambushes: aims four cells ahead of the player |
+| Orange | bottom-left | Shy: chases from afar, goes to its corner when closer than 8 cells |
+| Cyan | bottom-right | Unpredictable: reflects the red ghost's position across a point two cells ahead of the player |
 
 A target outside the maze is moved to the nearest cell of the edge.
 
@@ -210,9 +210,14 @@ The game never stops because of this file:
 | One row is wrong | That row is left out with a warning; the others are kept |
 | More than 10 rows, or not in order | The table is sorted again and cut to 10 |
 | The file cannot be written | A warning, and the game goes on |
+| The file exists but is not a highscore table (for example `config.json`) | It is never written over: a warning, and the table of this game is kept in memory only |
 
-A broken file is not replaced when the game starts, so it can still be
-fixed by hand; it is replaced the next time a score is saved.
+A broken file is never replaced, neither when the game starts nor when a
+score is saved, so it can still be fixed by hand. The game only writes over
+a file that is a list of scores. This keeps any other file safe, for
+example the config, if `highscore_filename` points to it. A broken
+highscore file has to be fixed or deleted by hand: the warning gives its
+name.
 
 The code is split in two: `pacman/highscore/ranking.py` has the rules
 (pure functions, tested without files) and `pacman/highscore/store.py` is
@@ -298,7 +303,7 @@ game.
 | `mlx_png_file_to_image` / `mlx_xpm_file_to_image` | `pygame.image.load(path)` | PNG files only |
 | `mlx_png_file_to_image` (the image it returns is in the MLX image format) | `Surface.convert_alpha()` right after `load` | Only when loading, see below |
 | `mlx_string_put` | `pygame.font.Font(None, SIZE).render(text, False, color)` + `blit` | One built-in font, one fixed size, no antialiasing |
-| `mlx_key_hook` / `mlx_hook` (KeyPress, KeyRelease) | `pygame.event.get()` → `KEYDOWN`, `KEYUP` | |
+| `mlx_key_hook` / `mlx_hook` (KeyPress) | `pygame.event.get()` → `KEYDOWN` | |
 | Key codes of `mlx_key_hook` (keysyms) | `pygame.K_UP`, `pygame.K_DOWN`, `pygame.K_LEFT`, `pygame.K_RIGHT`, `pygame.K_RETURN`, `pygame.K_KP_ENTER`, `pygame.K_ESCAPE`, `pygame.K_BACKSPACE`; letters, digits and space by their code, `ord("a")` … `ord("z")`, `ord("0")` … `ord("9")`, `ord(" ")` | Only the keys the game uses. The code of a letter, a digit or the space is its ASCII code in pygame and in the X11 keysyms of MLX. `event.unicode` is not used: MLX has no equivalent |
 | Event objects returned by the loop | `pygame.event.Event` | Type of the events read from `event.get` |
 | `mlx_hook` (DestroyNotify, window cross) | `pygame.event.get()` → `QUIT` | |
@@ -396,7 +401,9 @@ a *scene*, and a small state machine (`SceneManager`) keeps the current one.
 
 **Errors.** Each layer raises its own exception, all of them children of
 `PacmanError`. The entry point prints them as one line. An unexpected error
-inside a screen is logged and shown on an error screen.
+inside a screen is logged and shown on an error screen. An image that is
+missing or broken is a `BackendError`: if it is the background, not even
+the error screen can be drawn, so the game stops with a one-line message.
 
 **Tests.** `make test` runs the pytest suite. The graphics library is
 replaced by a fake renderer, and some tests check the architecture itself:
@@ -425,7 +432,7 @@ flowchart TD
 | Package | Content | Main classes and modules |
 |---|---|---|
 | `pacman/ui/` | Everything the player sees and types | `GameLoop`, `SceneManager`, the scenes, `GameView`, `Renderer` |
-| `pacman/game/` | The rules, with no graphics | `Session`, `GridMover`, `Ghost`, `PacgumField`, `Lives`, `Score` |
+| `pacman/game/` | The rules, with no graphics | `Session`, `GridMover`, `Ghost`, `PacgumField`, `Lives`, `ScoreCounter` |
 | `pacman/game/ai/` | How each ghost chases | `DirectChase`, `AmbushChase`, `ShyChase`, `UnpredictableChase` |
 | `pacman/maze/` | The maze of a level | `GridBoard`, `MazeGeneratorProvider` |
 | `pacman/config/` | The settings | `load_config`, `build_config`, `GameConfig` |
@@ -480,7 +487,7 @@ classDiagram
     Session *-- "1" GridMover : player
     Session *-- "4" Ghost
     Session *-- PacgumField
-    Session *-- Score
+    Session *-- ScoreCounter
     Session *-- Lives
     Session *-- FrightenedTimer
     Session --> "4" ChaseStrategy
